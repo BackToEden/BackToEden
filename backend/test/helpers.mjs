@@ -39,7 +39,7 @@ function freePort() {
  * Starts a server. Pass `dataDir` to reuse a folder (e.g. to test that data
  * survives a restart); otherwise a fresh temporary one is created.
  */
-export async function startServer({ dataDir } = {}) {
+export async function startServer({ dataDir, env: extraEnv = {} } = {}) {
   if (!fs.existsSync(MAIN)) throw new Error('dist/main.js missing - run "npm run build" first');
   const dir = dataDir || fs.mkdtempSync(path.join(os.tmpdir(), 'eden-test-'));
   const port = await freePort();
@@ -51,6 +51,12 @@ export async function startServer({ dataDir } = {}) {
     GEMINI_API_KEY: '',
     BACKUPS: 'off',
     WEB_DIR: path.join(dir, 'no-web-app'),
+    // No real payment settings leak in from backend/.env or the shell.
+    PAYFAST_MERCHANT_ID: '',
+    PAYFAST_MERCHANT_KEY: '',
+    PAYFAST_PASSPHRASE: '',
+    PUBLIC_URL: '',
+    ...extraEnv,
   };
 
   // The moderator's password can only be set on the server, like in production.

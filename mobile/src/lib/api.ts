@@ -105,6 +105,17 @@ export async function fetchMe(user: UserProfile): Promise<{ needsConsent: boolea
   }
 }
 
+/**
+ * Premium status, read only. Premium is bought on the web app: app-store rules
+ * forbid taking payment for digital features outside Apple's and Google's own
+ * billing, so the phone app shows the membership but does not sell it.
+ */
+export function fetchPremiumStatus(
+  user: UserProfile,
+): Promise<{ premium: boolean; status: string; paidUntil: number | null; renews: boolean }> {
+  return request('/api/billing/status', user);
+}
+
 /** Permanently deletes the account and all its data. Needs the password again. */
 export async function deleteAccount(user: UserProfile, password: string): Promise<void> {
   await request('/api/auth/delete-account', user, { method: 'POST', body: { password } });

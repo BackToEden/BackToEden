@@ -29,6 +29,8 @@ import { DATA_DIR } from './data-dir';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const db = new DatabaseSync(path.join(DATA_DIR, 'auth.db'));
+/** Shared with billing-db.ts, whose tables hang off users(email) and must be deleted with it. */
+export const authDb = db;
 db.exec('PRAGMA journal_mode = WAL');
 db.exec('PRAGMA foreign_keys = ON');
 db.exec(`
@@ -192,7 +194,7 @@ export function pruneSessions(): void {
  * version differs is asked on their next visit. Keep in step with
  * frontend/src/content/privacyPolicy.ts.
  */
-export const PRIVACY_POLICY_VERSION = '2026-11-16';
+export const PRIVACY_POLICY_VERSION = '2026-11-23';
 
 for (const [column, type] of [
   ['policy_version', 'TEXT'],

@@ -114,7 +114,11 @@ export default function App() {
   // Sidebar visibility & active section
   // The community feed is the landing view: signing in should drop you
   // straight into the posts, the way a social app opens.
-  const [activeSection, setActiveSection] = useState<string>('community');
+  // Back from PayFast (/?premium=...): open the Account page, where the
+  // Premium card shows the outcome.
+  const [activeSection, setActiveSection] = useState<string>(() =>
+    new URLSearchParams(window.location.search).has('premium') ? 'account' : 'community',
+  );
   const [isOpenMobile, setIsOpenMobile] = useState<boolean>(false);
   const [isCollapsedDesktop, setIsCollapsedDesktop] = useState<boolean>(false);
 
@@ -519,6 +523,7 @@ export default function App() {
           {activeSection === 'ai-creator' && (
           <AiRecipeCreator
             currency={currency}
+            onNavigate={handleNavigate}
             onAddRecipeIngredientsToCart={handleAddRecipeIngredientsToCart}
             currentBudgetZar={budgetZar}
           />

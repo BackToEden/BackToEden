@@ -14,8 +14,8 @@
  * is then asked to accept the new version on their next visit.
  */
 
-export const PRIVACY_POLICY_VERSION = '2026-11-16';
-export const PRIVACY_POLICY_UPDATED = '16 November 2026';
+export const PRIVACY_POLICY_VERSION = '2026-11-23';
+export const PRIVACY_POLICY_UPDATED = '23 November 2026';
 
 export interface PolicySection {
   heading: string;
@@ -38,6 +38,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
       'What you share in the Community Kitchen: recipes, photos, comments, likes, "cooked this" marks and any reports you make. Recipes, photos, comments and your name are visible to everyone using the app.',
       'Your fasting history: when each fast started and ended, your target and any notes. This is information about your health, which POPIA treats as special personal information, and we process it only with your explicit consent.',
       'Sign-in records: when you signed in and when that sign-in expires (after 30 days).',
+      "If you buy Premium: whether you are a member, until when, and a record of each payment (amount, date and PayFast's reference). You pay on PayFast's own page, so your card or bank details never reach us.",
       'Your IP address, held briefly in memory to slow down password guessing. It is not stored.',
     ],
   },
@@ -55,6 +56,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
       'To run your account and keep it secure.',
       'To show your recipes and comments in the Community Kitchen, and to let moderators review posts and reports.',
       'To track your fasts and show your progress, only for you.',
+      'To take Premium payments and know who is a member.',
       'We do not sell your information, and we do not use it for advertising.',
     ],
   },
@@ -62,6 +64,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     heading: 'Who else handles it',
     bullets: [
       'Our hosting provider, [HOSTING PROVIDER], stores the app and its data in [COUNTRY/REGION]. [If outside South Africa: we only use providers bound by data protection comparable to POPIA, as section 72 requires.]',
+      'PayFast (South Africa) processes Premium payments. It receives your name and email address with each payment and keeps its own records of them, as financial law requires.',
       'Google (Gemini) receives the ingredients and budget you type into the Leftover Assistant, and text that needs translating into your language. It does not receive your name, email or fasting history.',
       'We disclose information to authorities only when the law requires it.',
     ],
@@ -71,6 +74,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     bullets: [
       'Your account and everything linked to it: until you delete your account.',
       'Sign-ins: 30 days, or until you sign out.',
+      'Premium payment records: until you delete your account. PayFast keeps its own copy for as long as the law requires.',
       'Shared grocery lists: deleted automatically after 90 days without use.',
       'Backups: up to 30 days, after which deleted data is gone from backups too.',
     ],
@@ -81,7 +85,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     bullets: [
       'See what we hold: use "Download my data" on the Account & privacy page.',
       'Correct it: delete a post or comment and share it again, or contact us to correct anything else, such as your name.',
-      'Delete it: use "Delete my account". This permanently erases your account, recipes, photos, comments, likes, reports and fasting history.',
+      'Delete it: use "Delete my account". This permanently erases your account, recipes, photos, comments, likes, reports, fasting history and Premium records, and cancels a Premium membership first so you are not charged again.',
       'Withdraw consent at any time by deleting your account. Withdrawing does not affect processing already done.',
       'Object to processing, or complain to us at [CONTACT EMAIL].',
       'Complain to the Information Regulator (South Africa): https://inforegulator.org.za',

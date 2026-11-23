@@ -13,7 +13,7 @@
 
 
 -- ==========================================================================
--- auth.db: Accounts and sign-in sessions
+-- auth.db: Accounts, sign-in sessions and Premium memberships
 -- ==========================================================================
 
 CREATE TABLE users (
@@ -33,7 +33,37 @@ CREATE TABLE sessions (
   expires_at  INTEGER NOT NULL
 );
 
+CREATE TABLE memberships (
+  email          TEXT PRIMARY KEY REFERENCES users(email) ON DELETE CASCADE,
+  status         TEXT    NOT NULL,  -- active | cancelled | granted
+  payfast_token  TEXT    UNIQUE,    -- PayFast subscription token (NULL when granted)
+  amount_cents   INTEGER NOT NULL,  -- monthly price when it started
+  paid_until     INTEGER NOT NULL,  -- Premium until this time (plus a few days' grace)
+  started_at     INTEGER NOT NULL,
+  updated_at     INTEGER NOT NULL
+);
+
+CREATE TABLE checkouts (
+  ref           TEXT PRIMARY KEY,
+  email         TEXT    NOT NULL REFERENCES users(email) ON DELETE CASCADE,
+  amount_cents  INTEGER NOT NULL,
+  created_at    INTEGER NOT NULL
+);
+
+CREATE TABLE payments (
+  pf_payment_id  TEXT PRIMARY KEY,
+  email          TEXT    NOT NULL REFERENCES users(email) ON DELETE CASCADE,
+  ref            TEXT,
+  amount_cents   INTEGER NOT NULL,
+  status         TEXT    NOT NULL,  -- COMPLETE | FAILED | PENDING | CANCELLED
+  received_at    INTEGER NOT NULL
+);
+
 CREATE INDEX idx_sessions_email ON sessions (email);
+
+CREATE INDEX idx_checkouts_email ON checkouts (email);
+
+CREATE INDEX idx_payments_email ON payments (email);
 
 
 -- ==========================================================================

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Loader2, LogOut, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { UserProfile } from '../types';
 import { PrivacyPolicy } from './PrivacyPolicy';
+import { PremiumCard } from './PremiumCard';
 import { deleteAccount, downloadMyData } from '../utils/auth';
 import { useT } from '../i18n/useTranslation';
 
@@ -87,6 +88,8 @@ export const AccountPage: React.FC<{
             </button>
           </section>
 
+          <PremiumCard user={user} />
+
           <section className={`${card} space-y-3`}>
             <h2 className="font-bold text-lg flex items-center gap-2">
               <Download className="w-5 h-5 text-[#4e6b3e]" /> {t('Download my data')}
@@ -112,6 +115,7 @@ export const AccountPage: React.FC<{
             <p className="text-sm text-[#3e5531]">
               {t("Permanently erases your account, recipes and their photos, comments, likes, reports and fasting history. Other people's comments on your recipes go too. This cannot be undone.")}
             </p>
+            <p className="text-sm text-[#3e5531]">{t('A Premium membership is cancelled first, so you are not charged again.')}</p>
 
             {!showDelete ? (
               <button

@@ -22,11 +22,11 @@ const OUT = path.join(BACKEND, 'schema.sql');
 const DIST = path.join(BACKEND, 'dist', 'database');
 
 const DATABASES = [
-  ['auth.db', 'auth-db.js', 'Accounts and sign-in sessions'],
-  ['community.db', 'community-db.js', 'Community Kitchen: recipes, reactions, comments, reports'],
-  ['fasting.db', 'fasting-db.js', 'Fasting history (health information)'],
-  ['sync.db', 'sync-db.js', 'Grocery lists shared by code'],
-  ['translations.db', 'translations-db.js', 'Cached machine translations of interface text'],
+  ['auth.db', ['auth-db.js', 'billing-db.js'], 'Accounts, sign-in sessions and Premium memberships'],
+  ['community.db', ['community-db.js'], 'Community Kitchen: recipes, reactions, comments, reports'],
+  ['fasting.db', ['fasting-db.js'], 'Fasting history (health information)'],
+  ['sync.db', ['sync-db.js'], 'Grocery lists shared by code'],
+  ['translations.db', ['translations-db.js'], 'Cached machine translations of interface text'],
 ];
 
 export function generateSchema() {
@@ -35,7 +35,7 @@ export function generateSchema() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eden-schema-'));
   process.env.DATA_DIR = dir;
   const require = createRequire(import.meta.url);
-  for (const [, mod] of DATABASES) require(path.join(DIST, mod));
+  for (const [, mods] of DATABASES) for (const mod of mods) require(path.join(DIST, mod));
 
   const parts = [
     '-- Back To Eden database schema (SQLite)',

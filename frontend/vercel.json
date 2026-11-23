@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://typical-relatives-own-canvas.trycloudflare.com/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://typical-relatives-own-canvas.trycloudflare.com/uploads/:path*" },
+    { "source": "/api/:path*", "destination": "https://anniversary-bits-clicks-update.trycloudflare.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://anniversary-bits-clicks-update.trycloudflare.com/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

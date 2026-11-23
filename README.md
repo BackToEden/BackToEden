@@ -271,6 +271,35 @@ app stores), and keeping the mobile app's session across restarts.
 Demo data: `node scripts/seed-demo.mjs` creates @example.com accounts with the
 password `eden-demo-2026`.
 
+## Premium membership (PayFast)
+
+A monthly subscription, R59 by default. Today it unlocks unlimited Leftover
+Assistant recipe ideas; free accounts get `FREE_AI_RECIPES_PER_DAY` (default 3).
+Moderators are never limited. Code: `backend/src/billing/`, tables in
+`backend/src/database/billing-db.ts` (in auth.db), web card in
+`frontend/src/components/PremiumCard.tsx`.
+
+1. Make a free sandbox account at https://sandbox.payfast.co.za, set a
+   passphrase under Settings, and put its Merchant ID, Merchant Key and
+   passphrase in `backend/.env` (see `.env.example`; keep `PAYFAST_MODE=sandbox`).
+   Don't rely on PayFast's shared test merchant (10000100): it is used by
+   everyone, and in November 2026 it refused even PayFast's own example.
+2. Set `PUBLIC_URL` to an address PayFast can reach (the tunnel works for
+   testing). PayFast confirms each payment at `<PUBLIC_URL>/api/billing/notify`.
+   Premium switches on only after that confirmation arrives.
+3. When testing is done, use the live account's details and `PAYFAST_MODE=live`.
+
+How a payment is trusted: the signature must match, the merchant ID must be
+ours, the amount must match the checkout, and PayFast must answer "VALID" when
+the server asks it directly. Each payment counts once. Cancelling stops the
+debit at PayFast, and Premium runs until the paid-up date (with 3 days' grace
+for a failed debit). Deleting an account cancels the subscription first, and
+deletion is refused if PayFast can't be reached.
+
+The phone app shows the membership but doesn't sell it, because the app stores
+require their own billing for digital features. Complimentary Premium:
+`node dist/cli/set-premium.js someone@example.com 30` (or `off`).
+
 ## Documentation
 
 Client documentation lives in `docs/` as PDFs (BTE-DOC-01 to 09: functional

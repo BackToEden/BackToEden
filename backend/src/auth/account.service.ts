@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { deleteUser, exportAccount, PRIVACY_POLICY_VERSION } from '../database/auth-db';
+import { exportBillingData } from '../database/billing-db';
+import { BillingService } from '../billing/billing.service';
 import { exportUserData, purgeUserData } from '../database/community-db';
 import { exportFastingData, purgeFastingData } from '../database/fasting-db';
 
@@ -16,6 +18,8 @@ import { exportFastingData, purgeFastingData } from '../database/fasting-db';
 export class AccountService {
   private readonly logger = new Logger(AccountService.name);
 
+  constructor(private readonly billing: BillingService) {}
+
   exportAll(userKey: string) {
     return {
       exportedAt: new Date().toISOString(),
@@ -26,11 +30,20 @@ export class AccountService {
       account: exportAccount(userKey),
       community: exportUserData(userKey),
       fasting: exportFastingData(userKey),
+      premium: exportBillingData(userKey),
     };
   }
 
-  /** Erases everything. Data first, the account (and its sessions) last. */
-  deleteAll(userKey: string) {
+  /**
+   * Erases everything. Data first, the account (and its sessions, membership
+   * and payment records, by cascade) last.
+   *
+   * A renewing Premium subscription is cancelled at PayFast first. If PayFast
+   * cannot be reached this throws and nothing is deleted - otherwise the person
+   * would keep being charged with no account left to cancel from.
+   */
+  async deleteAll(userKey: string) {
+    await this.billing.cancel(userKey);
     const community = purgeUserData(userKey);
     const fastingSessions = purgeFastingData(userKey);
     deleteUser(userKey);

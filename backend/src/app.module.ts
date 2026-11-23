@@ -5,6 +5,7 @@ import { CommunityModule } from './community/community.module';
 import { FastingModule } from './fasting/fasting.module';
 import { SyncModule } from './sync/sync.module';
 import { AiModule } from './ai/ai.module';
+import { BillingModule } from './billing/billing.module';
 
 /**
  * Root module.
@@ -15,12 +16,13 @@ import { AiModule } from './ai/ai.module';
  *   fasting    the Fasting Journey timer and history
  *   sync       the cross-device shopping list (SQLite, shared by code)
  *   ai         Gemini recipe suggestions and machine translation
+ *   billing    Premium membership, paid monthly through PayFast
  *
  * The SQLite layer lives in src/database and is wrapped by the services rather
  * than reached into from controllers, so swapping SQLite for a real database
  * later touches the services only.
  */
 @Module({
-  imports: [CommonModule, AuthModule, CommunityModule, FastingModule, SyncModule, AiModule],
+  imports: [CommonModule, BillingModule, AuthModule, CommunityModule, FastingModule, SyncModule, AiModule],
 })
 export class AppModule {}

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { UserProfile } from '../../../shared/types';
-import { deleteAccount } from '../lib/api';
+import { deleteAccount, fetchPremiumStatus } from '../lib/api';
 import { API_BASE_URL } from '../lib/config';
 import { colors, radius, spacing } from '../lib/theme';
 import { useT } from '../i18n/I18nContext';
@@ -24,6 +24,13 @@ export function AccountScreen({
   onDeleted: () => void;
 }) {
   const t = useT();
+  const [premium, setPremium] = useState<{ status: string; paidUntil: number | null } | null>(null);
+  useEffect(() => {
+    // Shown only to members; an error just leaves the card out.
+    fetchPremiumStatus(user)
+      .then((s) => setPremium(s.premium ? s : null))
+      .catch(() => {});
+  }, [user]);
   const [showDelete, setShowDelete] = useState(false);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -66,6 +73,17 @@ export function AccountScreen({
         </Pressable>
       </View>
 
+      {premium && premium.paidUntil ? (
+        <View style={styles.card}>
+          <Text style={styles.heading}>{t('Premium membership')}</Text>
+          <Text style={styles.body}>
+            {premium.status === 'active'
+              ? t('Your membership renews on {date}.', { date: new Date(premium.paidUntil).toLocaleDateString() })
+              : t('Premium until {date}.', { date: new Date(premium.paidUntil).toLocaleDateString() })}
+          </Text>
+        </View>
+      ) : null}
+
       <View style={styles.card}>
         <Text style={styles.heading}>{t('Language')}</Text>
         <LanguagePicker />
@@ -83,6 +101,9 @@ export function AccountScreen({
         <Text style={styles.body}>
           {t("Permanently erases your account, recipes and their photos, comments, likes, reports and fasting history. Other people's comments on your recipes go too. This cannot be undone.")}
         </Text>
+        {premium ? (
+          <Text style={styles.body}>{t('A Premium membership is cancelled first, so you are not charged again.')}</Text>
+        ) : null}
 
         {!showDelete ? (
           <Pressable style={styles.dangerOutline} onPress={() => setShowDelete(true)} accessibilityRole="button">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CurrencyCode, RecipeIngredient } from '../types';
 import { formatPrice } from '../utils/currency';
-import { Lightbulb, ChefHat, Check, Plus, Loader2, ArrowRight } from 'lucide-react';
+import { Lightbulb, ChefHat, Check, Plus, Loader2, ArrowRight, Crown } from 'lucide-react';
 import { useT } from '../i18n/useTranslation';
 import { authHeaders, storedUser } from '../utils/auth';
 import { PriceNote } from './PriceNote';
@@ -10,14 +10,20 @@ interface AiRecipeCreatorProps {
   currency: CurrencyCode;
   onAddRecipeIngredientsToCart: (ingredients: RecipeIngredient[], recipeTitle: string) => void;
   currentBudgetZar: number;
+  /** Opens another section, e.g. the Account page to get Premium. */
+  onNavigate?: (sectionId: string) => void;
 }
 
 export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
   currency,
   onAddRecipeIngredientsToCart,
   currentBudgetZar,
+  onNavigate,
 }) => {
   const t = useT();
+  const [error, setError] = useState('');
+  /** The free daily allowance is used up: offer Premium. */
+  const [needsPremium, setNeedsPremium] = useState(false);
   const [selectedPantry, setSelectedPantry] = useState<string[]>([
     'Dried beans',
     'Seasonal greens',
@@ -65,6 +71,8 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
   const handleGenerateRecipe = async () => {
     setIsLoading(true);
     setHasAddedToCart(false);
+    setError('');
+    setNeedsPremium(false);
 
     try {
       const res = await fetch('/api/ai/recipe-suggest', {
@@ -78,12 +86,20 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
         }),
       });
 
-      const data = await res.json();
-      if (data && data.recipe) {
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 402 && data?.code === 'premium_required') {
+        setNeedsPremium(true);
+        setError(String(data.message || ''));
+      } else if (res.status === 401) {
+        setError(t('Create a free account or sign in to do that.'));
+      } else if (!res.ok) {
+        setError(String(data?.message || t('Something went wrong. Please try again.')));
+      } else if (data && data.recipe) {
         setSuggestedRecipe(data.recipe);
       }
     } catch (e) {
       console.error('Failed to generate recipe:', e);
+      setError(t('Could not reach the server. Please check your connection.'));
     } finally {
       setIsLoading(false);
     }
@@ -222,6 +238,24 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
                 </>
               )}
             </button>
+
+            {error && (
+              <div
+                className={`rounded-xl px-4 py-3 text-xs space-y-2 ${
+                  needsPremium ? 'bg-[#fbf3de] border border-[#ecd9a8] text-[#5c4512]' : 'bg-rose-50 text-rose-800'
+                }`}
+              >
+                <p>{needsPremium ? t('You have used your free recipe ideas for today. Premium members get unlimited ideas.') : error}</p>
+                {needsPremium && onNavigate && (
+                  <button
+                    onClick={() => onNavigate('account')}
+                    className="inline-flex items-center gap-1.5 font-bold text-[#4e6b3e] hover:underline cursor-pointer"
+                  >
+                    <Crown className="w-3.5 h-3.5" /> {t('See Premium')} <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Column: Recipe Output */}

@@ -29,6 +29,7 @@ import {
   recordConsent,
   verifyCredentials,
 } from '../database/auth-db';
+import { isPremium } from '../database/billing-db';
 import { AccountService } from './account.service';
 
 // Per account: strict, this is what stops a password being guessed.
@@ -125,6 +126,7 @@ export class AuthController {
         email: viewer.key,
         name: viewer.name,
         isAdmin: this.admins.isAdmin(viewer),
+        isPremium: isPremium(viewer.key),
         needsConsent: needsConsent(viewer.key),
       },
     };
@@ -156,7 +158,7 @@ export class AuthController {
   async deleteAccount(@Viewer() viewer: ViewerInfo, @Body() body: any) {
     const ok = await verifyCredentials(viewer.key, String(body?.password ?? '').slice(0, 200));
     if (!ok) throw new UnauthorizedException('That password is not right.');
-    return { ok: true, removed: this.account.deleteAll(viewer.key) };
+    return { ok: true, removed: await this.account.deleteAll(viewer.key) };
   }
 
   private signedIn(user: { email: string; name: string }) {
@@ -168,6 +170,7 @@ export class AuthController {
         email: user.email,
         name: user.name,
         isAdmin: this.admins.isAdminEmail(user.email),
+        isPremium: isPremium(user.email),
         needsConsent: needsConsent(user.email),
       },
     };
