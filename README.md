@@ -279,13 +279,14 @@ Guide** tab), built around Knowledge → Understanding → Wisdom and the messag
 *Know what you eat before you eat it*. Nothing was removed to add it; the
 Ingredient Shelf and the other sections are unchanged.
 
-- **Content:** `shared/provision/guide.ts`, shared by both apps. 28 food cards
+- **Content:** `shared/provision/guide.ts`, shared by both apps. 50 food cards
   in four groups (natural animal foods; wholegrains; indigenous and
   earth-grown foods; plant proteins, nuts and seeds), each with nutritional
   benefits, why it matters, practical use and food wisdom. Also: "Instead
-  of... choose" swaps for processed foods, a label-reading guide, 18 simple
+  of... choose" swaps for processed foods, a label-reading guide, 27 simple
   meals, and the biblical foundation (Genesis 1:29, 9:3, 1 Corinthians 10:23,
-  KJV) shown once, collapsed, at the end.
+  KJV), which leads the guide and also runs as a slideshow at the top of every
+  page and phone screen (`FoundationBanner.tsx` in each app).
 - **What can I make?** Tick the foods you have; it lists meals you can make
   now and meals one ingredient away, which can be added to the grocery list.
 - **Photos:** `frontend/public/images/provision/`, from Wikimedia Commons;

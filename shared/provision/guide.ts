@@ -139,7 +139,7 @@ export const PROVISION_CATEGORIES: ProvisionCategory[] = [
     id: 'animal',
     letter: 'A',
     title: 'Natural Animal Foods',
-    blurb: 'Fresh meat, organ meats, eggs and fish - often the most affordable sources of iron, zinc and vitamin B12.',
+    blurb: 'Fresh meat, game, organ meats, eggs, fish and edible insects - often the most affordable sources of iron, zinc and vitamin B12.',
   },
   {
     id: 'grains',
@@ -151,7 +151,7 @@ export const PROVISION_CATEGORIES: ProvisionCategory[] = [
     id: 'earth',
     letter: 'C',
     title: 'Indigenous and Earth-Grown Foods',
-    blurb: 'Leafy greens, roots and seasonal produce - colour, fibre and vitamins at market prices.',
+    blurb: 'Leafy greens (garden and wild), roots, indigenous fruits and seasonal produce - colour, fibre and vitamins at market prices or for free.',
   },
   {
     id: 'plant-protein',
@@ -297,6 +297,103 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Fresh fish has clear eyes, red gills, firm flesh and a clean sea smell. Cook it within a day or freeze it. The SASSI list shows which fish are sustainable to buy.',
   },
 
+  {
+    id: "fresh-beef",
+    category: "animal",
+    name: "Fresh beef",
+    aka: "Stewing beef, chuck, shin, brisket, mince",
+    image: "/images/provision/fresh-beef.jpg",
+    nutrients: ["Protein", "Iron", "Zinc", "Vitamin B12"],
+    whyItMatters:
+      "Beef contains haem iron, the form the body absorbs most easily. Zinc contributes to normal immune function, and vitamin B12 to normal red blood cell formation.",
+    practicalUse:
+      "Stewing cuts such as chuck, shin and brisket cost less than steak and become tender when simmered slowly with onion, tomato and vegetables. A little mince stretches further with lentils or oats.",
+    foodWisdom:
+      "Choose fresh, unprocessed meat rather than sausages, polony or marinated packs. Trim visible fat, cook mince until no pink remains, and refrigerate leftovers within two hours.",
+  },
+  {
+    id: "mutton",
+    category: "animal",
+    name: "Mutton and lamb",
+    aka: "Skaapvleis, inyama yemvu",
+    image: "/images/provision/mutton.jpg",
+    nutrients: ["Protein", "Zinc", "Vitamin B12", "Iron"],
+    whyItMatters:
+      "Mutton and lamb provide complete protein along with zinc, iron and vitamin B12, which contribute to normal immune function and red blood cell formation.",
+    practicalUse:
+      "Mutton (from older sheep) is usually cheaper than lamb and suits long, slow cooking: stews, potjies and curries with cabbage, carrots and potatoes or sweet potatoes.",
+    foodWisdom:
+      "Mutton can be fatty: trim the fat, and after cooking let the stew cool briefly so you can spoon off the fat on top. Neck and knuckle pieces are affordable and full of flavour.",
+  },
+  {
+    id: "goat-meat",
+    category: "animal",
+    name: "Goat meat",
+    aka: "Inyama yembuzi, nama ya podi",
+    image: "/images/provision/goat-meat.jpg",
+    nutrients: ["Protein", "Iron", "Vitamin B12", "Zinc"],
+    whyItMatters:
+      "Goat meat is generally leaner than beef or mutton and still provides protein, iron and vitamin B12.",
+    practicalUse:
+      "Cut into pieces and slow-cook as a stew or curry with onion, tomato and spices; serve with mabele porridge or brown rice.",
+    foodWisdom:
+      "Because it is lean, goat meat becomes tough if cooked fast: simmer it gently until tender, or use a pressure cooker. Buy from a butcher or a slaughter you know was done hygienically.",
+  },
+  {
+    id: "ox-heart",
+    category: "animal",
+    name: "Ox heart",
+    image: "/images/provision/ox-heart.jpg",
+    nutrients: ["Protein", "Iron", "Vitamin B12", "Riboflavin (vitamin B2)"],
+    whyItMatters:
+      "Heart is a lean muscle that provides protein, iron and B vitamins, including riboflavin, which helps the body release energy from food.",
+    practicalUse:
+      "Slice thinly and grill quickly on the braai, or cut into cubes and stew slowly with onion and tomato. It usually costs much less than steak.",
+    foodWisdom:
+      "Trim the fat, valves and tubes before cooking. Thin slices should be cooked quickly; cubes need long, slow cooking. Do not cook it in between, or it turns rubbery.",
+  },
+  {
+    id: "beef-bones",
+    category: "animal",
+    name: "Beef shin and marrow bones",
+    aka: "Soup bones, beenmurg",
+    image: "/images/provision/beef-bones.jpg",
+    nutrients: ["Collagen protein (gelatine)", "Marrow fat", "Some minerals in the broth"],
+    whyItMatters:
+      "Simmering bones releases gelatine from the connective tissue, which makes a rich, filling broth for soups, stews and cooking grains and beans.",
+    practicalUse:
+      "Simmer bones with onion, carrot and a bay leaf for 3 to 6 hours (or about 1 hour in a pressure cooker). Use the broth instead of stock cubes in soups, stews and porridge.",
+    foodWisdom:
+      "Skim the foam in the first half hour. Cool the broth quickly, refrigerate it, and lift off the hardened fat. Broth adds flavour and some nourishment but is not a complete meal on its own.",
+  },
+  {
+    id: "venison",
+    category: "animal",
+    name: "Venison (game meat)",
+    aka: "Wildsvleis: springbok, kudu, impala, blesbok",
+    image: "/images/provision/venison.jpg",
+    nutrients: ["Protein", "Iron", "Vitamin B12", "Zinc"],
+    whyItMatters:
+      "Game such as springbok, kudu, impala and blesbok is very lean and provides protein, iron and vitamin B12.",
+    practicalUse:
+      "Use in stews and potjies, or as mince for meatballs and pasta sauce. In the winter hunting season it is often affordable in rural areas.",
+    foodWisdom:
+      "Very lean meat dries out easily: cook steaks quickly or stew slowly with some liquid. Buy only from sources where the meat was inspected. Biltong and dried wors are salted, processed forms; eat them in moderation.",
+  },
+  {
+    id: "mopane-worms",
+    category: "animal",
+    name: "Mopane worms",
+    aka: "Masonja, mashonzha, amacimbi",
+    image: "/images/provision/mopane-worms.jpg",
+    nutrients: ["Protein", "Iron", "Zinc", "Healthy fats"],
+    whyItMatters:
+      "Dried mopane worms are among the most protein-rich traditional foods in southern Africa, and provide iron and zinc as well.",
+    practicalUse:
+      "Soak dried worms in warm water for 30 minutes, boil for 20 minutes, then fry with onion, tomato and a little chilli. Serve with pap or mabele porridge.",
+    foodWisdom:
+      "Buy clean, well-dried worms from a trusted seller and pick out any grit. Store them dry and airtight. People allergic to shellfish may also react to edible insects.",
+  },
   // --- B. Wholegrains and natural staples ----------------------------------
   {
     id: 'mabele',
@@ -464,6 +561,200 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Always cook amadumbe thoroughly: raw taro contains calcium oxalate crystals that irritate the mouth and throat. Wear gloves or oil your hands when peeling them raw.',
   },
 
+  {
+    id: "pumpkin-leaves",
+    category: "earth",
+    name: "Pumpkin leaves",
+    aka: "Muroho wa phuri, ithanga, mphodi",
+    image: "/images/provision/pumpkin-leaves.jpg",
+    nutrients: ["Vitamin A (as beta-carotene)", "Vitamin C", "Folate", "Iron", "Calcium"],
+    whyItMatters:
+      "The young leaves of the pumpkin plant are a nourishing green in their own right, giving beta-carotene, vitamin C and folate.",
+    practicalUse:
+      "Pick young, tender leaves and tips. Peel the stringy skin off the stems, chop, and cook for a few minutes with onion and tomato, or with ground peanuts.",
+    foodWisdom:
+      "Use young leaves only; older ones are tough and hairy. Wash well. Cook them soon after picking, because they wilt quickly.",
+  },
+  {
+    id: "blackjack",
+    category: "earth",
+    name: "Blackjack leaves",
+    aka: "Moshit\u0161ana, umhlabangubo, knapsek\u00earel",
+    image: "/images/provision/blackjack.jpg",
+    nutrients: ["Vitamin A (as beta-carotene)", "Vitamin C", "Iron", "Fibre"],
+    whyItMatters:
+      "Blackjack is a common wild plant whose young leaves are a traditional morogo, providing vitamins and fibre for free.",
+    practicalUse:
+      "Pick the young top leaves before the plant flowers. Cook like spinach, alone or mixed with other greens, onion and tomato.",
+    foodWisdom:
+      "Only pick plants you are sure of, away from roadsides, dumping sites and sprayed fields. Wash thoroughly and cook before eating.",
+  },
+  {
+    id: "delele",
+    category: "earth",
+    name: "Jew's mallow (delele)",
+    aka: "Delele, guxe, ligusha",
+    image: "/images/provision/delele.jpg",
+    nutrients: ["Vitamin A (as beta-carotene)", "Vitamin C", "Folate", "Iron", "Calcium"],
+    whyItMatters:
+      "Delele leaves provide beta-carotene, vitamin C and folate. Their natural slipperiness makes a smooth, traditional relish.",
+    practicalUse:
+      "Chop the leaves finely and cook for 5 to 10 minutes with a little water, tomato and a pinch of bicarbonate of soda if you like it slippery. Serve with stiff porridge.",
+    foodWisdom:
+      "Use only the leaves and tender tips. Wash well. The slippery texture is normal and comes from the plant itself.",
+  },
+  {
+    id: "moringa",
+    category: "earth",
+    name: "Moringa leaves",
+    image: "/images/provision/moringa.jpg",
+    nutrients: ["Vitamin A (as beta-carotene)", "Vitamin C", "Calcium", "Iron", "Protein"],
+    whyItMatters:
+      "Moringa leaves are unusually rich in beta-carotene, vitamin C and calcium for a leafy vegetable, and the tree grows well in warm, dry parts of the country.",
+    practicalUse:
+      "Strip fresh leaflets from the stems and add them to stews, soups, eggs or porridge in the last few minutes of cooking. Dried leaves can be crumbled into food.",
+    foodWisdom:
+      "Eat the leaves as a vegetable in normal amounts. Do not eat the roots or bark. Moringa powders and capsules are concentrated products; the guide recommends the leaves as food.",
+  },
+  {
+    id: "purslane",
+    category: "earth",
+    name: "Purslane",
+    aka: "Porselein, imbuya",
+    image: "/images/provision/purslane.jpg",
+    nutrients: ["Omega-3 fats (ALA)", "Vitamin C", "Magnesium", "Potassium"],
+    whyItMatters:
+      "Purslane is a common garden plant that is one of the few leafy greens providing omega-3 fats, as well as vitamin C and magnesium.",
+    practicalUse:
+      "Add the fleshy leaves and stems raw to salads, or cook briefly with onion, tomato and eggs.",
+    foodWisdom:
+      "Make sure it is purslane and not a look-alike such as spurge, whose stems ooze white milky sap. Wash well. Purslane contains oxalates, so eat it as part of a varied diet.",
+  },
+  {
+    id: "nettle",
+    category: "earth",
+    name: "Stinging nettle",
+    aka: "Imbati, brandnetel",
+    image: "/images/provision/nettle.jpg",
+    nutrients: ["Vitamin A (as beta-carotene)", "Vitamin C", "Calcium", "Iron"],
+    whyItMatters:
+      "Young nettle leaves are a nourishing wild green, providing beta-carotene, vitamin C, calcium and iron.",
+    practicalUse:
+      "Wearing gloves, pick the young tops, wash them, and simmer or blanch for a few minutes. Cooking removes the sting. Use like spinach in soups, stews and with eggs.",
+    foodWisdom:
+      "Always wear gloves when picking and cleaning raw nettles. Never eat them raw. Pick young plants before they flower, away from roadsides and sprayed areas.",
+  },
+  {
+    id: "okra",
+    category: "earth",
+    name: "Okra",
+    aka: "Delele (in some areas), bhindi",
+    image: "/images/provision/okra.jpg",
+    nutrients: ["Fibre", "Vitamin C", "Folate", "Vitamin K"],
+    whyItMatters:
+      "Okra provides fibre, including soluble fibre, as well as vitamin C and folate.",
+    practicalUse:
+      "Slice and cook with tomato and onion into a stew, or add to soups to thicken them naturally. Serve with mabele porridge or brown rice.",
+    foodWisdom:
+      "Choose small, firm, bright-green pods; large ones are woody. Cooking it quickly, or with tomato, keeps it less slimy.",
+  },
+  {
+    id: "green-mealies",
+    category: "earth",
+    name: "Green mealies",
+    aka: "Fresh maize on the cob, umbila",
+    image: "/images/provision/green-mealies.jpg",
+    nutrients: ["Carbohydrate for energy", "Fibre", "B vitamins", "Lutein"],
+    whyItMatters:
+      "Fresh maize on the cob is a whole grain eaten as a vegetable: it keeps the fibre and germ that refined maize meal loses.",
+    practicalUse:
+      "Boil or roast whole cobs in their season. Cut kernels off the cob and add them to stews, salads and fritters made with whole ingredients.",
+    foodWisdom:
+      "Eat them fresh, soon after buying, while they are sweet. A cob is a starchy food, so count it as part of the staple in a meal.",
+  },
+  {
+    id: "beetroot",
+    category: "earth",
+    name: "Beetroot and beet leaves",
+    image: "/images/provision/beetroot.jpg",
+    nutrients: ["Folate", "Fibre", "Potassium", "Natural nitrates"],
+    whyItMatters:
+      "Beetroot provides folate and fibre; its leaves can be cooked like spinach and add vitamin A (as beta-carotene) and vitamin K.",
+    practicalUse:
+      "Boil or roast beetroot whole in its skin, then peel and slice. Grate it raw into salads. Cook the leaves and stems like spinach.",
+    foodWisdom:
+      "Do not cut beetroot before boiling, or the colour runs out. Pink or red urine after eating beetroot is harmless. Avoid sweetened, bottled beetroot salads with added sugar.",
+  },
+  {
+    id: "marula",
+    category: "earth",
+    name: "Marula fruit",
+    aka: "Morula, umganu, mufula",
+    image: "/images/provision/marula.jpg",
+    nutrients: ["Vitamin C", "Fibre", "Unsaturated fats (in the nuts)"],
+    whyItMatters:
+      "Marula fruit is very rich in vitamin C, which contributes to normal immune function. The small kernels inside the stone are nutritious nuts.",
+    practicalUse:
+      "Eat the ripe yellow fruit fresh in late summer, sucking the juicy flesh off the stone. Crack the dried stones to get at the kernels.",
+    foodWisdom:
+      "Eat ripe fruit soon after it falls; it ferments quickly. The stones are very hard: crack them carefully, ideally with a proper tool.",
+  },
+  {
+    id: "baobab",
+    category: "earth",
+    name: "Baobab fruit",
+    aka: "Muvhuyu, isimuku, kremetart",
+    image: "/images/provision/baobab.jpg",
+    nutrients: ["Vitamin C", "Fibre", "Calcium", "Potassium"],
+    whyItMatters:
+      "The dry, powdery pulp inside the baobab pod is very rich in vitamin C and soluble fibre.",
+    practicalUse:
+      "Crack the pod, remove the chalky pulp from around the seeds, and mix it into water, porridge or yoghurt.",
+    foodWisdom:
+      "Choose plain baobab pulp or powder with no added sugar. In Limpopo the pods can often be bought at roadside stalls in season.",
+  },
+  {
+    id: "prickly-pear",
+    category: "earth",
+    name: "Prickly pear",
+    aka: "Turksvy, itolofiya",
+    image: "/images/provision/prickly-pear.jpg",
+    nutrients: ["Vitamin C", "Fibre", "Magnesium"],
+    whyItMatters:
+      "Prickly pears are a common, affordable fruit in dry parts of the country, providing vitamin C, fibre and magnesium.",
+    practicalUse:
+      "Peel and eat the fruit fresh, chilled if possible. The seeds can be swallowed. Peeled fruit can also be blended and strained for a drink with no added sugar.",
+    foodWisdom:
+      "The tiny hair-like spines stick in the skin: hold the fruit with a fork or gloves, cut off both ends, slit the skin lengthwise and peel it off.",
+  },
+  {
+    id: "guava",
+    category: "earth",
+    name: "Guava",
+    aka: "Koejawel, ugwava",
+    image: "/images/provision/guava.jpg",
+    nutrients: ["Vitamin C", "Fibre", "Folate", "Potassium"],
+    whyItMatters:
+      "Guavas are one of the richest common sources of vitamin C: a single fruit provides more than a day's needs.",
+    practicalUse:
+      "Eat whole, skin and all, as a snack, or slice into porridge. Stew soft fruit gently with a pinch of cinnamon instead of buying tinned guavas in syrup.",
+    foodWisdom:
+      "Wash well before eating with the skin. Tinned guavas are usually packed in sugary syrup; fresh fruit is the better choice.",
+  },
+  {
+    id: "avocado",
+    category: "earth",
+    name: "Avocado",
+    aka: "Avokado, ipheya",
+    image: "/images/provision/avocado.jpg",
+    nutrients: ["Unsaturated fats", "Fibre", "Potassium", "Folate", "Vitamin E"],
+    whyItMatters:
+      "Avocados provide mostly unsaturated fats, along with fibre, potassium and folate.",
+    practicalUse:
+      "Eat on wholewheat bread instead of margarine, mash with tomato and onion, or slice into salads and onto beans.",
+    foodWisdom:
+      "Ripe avocados give slightly when pressed. Ripen hard ones at room temperature, then refrigerate. They are energy-rich, so a quarter to half is a typical portion.",
+  },
   // --- D. Natural plant proteins, nuts and seeds ---------------------------
   {
     id: 'dried-beans',
@@ -492,6 +783,20 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Soak for an hour or two (or not at all) and cook for about 45 minutes. Serve with mabele porridge and greens.',
     foodWisdom:
       'Pick out small stones before cooking, and cook until soft all the way through.',
+  },
+  {
+    id: "jugo-beans",
+    category: "plant-protein",
+    name: "Jugo beans",
+    aka: "Bambara groundnuts, ditloo-marapo, izindlubu, nduhu-mavhele",
+    image: "/images/provision/jugo-beans.jpg",
+    nutrients: ["Plant protein", "Fibre", "Iron", "Magnesium"],
+    whyItMatters:
+      "Jugo beans (Bambara groundnuts) are an indigenous African legume that grows in poor soil and dry conditions, giving protein, fibre and minerals.",
+    practicalUse:
+      "Soak overnight and boil for 1 to 2 hours until soft, then season with salt, or cook with samp or mabele. Fresh green jugo beans can be boiled in their shells.",
+    foodWisdom:
+      "Dried jugo beans are very hard and need a long soak and long cooking (or a pressure cooker). As with all dried legumes, cook them until completely soft.",
   },
   {
     id: 'lentils',
@@ -652,7 +957,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     name: 'Mogodu with mabele porridge and greens',
     time: '3 hours (mostly simmering)',
     needs: [['mogodu'], ['mabele']],
-    extras: ['morogo', 'spinach'],
+    extras: ['morogo', 'spinach', 'pumpkin-leaves', 'blackjack', 'delele', 'nettle'],
     basics: 'Onion, salt, bay leaf',
     steps: [
       'Simmer the cleaned mogodu with onion, salt and a bay leaf for 2 to 3 hours until soft.',
@@ -664,7 +969,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     id: 'morogo-peanuts',
     name: 'Morogo with ground peanuts',
     time: '25 minutes',
-    needs: [['morogo', 'spinach'], ['peanuts']],
+    needs: [['morogo', 'spinach', 'pumpkin-leaves', 'blackjack', 'delele', 'nettle'], ['peanuts']],
     extras: ['mabele'],
     basics: 'Onion, salt',
     steps: [
@@ -703,7 +1008,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     id: 'cowpeas-mabele',
     name: 'Cowpeas with mabele and greens',
     time: '1 hour',
-    needs: [['cowpeas'], ['mabele']],
+    needs: [['cowpeas', 'jugo-beans'], ['mabele']],
     extras: ['spinach', 'morogo'],
     basics: 'Onion, tomato, salt',
     steps: [
@@ -716,7 +1021,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     id: 'egg-greens',
     name: 'Eggs scrambled with spinach or morogo',
     time: '15 minutes',
-    needs: [['eggs'], ['spinach', 'morogo']],
+    needs: [['eggs'], ['morogo', 'spinach', 'pumpkin-leaves', 'blackjack', 'delele', 'nettle', 'moringa', 'purslane']],
     extras: ['sweet-potatoes', 'amadumbe'],
     basics: 'Onion, oil, salt',
     steps: [
@@ -729,7 +1034,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     id: 'oats-fruit-seeds',
     name: 'Oats porridge with fruit and seeds',
     time: '10 minutes',
-    needs: [['oats', 'mabele'], ['seasonal-fruit']],
+    needs: [['oats', 'mabele'], ['seasonal-fruit', 'guava', 'marula', 'baobab', 'prickly-pear']],
     extras: ['sunflower-seeds', 'pumpkin-seeds', 'peanuts'],
     basics: 'Water or milk, a pinch of salt or cinnamon',
     steps: [
@@ -741,7 +1046,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     id: 'chicken-veg-stew',
     name: 'Chicken and vegetable stew',
     time: '1 hour',
-    needs: [['fresh-chicken'], ['seasonal-veg', 'pumpkin-butternut', 'cabbage']],
+    needs: [['fresh-chicken'], ['seasonal-veg', 'pumpkin-butternut', 'cabbage', 'okra', 'green-mealies', 'beetroot']],
     extras: ['sweet-potatoes', 'brown-rice', 'mabele'],
     basics: 'Onion, garlic, tomato, salt, herbs',
     steps: [
@@ -767,7 +1072,7 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
     id: 'feet-broth',
     name: 'Chicken feet and vegetable soup',
     time: '2 hours (mostly simmering)',
-    needs: [['chicken-feet'], ['seasonal-veg', 'cabbage', 'pumpkin-butternut']],
+    needs: [['chicken-feet', 'beef-bones'], ['seasonal-veg', 'cabbage', 'pumpkin-butternut']],
     extras: ['dried-beans', 'lentils', 'other-grains'],
     basics: 'Onion, bay leaf, salt',
     steps: [
@@ -866,6 +1171,123 @@ export const PROVISION_MEALS: ProvisionMeal[] = [
       'Dress with lemon juice, a little oil and salt, and top with seeds.',
     ],
   },
+  {
+    id: "beef-veg-stew",
+    name: "Beef and vegetable stew",
+    time: "2 hours (mostly simmering)",
+    needs: [["fresh-beef", "goat-meat", "venison"], ["seasonal-veg", "pumpkin-butternut", "cabbage", "sweet-potatoes"]],
+    extras: ["mabele", "brown-rice", "beef-bones"],
+    basics: "Onion, garlic, tomato, salt, bay leaf",
+    steps: [
+      "Brown the meat in a little oil with onion and garlic.",
+      "Add tomato, a bay leaf and water or bone broth to cover, and simmer gently for 1 to 1 1/2 hours.",
+      "Add chopped vegetables for the last 30 minutes and season to taste.",
+    ],
+  },
+  {
+    id: "mutton-cabbage",
+    name: "Mutton and cabbage stew",
+    time: "1 hour 45 minutes",
+    needs: [["mutton"], ["cabbage", "pumpkin-leaves", "spinach"]],
+    extras: ["sweet-potatoes", "seasonal-veg"],
+    basics: "Onion, salt, pepper",
+    steps: [
+      "Brown the mutton pieces with onion and simmer, covered, for about an hour until tender.",
+      "Spoon off the fat, add shredded cabbage and any vegetables, and cook for 20 minutes more.",
+      "Season and serve with sweet potato or porridge.",
+    ],
+  },
+  {
+    id: "goat-curry",
+    name: "Goat curry with mabele",
+    time: "2 hours",
+    needs: [["goat-meat", "mutton"], ["mabele", "brown-rice"]],
+    extras: ["okra", "seasonal-veg"],
+    basics: "Onion, garlic, tomato, curry powder, salt",
+    steps: [
+      "Fry onion, garlic and curry powder, add the meat and brown it.",
+      "Add tomato and water and simmer gently for 1 1/2 hours, adding okra or vegetables near the end.",
+      "Serve with mabele porridge or brown rice.",
+    ],
+  },
+  {
+    id: "mopane-tomato",
+    name: "Mopane worms in tomato with pap or mabele",
+    time: "1 hour",
+    needs: [["mopane-worms"], ["mabele", "green-mealies", "brown-rice"]],
+    extras: ["delele", "morogo", "blackjack"],
+    basics: "Onion, tomato, oil, chilli, salt",
+    steps: [
+      "Soak the dried worms for 30 minutes, then boil for 20 minutes and drain.",
+      "Fry onion and chilli, add the worms and fry until crisp at the edges.",
+      "Add grated tomato, simmer for 10 minutes and serve with porridge and greens.",
+    ],
+  },
+  {
+    id: "heart-greens",
+    name: "Ox heart stew with greens",
+    time: "1 hour 30 minutes",
+    needs: [["ox-heart", "chicken-hearts"], ["pumpkin-leaves", "blackjack", "spinach", "morogo", "moringa"]],
+    extras: ["mabele", "brown-rice"],
+    basics: "Onion, tomato, salt",
+    steps: [
+      "Trim and cube the heart, brown with onion, add tomato and water and simmer for about an hour.",
+      "Add the chopped greens for the last 10 minutes.",
+      "Serve with mabele porridge or brown rice.",
+    ],
+  },
+  {
+    id: "jugo-beans-greens",
+    name: "Jugo beans with greens",
+    time: "2 hours (after soaking)",
+    needs: [["jugo-beans"], ["pumpkin-leaves", "delele", "morogo", "spinach", "blackjack"]],
+    extras: ["mabele", "peanuts"],
+    basics: "Onion, salt",
+    steps: [
+      "Boil the soaked jugo beans for 1 to 2 hours until soft, then drain and salt.",
+      "Cook the greens with onion for a few minutes.",
+      "Serve the beans and greens together, with porridge if you like.",
+    ],
+  },
+  {
+    id: "okra-tomato",
+    name: "Okra and tomato stew",
+    time: "30 minutes",
+    needs: [["okra", "delele"], ["mabele", "brown-rice", "green-mealies"]],
+    extras: ["fresh-fish", "eggs", "mopane-worms"],
+    basics: "Onion, tomato, oil, salt",
+    steps: [
+      "Fry onion, add sliced okra and cook for 5 minutes.",
+      "Add chopped tomato and a splash of water and simmer for 15 minutes.",
+      "Serve with porridge or rice.",
+    ],
+  },
+  {
+    id: "bone-broth-soup",
+    name: "Bone broth vegetable soup",
+    time: "4 hours (mostly simmering)",
+    needs: [["beef-bones", "chicken-feet"], ["seasonal-veg", "beetroot", "cabbage", "pumpkin-butternut", "green-mealies"]],
+    extras: ["lentils", "dried-beans", "jugo-beans", "other-grains"],
+    basics: "Onion, bay leaf, salt",
+    steps: [
+      "Simmer the bones with onion and a bay leaf for 3 hours, skimming the foam.",
+      "Lift out the bones, add chopped vegetables and any lentils or barley.",
+      "Simmer until soft and season to taste.",
+    ],
+  },
+  {
+    id: "greens-salad",
+    name: "Fresh garden salad with purslane and avocado",
+    time: "10 minutes",
+    needs: [["purslane", "beetroot", "cabbage"], ["avocado"]],
+    extras: ["sunflower-seeds", "pumpkin-seeds", "eggs"],
+    basics: "Lemon juice, a little oil, salt",
+    steps: [
+      "Wash and chop the purslane or cabbage, and grate raw beetroot if you have it.",
+      "Add sliced avocado and dress with lemon juice, oil and salt.",
+      "Top with toasted seeds or a boiled egg.",
+    ],
+  },
 ];
 
 export interface MealMatch {
@@ -901,21 +1323,43 @@ export const provisionFoodById = (id: string) => PROVISION_FOODS.find((f) => f.i
 /** Photo credits for images/provision (Wikimedia Commons). Shown on each card. */
 export const PROVISION_PHOTO_CREDITS: Record<string, { by: string; license: string; url: string }> = {
   "amadumbe": { by: "Wikimedia Commons contributor", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Taro_corms_2.jpg" },
+  "avocado": { by: "HaJunkiyada", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Avocado_halves.jpg" },
+  "baobab": { by: "T.K. Naliaka", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Baobab_fruit,_mature,_split_detail_with_dry_pulp_-_Adansonia_digitata.jpg" },
+  "beef-bones": { by: "No machine-readable author provided. Rainer Zenz", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Markknochen-1.jpg" },
   "beef-kidney": { by: "Kagor", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:BeefKidney-nyrky.jpg" },
   "beef-liver": { by: "Javier Lastras", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Raw_veal_liver,_2010.jpg" },
+  "beetroot": { by: "W.carter", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Beetroots_in_a_basket.jpg" },
+  "blackjack": { by: "Alpsdake", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Bidens_pilosa_var._pilosa_leaves.JPG" },
   "chicken-feet": { by: "ไทย", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Chicken_feet_2.jpg" },
   "chicken-gizzards": { by: "Harald the Bard", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Chicken_gizzards.jpg" },
   "chicken-hearts": { by: "Fumikas Sagisavas", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Chicken_hearts.jpg" },
   "chicken-livers": { by: "Poupou l'quourouce", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Preparing_Chicken_Liver_01.JPG" },
   "cowpeas": { by: "Sanjay ach at English Wikipedia", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Black-eyed-pea.jpg" },
+  "delele": { by: "Forest and Kim Starr", license: "CC BY 3.0 us", url: "https://commons.wikimedia.org/wiki/File:Starr-130221-1611-Corchorus_olitorius-leaves-Waihee-Maui_(25112637261).jpg" },
+  "fresh-beef": { by: "Jen Arrr", license: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Raw_Meat_(6737753521).jpg" },
   "fresh-chicken": { by: "Nesnad", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Whole_raw_chicken_-_Japan_Dec_22_2019.jpeg" },
   "fresh-fish": { by: "Thomas Quine", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Fresh_fish_in_market_(27002392530).jpg" },
+  "goat-meat": { by: "Wilhelmmarvel", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Local_Goat_Meat_Beef.jpg" },
+  "green-mealies": { by: "HaJunkiyada", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Fresh_Corn_on_the_Cob.jpg" },
+  "guava": { by: "Rodrigo.Argenton", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Goiaba_vermelha.jpg" },
+  "jugo-beans": { by: "Crop Trust", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Freshly_collected_Bambara_groundnut_accessions_in_Tanzania.jpg" },
   "mabele": { by: "Salil Kumar Mukherjee", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:A_plate_of_sorghum_grain.jpg" },
+  "marula": { by: "Paulina on earth", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Marula_fruit_on_the_tree.jpg" },
   "mogodu": { by: "Fumikas Sagisavas", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Water-soaked_beef_tripes.jpg" },
+  "mopane-worms": { by: "Shark2025", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Mopane_worm_(Madora).jpg" },
+  "moringa": { by: "Navaneethpp", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Moringa_leaves_with_dew_drops_in_morning_light.jpg" },
   "morogo": { by: "Senator BNB", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Vegetables_amaranth.jpg" },
+  "mutton": { by: "Photo by User:Salimfadhley", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Raw_lamb_cutlets_with_shredded_ginger_and_rosemary.jpg" },
+  "nettle": { by: "GlacierNPS", license: "Public domain", url: "https://commons.wikimedia.org/wiki/File:Stinging_Nettle_(Urtica_dioica)_(48490298857).jpg" },
+  "okra": { by: "Bill Tarpenning", license: "Public domain", url: "https://commons.wikimedia.org/wiki/File:Bucket_of_raw_okra_pods.jpg" },
   "other-grains": { by: "Sznu", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Pearl_millet_grain.jpg" },
+  "ox-heart": { by: "donza", license: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Beef_heart_1.jpg" },
   "peanuts": { by: "Undeka 11", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Raw_peanuts_with_skin_on_white_plate.jpg" },
+  "prickly-pear": { by: "Tomás Castelazo", license: "CC BY-SA 2.5", url: "https://commons.wikimedia.org/wiki/File:Prickly_pears.jpg" },
+  "pumpkin-leaves": { by: "Yganyana", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Pumpkin_leaves,_a_favorite_local_vegetable.jpg" },
   "pumpkin-seeds": { by: "Daniel Schwen", license: "CC BY 3.0", url: "https://commons.wikimedia.org/wiki/File:Pumpkin_Seeds_macro_1.jpg" },
+  "purslane": { by: "Didier Descouens", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Portulaca_oleracea_MHNT.jpg" },
   "seasonal-fruit": { by: "Dinkum", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Au_march%C3%A9_-_Mandarines.JPG" },
   "sunflower-seeds": { by: "Benjamint444", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Sunflower_seed_whole_and_kernel.jpg" },
+  "venison": { by: "Gloria Cabada-Leman", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Raw_venison_shoulder_meat,_2012.jpg" },
 };

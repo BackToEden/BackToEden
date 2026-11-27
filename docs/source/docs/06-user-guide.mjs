@@ -35,7 +35,7 @@ ${steps([
 ${shot('02-sign-up.jpg', 'Figure 1.2 Creating an account.', '42%')}
 <h3>1.3 Forgot your password?</h3>
 <p>Tap <strong>Forgot Password?</strong>. Reset by email is coming soon; for now the screen tells you how to contact the Back To Eden team, who will reset it for you after checking it is really you.</p>
-<p><strong>Our foundation.</strong> The green band at the top of every page (and under the header in the phone app) shows the Scripture Back To Eden is built on: Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23. It changes verse every few seconds; tap the dots to choose one, or tap "Our foundation" to read all three in the Natural Food Provision Guide.</p>
+<p><strong>Our foundation.</strong> The green band at the top of every page (and under the header in the phone app) shows the Scripture Back To Eden is built on: Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23. It is a slideshow: the verses slide past on their own, and you can use the arrows, tap the dots or swipe to move between them. Tap "Our foundation" to read all three in the Natural Food Provision Guide.</p>
 <h3>1.4 Finding your way around</h3>
 <p>The menu on the left (the ☰ button on a phone) has every part of the app: Community Kitchen, Natural Food Provision Guide, Fasting Journey, Budget Planner, Ingredient Shelf, Nutritious Recipes, Leftover Assistant, Grocery List and Account &amp; Privacy. A number next to Grocery List shows how many items are on your list; a timer next to Fasting Journey shows a fast in progress.</p>`,
     },
