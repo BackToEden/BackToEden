@@ -389,7 +389,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                       {categoryItems.map((item) => (
                         <div
                           key={item.id}
-                          className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
+                          className={`flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-xl border transition-all ${
                             item.checked
                               ? 'bg-[#fdfaf3] border-[#d4dfc6] opacity-75'
                               : 'bg-white hover:bg-[#fdfaf3] border-[#ddd3ba]'
@@ -397,7 +397,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                         >
                           <div
                             onClick={() => onToggleItem(item.id)}
-                            className="flex items-center gap-3.5 flex-1 cursor-pointer select-none"
+                            className="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0 cursor-pointer select-none"
                           >
                             <button
                               type="button"
@@ -411,7 +411,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                               )}
                             </button>
 
-                            <div className="space-y-0.5">
+                            <div className="space-y-0.5 min-w-0 break-words">
                               <span
                                 className={`text-sm font-medium ${
                                   item.checked
@@ -430,12 +430,12 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                           </div>
 
                           {/* Controls & Price */}
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                             {/* Quantity Adjuster */}
                             <div className="flex items-center bg-[#f7eedd] rounded-lg p-0.5">
                               <button
                                 onClick={() => onUpdateQuantity(item.id, -1)}
-                                className="w-6 h-6 flex items-center justify-center text-xs font-bold text-[#3e5531] hover:bg-white rounded transition-colors"
+                                className="w-8 h-8 sm:w-6 sm:h-6 flex items-center justify-center text-sm sm:text-xs font-bold text-[#3e5531] hover:bg-white rounded transition-colors"
                               >
                                 -
                               </button>
@@ -444,21 +444,21 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                               </span>
                               <button
                                 onClick={() => onUpdateQuantity(item.id, 1)}
-                                className="w-6 h-6 flex items-center justify-center text-xs font-bold text-[#3e5531] hover:bg-white rounded transition-colors"
+                                className="w-8 h-8 sm:w-6 sm:h-6 flex items-center justify-center text-sm sm:text-xs font-bold text-[#3e5531] hover:bg-white rounded transition-colors"
                               >
                                 +
                               </button>
                             </div>
 
                             {/* Total Line Price */}
-                            <div className="w-20 text-right font-numeric font-bold text-xs sm:text-sm text-[#2f4026] tabular-nums">
+                            <div className="w-14 sm:w-20 text-right font-numeric font-bold text-xs sm:text-sm text-[#2f4026] tabular-nums">
                               {formatPrice(item.priceZar * item.quantity, currency)}
                             </div>
 
                             {/* Delete */}
                             <button
                               onClick={() => onDeleteItem(item.id)}
-                              className="p-1.5 text-[#627f50] hover:text-rose-600 transition-colors cursor-pointer"
+                              className="p-2 sm:p-1.5 text-[#627f50] hover:text-rose-600 transition-colors cursor-pointer"
                               title={t('Remove item')}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -476,7 +476,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
+                  className={`flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-xl border transition-all ${
                     item.checked
                       ? 'bg-[#fdfaf3] border-[#d4dfc6] opacity-75'
                       : 'bg-white hover:bg-[#fdfaf3] border-[#ddd3ba]'
@@ -484,7 +484,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                 >
                   <div
                     onClick={() => onToggleItem(item.id)}
-                    className="flex items-center gap-3.5 flex-1 cursor-pointer select-none"
+                    className="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0 cursor-pointer select-none"
                   >
                     <button
                       type="button"
@@ -497,7 +497,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                       )}
                     </button>
 
-                    <div>
+                    <div className="min-w-0 break-words">
                       <span
                         className={`text-sm font-medium ${
                           item.checked
@@ -513,13 +513,13 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     <span className="font-numeric font-bold text-xs sm:text-sm text-[#2f4026] tabular-nums">
                       {formatPrice(item.priceZar * item.quantity, currency)}
                     </span>
                     <button
                       onClick={() => onDeleteItem(item.id)}
-                      className="p-1.5 text-[#627f50] hover:text-rose-600 transition-colors cursor-pointer"
+                      className="p-2 sm:p-1.5 text-[#627f50] hover:text-rose-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

@@ -155,7 +155,9 @@ function Main() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: tab === item.id }}
               >
-                <Text style={[styles.tabText, tab === item.id && styles.tabTextOn]}>{t(item.label)}</Text>
+                <Text style={[styles.tabText, tab === item.id && styles.tabTextOn]} numberOfLines={2}>
+                  {t(item.label)}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -196,8 +198,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     backgroundColor: colors.surface,
   },
-  tab: { flex: 1, paddingVertical: spacing.md, alignItems: 'center' },
-  tabText: { fontSize: 13, fontWeight: '700', color: colors.mutedLight },
+  tab: { flex: 1, minHeight: 48, paddingVertical: spacing.sm, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontSize: 12.5, fontWeight: '700', color: colors.mutedLight, textAlign: 'center' },
   tabTextOn: { color: colors.primary },
   apiNote: {
     fontSize: 9,

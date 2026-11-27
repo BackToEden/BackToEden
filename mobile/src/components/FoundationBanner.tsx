@@ -5,6 +5,7 @@ import { colors, spacing } from '../lib/theme';
 import { useT } from '../i18n/I18nContext';
 
 const ROTATE_MS = 12000;
+const LONGEST = FOUNDATION.verses.reduce((a, b) => (b.kjv.length > a.kjv.length ? b : a));
 
 /**
  * The Back To Eden foundation, under the header on every screen. Cycles
@@ -20,13 +21,12 @@ export function FoundationBanner() {
     return () => clearInterval(id);
   }, [i]);
 
-  const v = FOUNDATION.verses[i];
   return (
     <Pressable
       onPress={() => setI((n) => (n + 1) % FOUNDATION.verses.length)}
       style={styles.band}
       accessibilityRole="button"
-      accessibilityLabel={`${t(FOUNDATION.title)}: ${t(v.ref)}`}
+      accessibilityLabel={`${t(FOUNDATION.title)}: ${t(FOUNDATION.verses[i].ref)}`}
     >
       <View style={styles.top}>
         <Text style={styles.label}>{t(FOUNDATION.title).toUpperCase()}</Text>
@@ -36,10 +36,30 @@ export function FoundationBanner() {
           ))}
         </View>
       </View>
-      <Text style={styles.verse}>"{v.kjv}"</Text>
-      <Text style={styles.ref}>
-        {t(v.ref)} (KJV) · {t(v.theme)}
-      </Text>
+      {/* All verses share one spot; only the current one is visible, so the
+          band keeps the height of the longest verse and the screen below does
+          not jump when it changes. */}
+      <View>
+        {/* Invisible copy of the longest verse: sets the height. */}
+        <View style={[styles.slide, styles.spacer]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={styles.verse}>"{LONGEST.kjv}"</Text>
+          <Text style={styles.ref}>
+            {t(LONGEST.ref)} (KJV) · {t(LONGEST.theme)}
+          </Text>
+        </View>
+        {FOUNDATION.verses.map((verse, n) => (
+          <View
+            key={verse.ref}
+            style={[styles.slide, styles.layer, n !== i && styles.hidden]}
+            accessibilityElementsHidden={n !== i}
+          >
+            <Text style={styles.verse}>"{verse.kjv}"</Text>
+            <Text style={styles.ref}>
+              {t(verse.ref)} (KJV) · {t(verse.theme)}
+            </Text>
+          </View>
+        ))}
+      </View>
     </Pressable>
   );
 }
@@ -51,6 +71,10 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 4 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.35)' },
   dotOn: { width: 16, backgroundColor: '#d7e4c4' },
+  slide: { gap: 3 },
+  spacer: { opacity: 0 },
+  layer: { position: 'absolute', left: 0, right: 0, top: 0 },
+  hidden: { opacity: 0 },
   verse: { color: '#fff', fontSize: 12.5, fontStyle: 'italic', lineHeight: 17 },
   ref: { color: '#d7e4c4', fontSize: 10.5, fontWeight: '700' },
 });

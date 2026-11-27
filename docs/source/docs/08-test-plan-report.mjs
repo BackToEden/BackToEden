@@ -157,7 +157,7 @@ ${table(['#', 'Issue', 'Impact', 'Recommendation'], [
   ['4', 'Demonstration data is present (including a demo fast that has been running since seeding).', 'Not suitable for real users', 'Remove before launch (BTE-DOC-05, section 7.1).'],
   ['5', 'Prices and exchange rates have no review date.', 'Estimates may drift', 'Agree a review process (BTE-DOC-01, section 15).'],
   ['6', 'The free daily allowance of recipe ideas is counted in memory.', 'A server restart gives everyone a fresh allowance', 'Acceptable; store it in the database if it is abused.'],
-  ['7', 'On a phone-width screen the floating menu button covers the small section label above the page title, and the first Food Guide tab when the page is scrolled to it.', 'Cosmetic', 'Move the label or the button.'],
+  ['7', 'Fixed 27 November 2026: on a phone-width screen the floating menu button covered the label above the page title; the foundation banner now gives it room. A phone-width check of every page (360 and 390 px) found no sideways scrolling; the grocery list, which was 3 px too wide, was fixed and its buttons enlarged for fingers.', 'Resolved', 'None.'],
   ['8', 'The Natural Food Provision Guide\'s nutrition content has not yet been reviewed by a registered dietitian; its longer paragraphs are English-only until then.', 'Content accuracy; partly untranslated', 'Dietitian review (UAT-30), then translation and native-speaker review.'],
   ['9', 'Some guide photographs are stand-ins from Wikimedia Commons rather than South African photos (one whole-chicken photo shows a foreign shop label).', 'Cosmetic', 'Replace with the client\'s own photos (BTE-DOC-05, Content maintenance).'],
 ], { widths: ['5%', '40%', '25%', '30%'], cls: 'compact' })}`,
