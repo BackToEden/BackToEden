@@ -35,6 +35,7 @@ ${steps([
 ${shot('02-sign-up.jpg', 'Figure 1.2 Creating an account.', '42%')}
 <h3>1.3 Forgot your password?</h3>
 <p>Tap <strong>Forgot Password?</strong>. Reset by email is coming soon; for now the screen tells you how to contact the Back To Eden team, who will reset it for you after checking it is really you.</p>
+<p><strong>Our foundation.</strong> The green band at the top of every page (and under the header in the phone app) shows the Scripture Back To Eden is built on: Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23. It changes verse every few seconds; tap the dots to choose one, or tap "Our foundation" to read all three in the Natural Food Provision Guide.</p>
 <h3>1.4 Finding your way around</h3>
 <p>The menu on the left (the ☰ button on a phone) has every part of the app: Community Kitchen, Natural Food Provision Guide, Fasting Journey, Budget Planner, Ingredient Shelf, Nutritious Recipes, Leftover Assistant, Grocery List and Account &amp; Privacy. A number next to Grocery List shows how many items are on your list; a timer next to Fasting Journey shows a fast in progress.</p>`,
     },
@@ -71,7 +72,7 @@ ${shot('17-guide-top.jpg', 'Figure 3.2 The Natural Food Provision Guide: the sig
 <li><strong>What can I make?</strong> Tick the foods you have at home. The guide lists simple meals you can make now, and meals that need just one more ingredient. On the website, tap the missing ingredient to put it on your grocery list.</li>
 <li><strong>Instead of...</strong> simple, natural swaps for processed foods, for example mabele or plain oats instead of ordinary maize meal, and home-made peanut butter from natural peanuts.</li>
 <li><strong>Read the label:</strong> how to read an ingredient list and nutrition table, spot added sugar and additives, and look past the claims on the front of the pack.</li>
-<li><strong>Our foundation</strong> at the bottom of the guide shows the Scripture behind Back To Eden.</li>
+<li><strong>Our foundation</strong> comes first in the guide: the Scripture that Back To Eden is built on.</li>
 </ul>
 ${shot('18-guide-card.jpg', 'Figure 3.3 A food card: chicken livers.', '62%')}
 ${shot('19-guide-meals.jpg', 'Figure 3.4 What can I make? Meals from the foods you ticked.')}

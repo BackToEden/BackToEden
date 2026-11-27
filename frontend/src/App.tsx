@@ -22,6 +22,7 @@ import { AiRecipeCreator } from './components/AiRecipeCreator';
 import { CommunityFeed } from './components/CommunityFeed';
 import { FastingJourney } from './components/FastingJourney';
 import { ProvisionGuide } from './components/ProvisionGuide';
+import { FoundationBanner } from './components/FoundationBanner';
 import { AdminPage } from './components/AdminPage';
 import { Footer } from './components/Footer';
 import { AuthPage } from './components/AuthPage';
@@ -468,6 +469,9 @@ export default function App() {
           isCollapsedDesktop ? 'md:pl-20' : 'md:pl-64 lg:pl-72'
         }`}
       >
+        {/* The foundation the whole product rests on, at the top of every page */}
+        <FoundationBanner onOpen={() => handleNavigate('provision')} />
+
         <main className="flex-1">
           {/* Moderator desk: review queue, reports, and posting as an admin */}
           {activeSection === 'admin' && adminOverview.isAdmin && (

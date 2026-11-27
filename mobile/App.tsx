@@ -14,6 +14,7 @@ import { API_BASE_URL } from './src/lib/config';
 import { colors, radius, spacing } from './src/lib/theme';
 import { I18nProvider } from './src/i18n/I18nProvider';
 import { useT } from './src/i18n/I18nContext';
+import { FoundationBanner } from './src/components/FoundationBanner';
 
 /**
  * Back To Eden, on the phone.
@@ -115,6 +116,9 @@ function Main() {
             )}
           </View>
         </View>
+
+        {/* The foundation the whole product rests on, on every screen */}
+        <FoundationBanner />
 
         <View style={styles.body}>
           {restoring ? (

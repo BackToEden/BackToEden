@@ -116,7 +116,7 @@ ${reqs([
   ['FR-GUIDE-06', 'On the web, a missing ingredient can be added to the grocery list with one tap; the button then shows it has been added.'],
   ['FR-GUIDE-07', '"Instead of... choose": six swaps away from processed products, each with its reason, for example ordinary maize meal → 100% wholegrain mabele or plain oats; commercial peanut butter → natural peanuts blended at home; flavoured instant porridge → plain oats or mabele. A note explains that not all processing is bad.'],
   ['FR-GUIDE-08', '"Read the label": six tips on ingredient lists and nutrition tables: ingredient order, the many names of sugar, additives and their E-numbers, comparing per 100 g (with high and low thresholds for sugar and sodium), short ingredient lists, and front-of-pack claims.'],
-  ['FR-GUIDE-09', 'The biblical foundation (Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23) appears once, in a collapsed "Our foundation" panel at the end of the guide, not on every screen. The verses are quoted from the King James Version.'],
+  ['FR-GUIDE-09', 'The biblical foundation (Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23) is the basis of Back To Eden and is shown prominently: in a banner at the top of every page of the web app and under the header on every screen of the phone app (cycling through the three verses every 12 seconds; the dots or a tap pick a verse), on the sign-in screen, in the footer of every web page, and first in the guide, always open. The verses are quoted from the King James Version.'],
   ['FR-GUIDE-10', 'The guide shows a notice that it gives general information for healthy adults, is not medical advice and is awaiting review by a registered dietitian, and that people with a medical condition, who are pregnant or feeding a baby should ask a health worker.'],
   ['FR-GUIDE-11', 'All guide text is translatable. Interface text, food names, nutrients, titles, the core message and the notice are in all ten languages. The longer nutrition paragraphs show in English until the dietitian review is complete. Scripture is not machine-translated; a language edition uses that language\'s published Bible text.'],
   ['FR-GUIDE-12', 'Each photograph shows its credit (photographer and licence) on the food card, as its licence requires.'],
@@ -127,6 +127,7 @@ ${reqs([
 <li>Unnecessary additives and refined ingredients are avoided; South African availability and household budgets are considered.</li>
 <li>Nutrition statements are evidence-informed and worded as what a nutrient "contributes to"; no food is claimed to cure or prevent a disease.</li>
 <li>The content must be reviewed by a registered dietitian before launch (section 15, item 14).</li>
+<li>The client's brief asked that Scripture should not overwhelm users on every screen. At the team's direction the foundation is now shown on every page (FR-GUIDE-09); the client should confirm this (section 15, item 15).</li>
 </ul>`,
     },
     {
@@ -305,6 +306,7 @@ ${table(['#', 'Item', 'Status', 'Owner'], [
   ['11', 'PayFast merchant account: create a sandbox account, enter its details on the server, test a payment, then switch to the live account. The public address must be reachable by PayFast.', '<span class="tag gap">Required before charging</span>', 'Client and team'],
   ['12', 'Premium price and what it unlocks (currently R59 a month for unlimited recipe ideas).', '<span class="tag open">Decision</span>', 'Client'],
   ['14', 'Natural Food Provision Guide: review of all nutrition content by a registered dietitian, then translation of the longer paragraphs and a native-speaker review. Replace stand-in photographs with the client\'s own South African photos where wanted.', '<span class="tag gap">Required before launch</span>', 'Client'],
+  ['15', 'Confirm how prominently the biblical foundation is shown. It is now on every page and screen (FR-GUIDE-09), which differs from the brief\'s "without overwhelming users with Scripture on every screen".', '<span class="tag open">Decision</span>', 'Client'],
   ['13', 'Not planned: buying Premium inside the phone app (needs Apple and Google billing), live supermarket prices, push notifications, budgeting and shopping list in the phone app.', '<span class="tag">Out of scope</span>', 'n/a'],
 ], { widths: ['5%', '60%', '20%', '15%'] })}`,
     },

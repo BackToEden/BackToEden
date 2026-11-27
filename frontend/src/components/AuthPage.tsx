@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, ShieldCheck, Loader2 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { Logo } from './Logo';
+import { FoundationBanner } from './FoundationBanner';
 import { useT } from '../i18n/useTranslation';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { register, signIn, signOut } from '../utils/auth';
@@ -210,6 +211,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin', onSu
         {/* Brand lockup */}
         <div className="flex justify-center">
           <Logo className="h-24 w-auto" />
+        </div>
+
+        {/* The foundation comes before anything else we ask of people */}
+        <div className="mt-5">
+          <FoundationBanner compact />
         </div>
 
         {/* Mode heading */}

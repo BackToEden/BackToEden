@@ -39,7 +39,6 @@ export function ProvisionScreen() {
   const [category, setCategory] = useState<ProvisionCategoryId>('animal');
   const [openId, setOpenId] = useState<string | null>(null);
   const [have, setHave] = useState<Set<string>>(new Set());
-  const [showFoundation, setShowFoundation] = useState(false);
   const { ready, almost } = useMemo(() => matchMeals(have), [have]);
 
   const toggle = (id: string) =>
@@ -52,6 +51,20 @@ export function ProvisionScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
+      {/* Our foundation: the basis of Back To Eden, first and always open */}
+      <View style={[styles.card, styles.cardBody, styles.foundation]}>
+        <Text style={styles.h3}>{t(FOUNDATION.title)}</Text>
+        <Text style={styles.body}>{t(FOUNDATION.intro)}</Text>
+        {FOUNDATION.verses.map((v) => (
+          <View key={v.ref} style={styles.verse}>
+            <Text style={styles.legend}>
+              {t(v.ref)} · {t(v.theme)}
+            </Text>
+            <Text style={styles.kjv}>"{v.kjv}" (KJV)</Text>
+          </View>
+        ))}
+      </View>
+
       <Text style={styles.tagline}>{t(PROVISION_INTRO.tagline)}</Text>
       <View style={styles.signature}>
         <Text style={styles.signatureTitle}>{t(PROVISION_INTRO.signature)}</Text>
@@ -224,24 +237,6 @@ export function ProvisionScreen() {
         </View>
       )}
 
-      <Pressable onPress={() => setShowFoundation((v) => !v)} style={[styles.card, styles.cardBody]} accessibilityRole="button">
-        <Text style={styles.foodName}>
-          {t(FOUNDATION.title)} {showFoundation ? '▴' : '▾'}
-        </Text>
-        {showFoundation && (
-          <>
-            <Text style={styles.body}>{t(FOUNDATION.intro)}</Text>
-            {FOUNDATION.verses.map((v) => (
-              <View key={v.ref} style={styles.verse}>
-                <Text style={styles.legend}>
-                  {t(v.ref)} · {t(v.theme)}
-                </Text>
-                <Text style={styles.kjv}>"{v.kjv}" (KJV)</Text>
-              </View>
-            ))}
-          </>
-        )}
-      </Pressable>
     </ScrollView>
   );
 }
@@ -311,6 +306,7 @@ const styles = StyleSheet.create({
   instead: { fontSize: 13, color: colors.accent, fontWeight: '700' },
   choose: { fontSize: 13, color: colors.primary, fontWeight: '700' },
   credit: { fontSize: 10, color: colors.mutedLight, marginTop: spacing.sm },
-  verse: { borderLeftWidth: 3, borderColor: colors.tintSoft, paddingLeft: spacing.sm, marginTop: spacing.sm, gap: 2 },
+  foundation: { borderColor: colors.primary, borderWidth: 1.5 },
+  verse: { borderLeftWidth: 3, borderColor: colors.primary, paddingLeft: spacing.sm, marginTop: spacing.sm, gap: 2 },
   kjv: { fontSize: 13, fontStyle: 'italic', color: colors.text },
 });

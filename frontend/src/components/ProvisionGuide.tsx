@@ -4,7 +4,6 @@ import {
   BookOpen,
   Check,
   ChefHat,
-  ChevronDown,
   Eye,
   Info,
   Lightbulb,
@@ -58,7 +57,6 @@ export const ProvisionGuide: React.FC<ProvisionGuideProps> = ({ onAddToGroceryLi
   const [category, setCategory] = useState<ProvisionCategoryId | 'all'>('all');
   const [openFood, setOpenFood] = useState<ProvisionFood | null>(null);
   const [have, setHave] = useState<Set<string>>(new Set());
-  const [showFoundation, setShowFoundation] = useState(false);
 
   const foods = category === 'all' ? PROVISION_FOODS : PROVISION_FOODS.filter((f) => f.category === category);
   const { ready, almost } = useMemo(() => matchMeals(have), [have]);
@@ -88,6 +86,30 @@ export const ProvisionGuide: React.FC<ProvisionGuideProps> = ({ onAddToGroceryLi
           <p className="text-lg font-semibold text-[#4e6b3e]">{t(PROVISION_INTRO.tagline)}</p>
           <p className="text-sm text-[#4e6b3e] max-w-2xl">{t(PROVISION_INTRO.purpose)}</p>
         </header>
+
+        {/* Our foundation: the basis of Back To Eden, first and always open */}
+        <div className="rounded-2xl border border-[#c9d6b8] bg-white overflow-hidden">
+          <div className="flex items-center gap-2 px-5 pt-4">
+            <ScrollText className="w-5 h-5 text-[#4e6b3e]" />
+            <h3 className="font-bold text-lg text-[#2f4026]">{t(FOUNDATION.title)}</h3>
+          </div>
+          <div className="px-5 pb-5 pt-2 space-y-4">
+            <p className="text-sm text-[#4e6b3e]">{t(FOUNDATION.intro)}</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {FOUNDATION.verses.map((v) => (
+                <blockquote key={v.ref} className="rounded-xl bg-[#f4f8ee] border-l-4 border-[#4e6b3e] p-4 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5f7250]">
+                    {t(v.ref)} · {t(v.theme)}
+                  </p>
+                  {/* Scripture stays in the KJV wording; see FOUNDATION in the data file. */}
+                  <p className="text-sm italic text-[#2f4026] leading-relaxed" lang="en">
+                    "{v.kjv}" <span className="not-italic text-[11px] text-[#7b8370]">(KJV)</span>
+                  </p>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </div>
 
         {/* Signature message */}
         <div className="rounded-2xl bg-[#2f4026] text-white p-5 sm:p-6 space-y-3">
@@ -316,34 +338,6 @@ export const ProvisionGuide: React.FC<ProvisionGuideProps> = ({ onAddToGroceryLi
           </div>
         )}
 
-        {/* Biblical foundation: once, collapsed, at the end */}
-        <div className="rounded-2xl border border-[#e9dfc8] bg-white overflow-hidden">
-          <button
-            onClick={() => setShowFoundation((v) => !v)}
-            aria-expanded={showFoundation}
-            className="w-full flex items-center gap-3 px-4 py-3.5 text-left cursor-pointer hover:bg-[#faf6ec]"
-          >
-            <ScrollText className="w-4 h-4 text-[#4e6b3e]" />
-            <span className="flex-1 font-bold text-sm text-[#2f4026]">{t(FOUNDATION.title)}</span>
-            <ChevronDown className={`w-4 h-4 text-[#5a6b4f] transition-transform ${showFoundation ? 'rotate-180' : ''}`} />
-          </button>
-          {showFoundation && (
-            <div className="px-4 pb-4 space-y-3">
-              <p className="text-sm text-[#4e6b3e]">{t(FOUNDATION.intro)}</p>
-              {FOUNDATION.verses.map((v) => (
-                <blockquote key={v.ref} className="border-l-4 border-[#c9d6b8] pl-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5f7250]">
-                    {t(v.ref)} · {t(v.theme)}
-                  </p>
-                  {/* Scripture stays in the KJV wording; see FOUNDATION in the data file. */}
-                  <p className="text-sm italic text-[#2f4026]" lang="en">
-                    "{v.kjv}" <span className="not-italic text-[11px] text-[#7b8370]">(KJV)</span>
-                  </p>
-                </blockquote>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {openFood && <FoodCardDialog food={openFood} onClose={() => setOpenFood(null)} />}
