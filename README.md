@@ -271,6 +271,32 @@ app stores), and keeping the mobile app's session across restarts.
 Demo data: `node scripts/seed-demo.mjs` creates @example.com accounts with the
 password `eden-demo-2026`.
 
+## Natural Food Provision Guide
+
+"Discover the nourishment in natural foods." An educational section on the web
+(sidebar → **Natural Food Provision Guide**) and in the phone app (**Food
+Guide** tab), built around Knowledge → Understanding → Wisdom and the message
+*Know what you eat before you eat it*. Nothing was removed to add it; the
+Ingredient Shelf and the other sections are unchanged.
+
+- **Content:** `shared/provision/guide.ts`, shared by both apps. 28 food cards
+  in four groups (natural animal foods; wholegrains; indigenous and
+  earth-grown foods; plant proteins, nuts and seeds), each with nutritional
+  benefits, why it matters, practical use and food wisdom. Also: "Instead
+  of... choose" swaps for processed foods, a label-reading guide, 18 simple
+  meals, and the biblical foundation (Genesis 1:29, 9:3, 1 Corinthians 10:23,
+  KJV) shown once, collapsed, at the end.
+- **What can I make?** Tick the foods you have; it lists meals you can make
+  now and meals one ingredient away, which can be added to the grocery list.
+- **Photos:** `frontend/public/images/provision/`, from Wikimedia Commons;
+  credits are in `frontend/public/images/CREDITS.md` and on each card.
+- **Translations:** the interface, names, titles and core message are in all
+  ten dictionaries. The long nutrition paragraphs fall back to English until a
+  registered dietitian has reviewed them (the guide says so on screen;
+  `REVIEW_STATUS` in the content file). `node scripts/i18n-missing.mjs <locale>`
+  lists them. Scripture stays in the KJV wording; a language edition should
+  use that language's published Bible text rather than a translation.
+
 ## Premium membership (PayFast)
 
 A monthly subscription, R59 by default. Today it unlocks unlimited Leftover

@@ -19,6 +19,7 @@ import {
   Timer,
   ShieldCheck,
   UserRound,
+  Sprout,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -65,6 +66,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Community Kitchen',
       shortLabel: 'Community',
       icon: Users,
+    },
+    {
+      id: 'provision',
+      label: 'Natural Food Provision Guide',
+      shortLabel: 'Food Guide',
+      icon: Sprout,
     },
     {
       id: 'fasting',

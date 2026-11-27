@@ -48,6 +48,10 @@ const summary = [
   ['POST', '/api/sync/:code', 'P', 'Save a grocery list'],
   ['POST', '/api/ai/recipe-suggest', 'M', 'Recipe idea from ingredients'],
   ['POST', '/api/translate', 'P', 'Machine-translate interface strings'],
+  ['GET', '/api/billing/status', 'M', 'My Premium membership'],
+  ['POST', '/api/billing/checkout', 'M', 'Start paying for Premium (PayFast form)'],
+  ['POST', '/api/billing/cancel', 'M', 'Stop Premium renewing'],
+  ['POST', '/api/billing/notify', 'P', 'PayFast payment notification (ITN)'],
 ];
 
 export default {
@@ -79,11 +83,13 @@ ${table(['Level', 'Meaning'], [
 ${code(`{ "statusCode": 400, "message": "Please enter your name.", "error": "Bad Request" }`)}
 ${table(['Status', 'When'], [
   ['400 Bad Request', 'Missing or invalid input.'],
+  ['402 Payment Required', 'The free daily allowance of recipe ideas is used up. The body carries <code>"code": "premium_required"</code> so the app can offer Premium.'],
   ['401 Unauthorized', 'No token, an unknown or expired token, or a wrong email or password at sign-in. Clients should sign the person out on 401 (except a wrong password on delete-account).'],
   ['403 Forbidden', 'Not allowed: not your post, not a moderator, or the privacy policy must be accepted first.'],
   ['404 Not Found', 'The post, comment, report, fast or grocery list does not exist.'],
   ['409 Conflict', 'Email already registered, a reserved moderator address, or a fast already running.'],
   ['429 Too Many Requests', 'A rate limit was hit. Try again later.'],
+  ['503 Service Unavailable', 'Premium is not set up on the server, or PayFast could not be reached (cancel, account deletion).'],
 ], { widths: ['22%', '78%'] })}
 <h3>1.5 Rate limits</h3>
 ${table(['Action', 'Limit', 'Counted per'], [
@@ -95,6 +101,8 @@ ${table(['Action', 'Limit', 'Counted per'], [
   ['Reactions', '300 per hour', 'member (moderators exempt)'],
   ['Reports', '20 per hour', 'member (moderators exempt)'],
   ['Unknown grocery list codes', '60 per 15 minutes', 'network address'],
+  ['Recipe ideas', '20 per hour', 'member'],
+  ['Recipe ideas without Premium', '3 per 24 hours (FREE_AI_RECIPES_PER_DAY), then 402', 'member (Premium members and moderators exempt)'],
   ['Paid AI calls', '500 per day (AI_DAILY_LIMIT)', 'whole server'],
 ], { widths: ['36%', '34%', '30%'] })}`,
     },
@@ -111,7 +119,7 @@ ${ep('POST', '/api/auth/register', 'P', 'Creates an account, records consent and
   "password": "at least 8 characters", "acceptedPrivacyPolicy": true }`,
   resp: `{ "token": "…", "expiresAt": 1766100000000,
   "user": { "email": "thandi@example.com", "name": "Thandi M",
-            "isAdmin": false, "needsConsent": false } }   // 201 Created`,
+            "isAdmin": false, "isPremium": false, "needsConsent": false } }   // 201 Created`,
   rules: 'Name required (trimmed, up to 80 characters). Valid email. Password 8 to 200 characters. acceptedPrivacyPolicy must be true. Email is stored in lower case.',
   errors: '400 invalid input or consent missing; 409 email already registered or reserved for a moderator; 429 too many sign-ups.',
 })}
@@ -122,23 +130,26 @@ ${ep('POST', '/api/auth/login', 'P', 'Signs in and returns a new 30-day session.
 })}
 ${ep('POST', '/api/auth/logout', 'P', 'Deletes the session for the token sent, if any. Always succeeds.', { resp: '{ "ok": true }' })}
 ${ep('GET', '/api/auth/me', 'M', 'Checks a saved token when the app opens.', {
-  resp: '{ "user": { "email": "…", "name": "…", "isAdmin": false, "needsConsent": false } }',
+  resp: '{ "user": { "email": "…", "name": "…", "isAdmin": false, "isPremium": false, "needsConsent": false } }',
   errors: '401 if the session is gone; the app then signs the person out.',
 })}
 ${ep('POST', '/api/auth/consent', 'M*', 'Records acceptance of the current privacy policy version.', {
   body: '{ "acceptedPrivacyPolicy": true }',
-  resp: '{ "ok": true, "policyVersion": "2026-11-16" }',
+  resp: '{ "ok": true, "policyVersion": "2026-11-23" }',
 })}
 ${ep('GET', '/api/auth/export', 'M*', 'Everything stored about the member, as one JSON document (POPIA right of access). Never includes password or token hashes.', {
-  resp: `{ "exportedAt": "2026-11-19T08:00:00.000Z", "privacyPolicyVersion": "2026-11-16",
+  resp: `{ "exportedAt": "2026-11-19T08:00:00.000Z", "privacyPolicyVersion": "2026-11-23",
   "note": "…", "account": { …, "activeSessions": [ … ] },
   "community": { "recipes": [ … ], "comments": [ … ], "reactions": [ … ], "reports": [ … ] },
-  "fasting": { … } }`,
+  "fasting": { … },
+  "premium": { "membership": { "status", "amountCents", "paidUntil", "startedAt" } | null,
+               "payments": [ { "payfastPaymentId", "amountCents", "status", "receivedAt" } ] } }`,
 })}
 ${ep('POST', '/api/auth/delete-account', 'M*', 'Permanently deletes the account and everything linked to it (see BTE-DOC-03, section 8).', {
   body: '{ "password": "…" }',
   resp: '{ "ok": true, "removed": { "recipes": 2, "photos": 1, "fastingSessions": 14 } }',
-  errors: '401 "That password is not right." (the session stays valid).',
+  rules: 'A renewing Premium subscription is cancelled at PayFast first.',
+  errors: '401 "That password is not right." (the session stays valid); 503 PayFast could not be reached to cancel Premium, nothing was deleted.',
 })}`,
     },
     {
@@ -231,12 +242,47 @@ ${ep('POST', '/api/ai/recipe-suggest', 'M', 'Suggests a recipe from the ingredie
   body: '{ "availableIngredients": [ "cabbage", "rice", "eggs" ], "budget": 60, "targetServings": 4, "currency": "ZAR" }',
   resp: `{ "success": true, "recipe": { title, description, servings, costs, ingredients, steps },
   "source": "gemini" | "curated-fallback" | "daily-limit" | "fallback" }`,
+  rules: 'Without Premium: 3 ideas in any 24 hours. Premium members and moderators: 20 an hour.',
+  errors: '402 { "code": "premium_required", "message": "You have used your 3 free recipe ideas for today. …" }; 429 more than 20 in an hour.',
 })}
 ${ep('POST', '/api/translate', 'P', 'Machine-translates interface strings the hand-written dictionaries do not cover. Answers are cached in translations.db. Without a Gemini key, returns the strings untranslated.', {
   body: '{ "locale": "zu", "languageName": "Zulu", "nativeName": "isiZulu", "strings": [ "Add to list" ] }',
   resp: '{ "translations": { "Add to list": "…" }, "source": "cache" | … }',
   rules: 'locale must be one of the ten supported language codes.',
   errors: '400 unknown language.',
+})}`,
+    },
+    {
+      title: 'Premium membership',
+      html: `
+<p>Premium is a PayFast subscription (BTE-DOC-01, section 12; payment flow in BTE-DOC-02, section 4.5). Prices in these responses are rand; stored amounts are cents.</p>
+${ep('GET', '/api/billing/status', 'M', 'The caller\'s membership, and what the Premium card needs to show.', {
+  resp: `{ "premium": true,
+  "status": "none" | "active" | "cancelled" | "granted",
+  "paidUntil": 1798008160525 | null,   // Premium ends after this, plus 3 days' grace
+  "renews": true,                      // active and will be debited again
+  "priceZar": 59, "freeRecipesPerDay": 3,
+  "available": true,                   // PayFast is set up on the server
+  "sandbox": true }                    // PayFast test mode: no real money`,
+})}
+${ep('POST', '/api/billing/checkout', 'M', 'Records a checkout reference and returns the signed form for the browser to post to PayFast. The member pays on PayFast\'s page.', {
+  resp: `{ "action": "https://www.payfast.co.za/eng/process",
+  "fields": { "merchant_id", "merchant_key", "return_url": "<PUBLIC_URL>/?premium=success",
+    "cancel_url": "<PUBLIC_URL>/?premium=cancelled", "notify_url": "<PUBLIC_URL>/api/billing/notify",
+    "name_first", "email_address", "m_payment_id": "BTE-…", "amount": "59.00",
+    "item_name": "Back To Eden Premium (monthly)", "subscription_type": "1",
+    "recurring_amount": "59.00", "frequency": "3", "cycles": "0", "signature": "…" } }`,
+  rules: 'Post the fields in the order given: PayFast checks the signature against that order. The passphrase is never sent to the browser.',
+  errors: '400 already Premium; 503 Premium is not set up.',
+})}
+${ep('POST', '/api/billing/cancel', 'M', 'Cancels the PayFast subscription so it does not renew. Premium continues until paidUntil.', {
+  resp: 'The same body as /api/billing/status, now with "status": "cancelled", "renews": false.',
+  errors: '503 PayFast could not be reached; nothing changed.',
+})}
+${ep('POST', '/api/billing/notify', 'P', 'Called by PayFast, not by the apps: the Instant Transaction Notification for the first payment, each monthly debit and cancellations. Form-encoded, not JSON.', {
+  body: 'm_payment_id=BTE-…&pf_payment_id=…&payment_status=COMPLETE&amount_gross=59.00&…&token=…&signature=…',
+  resp: 'OK   // always 200, so PayFast stops resending',
+  rules: 'Credited only when the signature, merchant ID and amount match and PayFast confirms the data (VALID) server to server. A repeated pf_payment_id is ignored. payment_status CANCELLED marks the membership cancelled.',
 })}`,
     },
     { title: 'Document control', html: control() },

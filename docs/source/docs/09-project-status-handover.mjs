@@ -14,7 +14,7 @@ export default {
     {
       title: 'Summary',
       html: `
-<p>Back To Eden is <strong>feature-complete for a pilot</strong>: the web app, server and phone app work end to end, with real accounts, moderation, privacy controls and all eleven languages. It currently runs on a development PC for demonstrations.</p>
+<p>Back To Eden is <strong>feature-complete for a pilot</strong>: the web app, server and phone app work end to end, with real accounts, moderation, privacy controls, a paid Premium membership through PayFast, the Natural Food Provision Guide and all eleven languages. It currently runs on a development PC for demonstrations.</p>
 <p>Four things stand between the product and real users, and all of them need the client:</p>
 <ol>
 <li>Complete the privacy policy details and register the Information Officer.</li>
@@ -22,6 +22,8 @@ export default {
 <li>Remove the demonstration data.</li>
 <li>Run the acceptance tests and sign off.</li>
 </ol>
+<p>Before the Natural Food Provision Guide goes to the public, a registered dietitian should review its nutrition content.</p>
+<p>Before Premium can take money, the client also needs a PayFast merchant account (a sandbox account first, to test).</p>
 ${note('<p>Native-speaker review of the translations and publishing the phone app to the app stores are strongly recommended, but a web-only pilot in English could start without them.</p>')}`,
     },
     {
@@ -31,6 +33,7 @@ ${table(['Area', 'Status', 'Notes'], [
   ['Accounts: sign-up, sign-in, sessions, sign-out', done, 'Secure hashing, 30-day sessions, rate limits. No email verification or reset by email yet.'],
   ['Budget planner and currencies', done, 'Prices are labelled estimates.'],
   ['Ingredient shelf and personal filters', done, '16 foods.'],
+  ['Natural Food Provision Guide (web and phone)', part, '28 food cards with photos, meal finder (18 meals), swaps, label reading, foundation. Awaiting dietitian review; longer paragraphs English-only until then.'],
   ['Built-in recipes', done, '5 costed recipes.'],
   ['Leftover assistant', part, 'Works with built-in fallbacks; AI suggestions need a Gemini key.'],
   ['Grocery list with cross-device sync and QR code', done, 'Stored on the server; lists expire after 90 days idle.'],
@@ -38,9 +41,10 @@ ${table(['Area', 'Status', 'Notes'], [
   ['Moderation: review queue, reports, removal', done, ''],
   ['Fasting Journey: timer, history, streaks, education, safety', done, ''],
   ['Privacy: consent, policy versions, data download, account deletion', done, 'Policy placeholders to complete.'],
-  ['Eleven languages, web', done, '1,111 strings each; needs native-speaker review.'],
-  ['Phone app: feed, fasting, account, languages', part, 'Builds and type-checks; not yet tested on a physical phone or published.'],
-  ['Automated tests', done, '26 tests, all passing.'],
+  ['Premium membership (PayFast subscription)', part, 'Built and tested against a stand-in for PayFast: buy, confirm, cancel, complimentary Premium, free daily limit. Needs the client\'s PayFast account to switch on.'],
+  ['Eleven languages, web', done, '1,304 of 1,470 strings each (the rest are guide paragraphs awaiting review); needs native-speaker review.'],
+  ['Phone app: feed, Food Guide, fasting, account, languages', part, 'Builds and type-checks; not yet tested on a physical phone or published.'],
+  ['Automated tests', done, '34 tests, all passing.'],
   ['Docker packaging and nightly backups', done, ''],
   ['Production hosting', gap, 'Railway trial expired; hosting decision pending.'],
   ['Email service (verification, reset)', gap, 'Next release.'],
@@ -54,7 +58,10 @@ ${table(['Item', 'What changed'], [
   ['Grocery lists in a database', 'Lists moved from server memory (lost on restart) to SQLite, with validation and expiry.'],
   ['POPIA', 'Consent at sign-up, versioned privacy policy, data download, full account deletion including photos, backup retention.'],
   ['Production packaging', 'Single Docker image serving the API and web app, health checks, security headers, nightly backups.'],
-  ['Automated tests', '25 end-to-end API tests covering accounts, community, privacy and platform, plus a schema check.'],
+  ['Automated tests', '33 end-to-end API tests covering accounts, community, privacy, Premium payments and platform, plus a schema check.'],
+  ['Premium membership', 'Monthly PayFast subscription (R59 by default) with verified payment notifications, cancellation, complimentary Premium from the server, a free daily allowance of AI recipe ideas, and translations in all ten languages.'],
+  ['Natural Food Provision Guide', 'New educational section on the web and phone, from the client\'s brief: Knowledge, Understanding, Wisdom; "Know what you eat before you eat it"; 28 food cards in four groups with photos; What can I make?; processed-food swaps; label reading; the biblical foundation in one panel. Nothing existing was removed.'],
+  ['Version control', 'All source code committed and pushed to GitHub (SHUDUCONNECTIONS/Back-to-Eden).'],
   ['Clean-up', 'Legacy folders moved to <code>_archive/</code> (kept, not deleted).'],
   ['Honest pricing', 'Prices and exchange rates labelled as estimates, with a review date shown only once someone checks them.'],
   ['Phone app', 'Upgraded to Expo SDK 58; secure session storage; account deletion; consent flow.'],
@@ -73,13 +80,16 @@ ${table(['#', 'Task', 'Owner', 'Blocks launch?'], [
   ['4', 'Set ADMIN_EMAILS and moderator passwords on the production server', 'Team', 'Yes'],
   ['5', 'Remove demonstration data', 'Team', 'Yes'],
   ['6', 'Run the user acceptance tests (BTE-DOC-08) and sign off', 'Client', 'Yes'],
-  ['7', 'Commit the source code to version control and keep an off-site copy', 'Team', 'Yes'],
+  ['7', 'PayFast: test with a sandbox account, then enter the live merchant details (BTE-DOC-05, section 4.4)', 'Client and team', 'Before charging'],
   ['8', 'Set up off-site backup copies', 'Team', 'Recommended'],
   ['9', 'Native-speaker review of translations', 'Client', 'Recommended'],
   ['10', 'Confirm prices against current shop prices; set the review date', 'Client', 'Recommended'],
   ['11', 'Test the phone app on Android and iPhone devices', 'Team', 'For the phone launch'],
   ['12', 'Publish the phone app (Google Play US$25 once; Apple US$99 a year)', 'Client', 'For the phone launch'],
-  ['13', 'Decide on a Gemini key (cost per use, capped daily)', 'Client', 'No'],
+  ['13', 'Decide on a Gemini key (cost per use, capped daily). Premium\'s main benefit relies on it.', 'Client', 'Before charging'],
+  ['14', 'Decide the Premium price and what it unlocks', 'Client', 'Before charging'],
+  ['15', 'Registered dietitian reviews the Natural Food Provision Guide; then translate its longer paragraphs', 'Client', 'Yes, for the guide'],
+  ['16', 'Replace stand-in guide photographs with the client\'s own, if wanted', 'Client', 'Recommended'],
 ], { widths: ['5%', '59%', '18%', '18%'] })}`,
     },
     {
@@ -98,6 +108,7 @@ ${table(['Release', 'Scope', 'Relative size'], [
       html: `
 <h3>6.1 Source code</h3>
 ${table(['Item', 'Location'], [
+  ['Repository', 'GitHub: <code>SHUDUCONNECTIONS/Back-to-Eden</code>, branch <code>main</code>'],
   ['Project folder', '<code>D:\\BackToEden\\BackToEden</code> on the development PC'],
   ['Server', '<code>backend/</code>'],
   ['Database schema (generated)', '<code>backend/schema.sql</code>'],
@@ -108,11 +119,11 @@ ${table(['Item', 'Location'], [
   ['Documentation (PDF) and its source', '<code>docs/</code>; rebuild with <code>node docs/source/build.mjs</code>'],
   ['Archived legacy code', '<code>D:\\BackToEden\\_archive\\</code> (not used by the product; kept for reference)'],
 ], { widths: ['32%', '68%'] })}
-${note('<p><strong>Version control:</strong> a git repository has been initialised but nothing has been committed yet, at the client\'s request. Commit before any further changes, and push to a private remote (for example GitHub or Azure DevOps) so the code is not held on one PC only.</p>', 'risk')}
+${note('<p><strong>Version control:</strong> the code is on GitHub. The repository is currently <strong>public</strong>; it contains no secrets, but the client may prefer to make it private or transfer it to their own organisation.</p>')}
 <h3>6.2 Accounts and secrets</h3>
 <ul>
-<li>No third-party accounts are required to run the product. Optional: hosting provider, Google AI Studio (Gemini key), Apple and Google developer accounts.</li>
-<li>Secrets (moderator passwords, Gemini key) are never stored in the source code. They are set on the server (BTE-DOC-05). Hand them over in person or through a password manager, never by chat or email.</li>
+<li>No third-party accounts are required to run the product. Optional: hosting provider, PayFast merchant account (for Premium), Google AI Studio (Gemini key), Apple and Google developer accounts.</li>
+<li>Secrets (moderator passwords, Gemini key, PayFast merchant key and passphrase) are never stored in the source code. They are set on the server (BTE-DOC-05). Hand them over in person or through a password manager, never by chat or email.</li>
 <li>Demonstration accounts all use <code>@example.com</code>; their shared password is in <code>scripts/seed-demo.mjs</code>.</li>
 </ul>
 <h3>6.3 Everyday commands</h3>

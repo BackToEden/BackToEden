@@ -21,6 +21,7 @@ import { GroceryListSync } from './components/GroceryListSync';
 import { AiRecipeCreator } from './components/AiRecipeCreator';
 import { CommunityFeed } from './components/CommunityFeed';
 import { FastingJourney } from './components/FastingJourney';
+import { ProvisionGuide } from './components/ProvisionGuide';
 import { AdminPage } from './components/AdminPage';
 import { Footer } from './components/Footer';
 import { AuthPage } from './components/AuthPage';
@@ -484,6 +485,16 @@ export default function App() {
             activeFast={activeFast}
             onActiveFastChange={setActiveFast}
             onNavigate={handleNavigate}
+          />
+          )}
+
+          {/* Natural Food Provision Guide: food cards, meal finder, swaps, labels */}
+          {activeSection === 'provision' && (
+          <ProvisionGuide
+            groceryNames={new Set(shoppingItems.map((i) => i.name.toLowerCase()))}
+            onAddToGroceryList={(name, category) =>
+              handleAddItem({ name, category, priceZar: 0, quantity: 1, checked: false, note: 'Natural Food Provision Guide' })
+            }
           />
           )}
 

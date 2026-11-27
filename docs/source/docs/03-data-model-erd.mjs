@@ -8,6 +8,17 @@ const users = { id: 'users', name: 'users', db: 'auth.db', fields: [
 const sessions = { id: 'sessions', name: 'sessions', db: 'auth.db', fields: [
   ['token_hash', 'TEXT', 'PK'], ['email', 'TEXT', 'FK'], ['created_at', 'INTEGER'], ['expires_at', 'INTEGER'],
 ] };
+const memberships = { id: 'mem', name: 'memberships', db: 'auth.db', w: 250, fields: [
+  ['email', 'TEXT', 'PK FK'], ['status', 'TEXT'], ['payfast_token', 'TEXT', 'UQ'], ['amount_cents', 'INTEGER'],
+  ['paid_until', 'INTEGER'], ['started_at', 'INTEGER'], ['updated_at', 'INTEGER'],
+] };
+const checkouts = { id: 'chk', name: 'checkouts', db: 'auth.db', w: 250, fields: [
+  ['ref', 'TEXT', 'PK'], ['email', 'TEXT', 'FK'], ['amount_cents', 'INTEGER'], ['created_at', 'INTEGER'],
+] };
+const payments = { id: 'pay', name: 'payments', db: 'auth.db', w: 250, fields: [
+  ['pf_payment_id', 'TEXT', 'PK'], ['email', 'TEXT', 'FK'], ['ref', 'TEXT', 'ref'], ['amount_cents', 'INTEGER'],
+  ['status', 'TEXT'], ['received_at', 'INTEGER'],
+] };
 const posts = { id: 'posts', name: 'posts', db: 'community.db', w: 250, fields: [
   ['id', 'TEXT', 'PK'], ['author_key', 'TEXT', 'ref'], ['author_name', 'TEXT'], ['title', 'TEXT'], ['description', 'TEXT'],
   ['servings', 'INTEGER'], ['prep_time', 'TEXT'], ['cook_time', 'TEXT'], ['total_cost_zar', 'REAL'], ['image_path', 'TEXT'],
@@ -49,36 +60,45 @@ const at = (e, x, y) => ({ ...e, x, y });
 // ------------------------------------------------------------- diagrams
 const overview = blocks(
   [
-    { id: 'u', x: 270, y: 20, w: 190, h: 54, title: 'User (account)', sub: 'auth.db: users', kind: 'core' },
-    { id: 's', x: 20, y: 20, w: 170, h: 54, title: 'Session', sub: 'auth.db: sessions' },
-    { id: 'p', x: 20, y: 150, w: 170, h: 54, title: 'Recipe post', sub: 'community.db: posts' },
-    { id: 'c', x: 270, y: 150, w: 190, h: 54, title: 'Comment', sub: 'community.db: comments' },
-    { id: 'r', x: 540, y: 150, w: 170, h: 54, title: 'Report', sub: 'community.db: reports' },
-    { id: 're', x: 20, y: 280, w: 170, h: 54, title: 'Reaction', sub: 'like / cooked' },
-    { id: 'pi', x: 270, y: 280, w: 190, h: 54, title: 'Ingredient, Step', sub: 'post_ingredients, post_steps' },
-    { id: 'f', x: 540, y: 20, w: 170, h: 54, title: 'Fast', sub: 'fasting.db: fasting_sessions' },
-    { id: 'fpp', x: 540, y: 280, w: 170, h: 54, title: 'Fasting preference', sub: 'fasting.db: fasting_prefs' },
-    { id: 'g', x: 20, y: 400, w: 330, h: 50, title: 'Grocery list (sync.db: rooms)', sub: 'shared by code, no owner', kind: 'ext' },
-    { id: 't', x: 380, y: 400, w: 330, h: 50, title: 'Translation cache (translations.db)', sub: 'not personal data', kind: 'ext' },
+    { id: 'm', x: 270, y: 10, w: 190, h: 50, title: 'Premium membership', sub: 'memberships, checkouts, payments' },
+    { id: 'u', x: 270, y: 100, w: 190, h: 54, title: 'User (account)', sub: 'auth.db: users', kind: 'core' },
+    { id: 's', x: 20, y: 100, w: 170, h: 54, title: 'Session', sub: 'auth.db: sessions' },
+    { id: 'p', x: 20, y: 230, w: 170, h: 54, title: 'Recipe post', sub: 'community.db: posts' },
+    { id: 'c', x: 270, y: 230, w: 190, h: 54, title: 'Comment', sub: 'community.db: comments' },
+    { id: 'r', x: 540, y: 230, w: 170, h: 54, title: 'Report', sub: 'community.db: reports' },
+    { id: 're', x: 20, y: 360, w: 170, h: 54, title: 'Reaction', sub: 'like / cooked' },
+    { id: 'pi', x: 270, y: 360, w: 190, h: 54, title: 'Ingredient, Step', sub: 'post_ingredients, post_steps' },
+    { id: 'f', x: 540, y: 100, w: 170, h: 54, title: 'Fast', sub: 'fasting.db: fasting_sessions' },
+    { id: 'fpp', x: 540, y: 360, w: 170, h: 54, title: 'Fasting preference', sub: 'fasting.db: fasting_prefs' },
+    { id: 'g', x: 20, y: 480, w: 330, h: 50, title: 'Grocery list (sync.db: rooms)', sub: 'shared by code, no owner', kind: 'ext' },
+    { id: 't', x: 380, y: 480, w: 330, h: 50, title: 'Translation cache (translations.db)', sub: 'not personal data', kind: 'ext' },
   ],
   [
-    { from: 'u', to: 's', fromSide: 'l', toSide: 'r', label: 'has 0..n', lx: 200, ly: 40 },
-    { from: 'u', to: 'f', fromSide: 'r', toSide: 'l', label: 'has 0..n', lx: 470, ly: 40 },
-    { from: 'u', to: 'p', fromSide: 'b', toSide: 't', label: 'writes 0..n', lx: 120, ly: 110 },
-    { from: 'u', to: 'c', fromSide: 'b', toSide: 't', label: 'writes 0..n', lx: 372, ly: 118 },
-    { from: 'u', to: 'r', fromSide: 'b', toSide: 't', label: 'files 0..n', lx: 560, ly: 110 },
-    { from: 'p', to: 'c', fromSide: 'r', toSide: 'l', label: 'has 0..n', lx: 200, ly: 170 },
-    { from: 'p', to: 're', fromSide: 'b', toSide: 't', label: 'has 0..n', lx: 30, ly: 248 },
-    { from: 'p', to: 'pi', fromSide: 'b', toSide: 't', label: 'has 1..30 each', lx: 196, ly: 262 },
-    { from: 'r', to: 'c', fromSide: 'l', toSide: 'r', dashed: true, label: 'targets', lx: 482, ly: 171 },
-    { from: 'u', to: 'fpp', fromSide: 'r', toSide: 't', dashed: true, label: 'has 0..1', lx: 630, ly: 245 },
+    { from: 'u', to: 'm', fromSide: 't', toSide: 'b', label: 'has 0..1', lx: 372, ly: 84 },
+    { from: 'u', to: 's', fromSide: 'l', toSide: 'r', label: 'has 0..n', lx: 200, ly: 120 },
+    { from: 'u', to: 'f', fromSide: 'r', toSide: 'l', label: 'has 0..n', lx: 470, ly: 120 },
+    { from: 'u', to: 'p', fromSide: 'b', toSide: 't', label: 'writes 0..n', lx: 120, ly: 190 },
+    { from: 'u', to: 'c', fromSide: 'b', toSide: 't', label: 'writes 0..n', lx: 372, ly: 198 },
+    { from: 'u', to: 'r', fromSide: 'b', toSide: 't', label: 'files 0..n', lx: 560, ly: 190 },
+    { from: 'p', to: 'c', fromSide: 'r', toSide: 'l', label: 'has 0..n', lx: 200, ly: 250 },
+    { from: 'p', to: 're', fromSide: 'b', toSide: 't', label: 'has 0..n', lx: 30, ly: 328 },
+    { from: 'p', to: 'pi', fromSide: 'b', toSide: 't', label: 'has 1..30 each', lx: 196, ly: 342 },
+    { from: 'r', to: 'c', fromSide: 'l', toSide: 'r', dashed: true, label: 'targets', lx: 482, ly: 251 },
+    { from: 'u', to: 'fpp', fromSide: 'r', toSide: 't', dashed: true, label: 'has 0..1', lx: 630, ly: 325 },
   ],
-  730, 465,
+  730, 545,
 );
 
-const authErd = erd([at(users, 20, 20), at(sessions, 420, 20)], [
-  { from: 'users.email', to: 'sessions.email', card: '1:N', label: '1 user : 0..n sessions' },
-], 690, 190);
+const authErd = erd(
+  [at(sessions, 20, 20), at(memberships, 20, 150), at(users, 340, 20), at(checkouts, 650, 20), at(payments, 650, 150)],
+  [
+    { from: 'users.email', to: 'sessions.email', card: '1:N' },
+    { from: 'users.email', to: 'mem.email', card: '1:1' },
+    { from: 'users.email', to: 'chk.email', card: '1:N' },
+    { from: 'users.email', to: 'pay.email', card: '1:N' },
+  ],
+  920, 335,
+);
 
 const communityErd = erd(
   [at(ingredients, 20, 20), at(steps, 20, 170), at(reactions, 20, 290), at(posts, 330, 20), at(comments, 660, 20), at(reports, 660, 220)],
@@ -110,7 +130,7 @@ export default {
       html: `
 <p>Back To Eden stores its data in five SQLite database files in the server's data folder (<code>/app/data</code> in Docker), plus uploaded photos in <code>uploads/</code>. Splitting by feature keeps each file small and lets a feature be moved to a different database later without touching the others.</p>
 ${table(['Database file', 'Tables', 'Holds', 'Personal data?'], [
-  ['auth.db', 'users, sessions', 'Accounts, password hashes, consent, sign-in sessions', 'Yes'],
+  ['auth.db', 'users, sessions, memberships, checkouts, payments', 'Accounts, password hashes, consent, sign-in sessions, Premium membership and payment records', 'Yes'],
   ['community.db', 'posts, post_ingredients, post_steps, reactions, comments, reports', 'Community Kitchen content and moderation', 'Yes (authorship)'],
   ['fasting.db', 'fasting_sessions, fasting_prefs', 'Fasting history', 'Yes (health information)'],
   ['sync.db', 'rooms', 'Grocery lists shared by code', 'No account link'],
@@ -131,14 +151,14 @@ ${figure(overview, 'Figure 1.1 Conceptual model. Solid arrows: one-to-many. Dash
     {
       title: 'Accounts (auth.db)',
       html: `
-${figure(authErd, 'Figure 2.1 ERD: auth.db. A session belongs to exactly one user and is deleted with it.')}
+${figure(authErd, 'Figure 2.1 ERD: auth.db. Every other table belongs to one user and is deleted with it (ON DELETE CASCADE). A user has at most one membership, and any number of sessions, checkouts and payments.')}
 <h4>users</h4>
 ${dict([
   ['email', 'TEXT', 'PK, lower case', 'The member\'s email address and their identity across all databases.'],
   ['name', 'TEXT', 'required', 'Display name shown on posts and comments.'],
   ['password_hash', 'TEXT', 'scrypt', '<code>scrypt$salt$hash</code> (base64). Never returned by the API or included in data downloads.'],
   ['created_at', 'INTEGER', 'required', 'When the account was created.'],
-  ['policy_version', 'TEXT', 'nullable', 'Privacy policy version the member last accepted (currently 2026-11-16).'],
+  ['policy_version', 'TEXT', 'nullable', 'Privacy policy version the member last accepted (currently 2026-11-23).'],
   ['policy_accepted_at', 'INTEGER', 'nullable', 'When they accepted it. Evidence of consent under POPIA.'],
 ])}
 <h4>sessions</h4>
@@ -148,7 +168,35 @@ ${dict([
   ['created_at', 'INTEGER', 'required', 'Sign-in time.'],
   ['expires_at', 'INTEGER', 'required', 'Sign-in time plus 30 days. Expired rows are pruned.'],
 ])}
-<p class="small">Index: <code>idx_sessions_email</code> on <code>sessions(email)</code>, used when signing an account out everywhere.</p>`,
+<p class="small">Index: <code>idx_sessions_email</code> on <code>sessions(email)</code>, used when signing an account out everywhere.</p>
+<h3>2.1 Premium membership</h3>
+<p>Premium is a monthly subscription paid through PayFast (BTE-DOC-01, section 12). These three tables live in auth.db so that deleting an account removes them by cascade. Card and bank details are never stored: the member pays on PayFast's own page. Money here is stored in <strong>cents</strong> (INTEGER) to avoid rounding.</p>
+<h4>memberships</h4>
+${dict([
+  ['email', 'TEXT', 'PK, FK users.email, cascade', 'The member. One row per member who has ever had Premium.'],
+  ['status', 'TEXT', "'active' | 'cancelled' | 'granted'", 'active: renews monthly. cancelled: no longer renews, runs to paid_until. granted: complimentary, given from the server.'],
+  ['payfast_token', 'TEXT', 'unique, nullable', 'PayFast\'s subscription token, used to match monthly payments and to cancel. Not included in data downloads. NULL for granted Premium.'],
+  ['amount_cents', 'INTEGER', 'required', 'Monthly price when the subscription started (5900 = R59.00).'],
+  ['paid_until', 'INTEGER', 'required', 'Premium lasts until this time plus 3 days\' grace for a failed debit. Each confirmed payment moves it one calendar month on.'],
+  ['started_at, updated_at', 'INTEGER', 'required', 'First payment, and last change.'],
+])}
+<h4>checkouts</h4>
+${dict([
+  ['ref', 'TEXT', 'PK', 'The reference sent to PayFast as m_payment_id, for example <code>BTE-MWSW9NW1-49E347E2681C</code>. Created each time the member clicks "Get Premium".'],
+  ['email', 'TEXT', 'FK users.email, cascade', 'Who started the checkout, so the payment can be matched to the account.'],
+  ['amount_cents', 'INTEGER', 'required', 'The price quoted. A payment for any other amount is not credited.'],
+  ['created_at', 'INTEGER', 'required', 'When.'],
+])}
+<h4>payments</h4>
+${dict([
+  ['pf_payment_id', 'TEXT', 'PK', 'PayFast\'s payment id. Because it is the key, a notification PayFast sends twice is counted once.'],
+  ['email', 'TEXT', 'FK users.email, cascade', 'Whose payment.'],
+  ['ref', 'TEXT', 'ref checkouts.ref', 'The checkout it belongs to. Monthly renewals are matched by the subscription token instead.'],
+  ['amount_cents', 'INTEGER', 'required', 'Amount paid, gross.'],
+  ['status', 'TEXT', "'COMPLETE' | 'FAILED' | 'PENDING'", 'As reported by PayFast. Only COMPLETE extends Premium.'],
+  ['received_at', 'INTEGER', 'required', 'When the confirmed notification arrived.'],
+])}
+<p class="small">Indexes: <code>idx_checkouts_email</code> and <code>idx_payments_email</code>, used for data downloads and account deletion.</p>`,
     },
     {
       title: 'Community Kitchen (community.db)',
@@ -265,8 +313,10 @@ ${dict([
 ${table(['Location', 'What', 'Lifecycle'], [
   ['<code>/app/data/uploads/</code>', 'Recipe photos (JPEG, PNG, WebP, up to 6 MB), random file names.', 'Deleted with the post or the author\'s account.'],
   ['<code>/app/data/backups/&lt;date&gt;/</code>', 'Nightly consistent copies of every database.', 'Kept 7 days (BACKUP_KEEP_DAYS), then deleted.'],
-  ['<code>shared/i18n/strings/</code> (code)', 'Hand-written translations, 1,111 strings in each of 10 languages.', 'Part of the release; changed by developers.'],
+  ['<code>shared/i18n/strings/</code> (code)', 'Hand-written translations, 1,304 of 1,470 strings in each of 10 languages.', 'Part of the release; changed by developers.'],
   ['<code>frontend/src/data/</code> (code)', 'Built-in foods (16), recipes (5), fasting schedules and stages, education text, estimated prices.', 'Part of the release.'],
+  ['<code>shared/provision/guide.ts</code> (code)', 'Natural Food Provision Guide: 4 categories, 28 food cards, 18 meals, 6 swaps, 6 label tips, the foundation verses and photo credits. Static content, not stored in any database and with no relationships to the entities above; the meal finder\'s ticked foods are not saved.', 'Part of the release; changed by developers after dietitian review.'],
+  ['<code>frontend/public/images/provision/</code>', '18 food photographs (about 3 MB) from Wikimedia Commons.', 'Part of the release.'],
   ['Browser local storage', 'Signed-in member (name, email, session token); grocery list code and a copy of its items, so the list works offline in a shop; chosen language and machine-translation cache.', 'Cleared on sign-out (session) or by the browser.'],
   ['Phone secure storage', 'Session token and member name and email (Keychain or Keystore); chosen language.', 'Cleared on sign-out or account deletion.'],
 ], { widths: ['26%', '46%', '28%'] })}`,
@@ -277,6 +327,7 @@ ${table(['Location', 'What', 'Lifecycle'], [
 ${table(['Data', 'Kept for', 'Removed by'], [
   ['Account, posts, comments, reactions, reports, fasting history', 'Until the member deletes their account', 'Account deletion (immediate)'],
   ['Sessions', '30 days, or until sign-out or password change', 'Sign-out, pruning, account deletion'],
+  ['Premium membership, checkouts and payment records', 'Until the member deletes their account. PayFast keeps its own records as financial law requires.', 'Account deletion (cascade)'],
   ['Posts and comments removed by a moderator', 'Row kept (hidden) until the author\'s account is deleted', 'Account deletion'],
   ['Rejected posts', 'Kept so a moderator can reverse the decision', 'Moderator delete, or account deletion'],
   ['Resolved reports', 'Kept as a moderation record', 'Account deletion of the reporter'],
@@ -293,11 +344,12 @@ ${table(['Data', 'Kept for', 'Removed by'], [
 <ol>
 <li>community.db: their posts (and by cascade the ingredients, steps, reactions and comments on those posts, including other people\'s comments), the photo files of those posts, their own comments and reactions on other posts, reports they filed, and reports about their posts and comments.</li>
 <li>fasting.db: all their fasting sessions and their preference row.</li>
-<li>auth.db: their sessions and their user row.</li>
+<li>auth.db: their sessions, Premium membership, checkouts and payment records, and their user row.</li>
 </ol>
+<p>Before any of this, a renewing Premium subscription is cancelled at PayFast. If PayFast cannot be reached, nothing is deleted and the member is asked to try again, so nobody is left being charged with no account to cancel from.</p>
 <p>Backups still contain the data until they expire (7 days by default; the privacy policy promises at most 30). An automated test checks that no trace remains after deletion, including photo files.</p>
 <h3>8.2 What the data download contains</h3>
-<p><code>GET /api/auth/export</code> returns one JSON file with: the account (email, name, created, policy version and acceptance time, active sessions with sign-in and expiry times), their posts with ingredients and steps, comments, reactions, reports filed, and fasting sessions and preference. The password hash and session token hashes are never included.</p>`,
+<p><code>GET /api/auth/export</code> returns one JSON file with: the account (email, name, created, policy version and acceptance time, active sessions with sign-in and expiry times), their posts with ingredients and steps, comments, reactions, reports filed, fasting sessions and preference, and their Premium membership and payments. The password hash, the PayFast subscription token and session token hashes are never included.</p>`,
     },
     {
       title: 'Schema changes',

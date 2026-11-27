@@ -19,19 +19,22 @@ export default {
 <h3>1.1 Purpose</h3>
 <p>This document describes the functions of Back To Eden as built: what each part of the product does, who can use it, and the business rules behind it. It is the reference against which the client accepts the product and against which testers write test cases. How the product is built is covered in the Technical Architecture (BTE-DOC-02); the data it stores is in the Data Model and ERDs (BTE-DOC-03).</p>
 <h3>1.2 Product summary</h3>
-<p>Back To Eden helps South African households eat well on a small budget. A person sets a weekly food budget, sees which affordable local foods give the most nourishment for the money, follows costed recipes, builds a shopping list that syncs to their phone in the shop, shares recipes with a moderated community, and can track intermittent fasting with safety guidance. The interface is available in all eleven written official languages of South Africa.</p>
+<p>Back To Eden helps South African households eat well on a small budget. A person sets a weekly food budget, sees which affordable local foods give the most nourishment for the money, follows costed recipes, builds a shopping list that syncs to their phone in the shop, shares recipes with a moderated community, and can track intermittent fasting with safety guidance. The Natural Food Provision Guide teaches people to recognise natural, minimally processed foods and what they provide, under the message "Know what you eat before you eat it". Members can pay for a monthly Premium membership through PayFast. The interface is available in all eleven written official languages of South Africa.</p>
 <h3>1.3 Delivery channels</h3>
 ${table(['Channel', 'What it offers'], [
-  ['Web app (any modern browser, desktop or phone)', 'The full product: budget planner, ingredient shelf, recipes, leftover assistant, grocery list, Community Kitchen, Fasting Journey, account and privacy, moderation.'],
-  ['Phone app (Android and iOS, built with Expo)', 'The Community Kitchen feed, the Fasting Journey timer and the account (sign-in, language, account deletion). Planning features stay on the web, where people plan sitting down.'],
+  ['Web app (any modern browser, desktop or phone)', 'The full product: budget planner, ingredient shelf, Natural Food Provision Guide, recipes, leftover assistant, grocery list, Community Kitchen, Fasting Journey, Premium membership, account and privacy, moderation.'],
+  ['Phone app (Android and iOS, built with Expo)', 'The Community Kitchen feed, the Natural Food Provision Guide, the Fasting Journey timer and the account (sign-in, language, Premium status, account deletion). Planning features and buying Premium stay on the web.'],
 ], { widths: ['32%', '68%'] })}
 <h3>1.4 Definitions</h3>
 ${table(['Term', 'Meaning'], [
   ['Guest', 'Someone using the web app without signing in.'],
   ['Member', 'Someone signed in with an account.'],
+  ['Premium member', 'A member with a paid (or complimentary) Premium membership that is currently running.'],
+  ['PayFast', 'The South African payment provider that takes Premium payments. Members pay on PayFast\'s own page.'],
   ['Moderator', 'A member whose email address is listed by the server operator as an administrator (ADMIN_EMAILS). Moderators review posts and reports.'],
   ['Server operator', 'Whoever runs the server: sets moderator passwords, configuration and backups.'],
   ['Post', 'A recipe shared to the Community Kitchen.'],
+  ['Food card', 'One food in the Natural Food Provision Guide, with its nutritional benefits, why it matters, practical use and food wisdom.'],
   ['Sync code', 'A short code that links devices to the same grocery list.'],
   ['Fast', 'One fasting session, from start to end, with a target length.'],
   ['ZAR', 'South African rand. All prices are stored in rand and converted for display.'],
@@ -45,7 +48,8 @@ ${table(['Capability', 'Guest', 'Member', 'Moderator'], [
   ['Budget planner, ingredient shelf, built-in recipes', 'Yes', 'Yes', 'Yes'],
   ['Grocery list and device sync', 'Yes', 'Yes', 'Yes'],
   ['Read the Community Kitchen feed and comments', 'Yes', 'Yes', 'Yes'],
-  ['Leftover assistant (AI recipe ideas)', 'No', 'Yes', 'Yes'],
+  ['Leftover assistant (AI recipe ideas)', 'No', '3 a day; unlimited with Premium', 'Unlimited'],
+  ['Buy, renew and cancel Premium (web app)', 'No', 'Yes', 'Yes'],
   ['Post recipes, like, mark as cooked, comment, report', 'No', 'Yes', 'Yes'],
   ['Delete own posts and comments', 'n/a', 'Yes', 'Yes'],
   ['Fasting Journey (timer and history)', 'No', 'Yes', 'Yes'],
@@ -74,7 +78,7 @@ ${reqs([
   ['FR-AUTH-11', '"Forgot password" explains that reset by email is coming soon and tells the person to contact the Back To Eden team, who reset it on the server.', 'Interim'],
   ['FR-AUTH-12', 'Changing a password signs that account out on every device.'],
 ])}
-${note('<p><strong>Known gap:</strong> email addresses are not verified and there is no reset-by-email. Both need an email-sending service. See section 13.</p>', 'warn')}`,
+${note('<p><strong>Known gap:</strong> email addresses are not verified and there is no reset-by-email. Both need an email-sending service. See section 15.</p>', 'warn')}`,
     },
     {
       title: 'Budget planner and currency',
@@ -86,11 +90,12 @@ ${reqs([
   ['FR-BUD-04', 'Prices can be shown in South African rand (default), US dollar, euro, British pound, Kenyan shilling or Nigerian naira.'],
   ['FR-BUD-05', 'Every price is labelled as an estimate. Prices and exchange rates are fixed values entered by hand, not live prices from any shop. A "last checked" date appears only once someone has actually checked them.'],
 ])}
-${note('<p>All prices are stored in rand. Other currencies are converted with fixed approximate rates (for example 1 ZAR = 0.055 USD). The client should decide who checks prices and rates, and how often (section 13).</p>')}`,
+${note('<p>All prices are stored in rand. Other currencies are converted with fixed approximate rates (for example 1 ZAR = 0.055 USD). The client should decide who checks prices and rates, and how often (section 15).</p>')}`,
     },
     {
-      title: 'Ingredient shelf',
+      title: 'Ingredient shelf and Natural Food Provision Guide',
       html: `
+<h3>5.1 Ingredient shelf</h3>
 ${reqs([
   ['FR-SHELF-01', 'The shelf lists 16 affordable, nutritious foods (for example dried sugar beans, brown lentils, pilchards, eggs, peanut butter, maize meal, oats, brown rice, sweet potatoes, morogo, cabbage, butternut).'],
   ['FR-SHELF-02', 'Each food shows its estimated price, pack size, nutrients, why it is worth buying, and how to store it.'],
@@ -99,7 +104,30 @@ ${reqs([
   ['FR-SHELF-05', 'A person can personalise the shelf by health concern (high blood pressure, diabetes, inflammation, gut issues), weight goal (gain or loss) and blood type (O, A, B, AB). Each tag explains why the food helps.'],
   ['FR-SHELF-06', 'The blood type filter carries a notice that controlled studies have not found blood group changes how the body responds to a diet, and that it is a preference filter, not a medical one.'],
   ['FR-SHELF-07', 'Foods can be added to the grocery list.'],
-])}`,
+])}
+<h3>5.2 Natural Food Provision Guide</h3>
+<p>An educational section that helps households identify, understand and use affordable, naturally available South African foods. Its principle: prefer natural foods in their original or minimally processed form over refined and modified products with unnecessary additives. It teaches how to choose rather than telling people what to eat, following the Back To Eden framework Knowledge → Understanding → Wisdom and the signature message "Know what you eat before you eat it".</p>
+${reqs([
+  ['FR-GUIDE-01', 'The guide has its own button: "Natural Food Provision Guide" in the web app\'s menu and a "Food Guide" tab in the phone app. It needs no extra permissions and stores nothing.'],
+  ['FR-GUIDE-02', 'The guide opens with its title, the line "Discover the nourishment in natural foods", its purpose, the signature message with its explanation ("we are not taking away your freedom to choose; we are giving you the knowledge to choose wisely"), and the three steps Knowledge, Understanding and Wisdom.'],
+  ['FR-GUIDE-03', 'Foods are grouped into four categories: A. Natural Animal Foods (10 foods: chicken livers, gizzards, hearts and feet, fresh chicken, beef or ox liver, beef kidney, mogodu, eggs, fresh fish); B. Wholegrains and Natural Staples (4: 100% wholegrain mabele, plain wholegrain oats, brown rice, other whole grains); C. Indigenous and Earth-Grown Foods (8: morogo, spinach, cabbage, pumpkin and butternut, sweet potatoes, seasonal vegetables, seasonal fruits, amadumbe); D. Natural Plant Proteins, Nuts and Seeds (6: dried beans, cowpeas, lentils, natural peanuts, sunflower seeds, pumpkin seeds).'],
+  ['FR-GUIDE-04', 'Each food has a card with its name (and local names where useful), a photograph, and four parts labelled with the framework step they serve: Nutritional benefits (Knowledge), Why it matters (Understanding), Practical use and Food wisdom (Wisdom). Food wisdom carries preparation, portion and safety notes, for example liver and pregnancy, mould on peanuts, and cooking amadumbe and dried beans thoroughly.'],
+  ['FR-GUIDE-05', '"What can I make?": the person ticks the foods they have at home and the guide lists simple meals they can make now, then meals that are one ingredient away (18 meals). Onions, tomatoes, oil, salt and spices are assumed. Each meal shows its time, kitchen basics and short steps.'],
+  ['FR-GUIDE-06', 'On the web, a missing ingredient can be added to the grocery list with one tap; the button then shows it has been added.'],
+  ['FR-GUIDE-07', '"Instead of... choose": six swaps away from processed products, each with its reason, for example ordinary maize meal → 100% wholegrain mabele or plain oats; commercial peanut butter → natural peanuts blended at home; flavoured instant porridge → plain oats or mabele. A note explains that not all processing is bad.'],
+  ['FR-GUIDE-08', '"Read the label": six tips on ingredient lists and nutrition tables: ingredient order, the many names of sugar, additives and their E-numbers, comparing per 100 g (with high and low thresholds for sugar and sodium), short ingredient lists, and front-of-pack claims.'],
+  ['FR-GUIDE-09', 'The biblical foundation (Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23) appears once, in a collapsed "Our foundation" panel at the end of the guide, not on every screen. The verses are quoted from the King James Version.'],
+  ['FR-GUIDE-10', 'The guide shows a notice that it gives general information for healthy adults, is not medical advice and is awaiting review by a registered dietitian, and that people with a medical condition, who are pregnant or feeding a baby should ask a health worker.'],
+  ['FR-GUIDE-11', 'All guide text is translatable. Interface text, food names, nutrients, titles, the core message and the notice are in all ten languages. The longer nutrition paragraphs show in English until the dietitian review is complete. Scripture is not machine-translated; a language edition uses that language\'s published Bible text.'],
+  ['FR-GUIDE-12', 'Each photograph shows its credit (photographer and licence) on the food card, as its licence requires.'],
+])}
+<h3>5.3 Content rules for the guide</h3>
+<ul>
+<li>Natural and minimally processed foods come first. Commercially modified products are not promoted as natural alternatives, and no packaged product is recommended because it is marketed as healthy or convenient.</li>
+<li>Unnecessary additives and refined ingredients are avoided; South African availability and household budgets are considered.</li>
+<li>Nutrition statements are evidence-informed and worded as what a nutrient "contributes to"; no food is claimed to cure or prevent a disease.</li>
+<li>The content must be reviewed by a registered dietitian before launch (section 15, item 14).</li>
+</ul>`,
     },
     {
       title: 'Recipes and leftover assistant',
@@ -116,6 +144,7 @@ ${reqs([
   ['FR-AI-02', 'The suggestion shows the dish, cost per serving, ingredients with estimated costs and preparation steps, and can be added to the grocery list.'],
   ['FR-AI-03', 'Suggestions come from Google Gemini when the operator has configured a key. Without a key, or once the daily limit is reached, the app returns a suitable built-in recipe instead of failing.'],
   ['FR-AI-04', 'Paid AI calls are capped per day (default 500 across recipes and translation) to control cost.'],
+  ['FR-AI-05', 'A member without Premium gets 3 recipe ideas in any 24 hours (configurable). After that the assistant explains the limit and links to Premium. Premium members and moderators are not limited per day; everyone is capped at 20 an hour.'],
 ])}
 ${note('<p>No Gemini key is configured at the time of writing, so the assistant currently returns built-in fallback recipes.</p>', 'warn')}`,
     },
@@ -190,8 +219,8 @@ ${reqs([
       html: `
 ${reqs([
   ['FR-PRIV-01', 'The privacy policy can be read at any time from the account page, and before signing up.'],
-  ['FR-PRIV-02', 'A member can download everything stored about them (account, recipes, comments, likes, reports, fasting history) as a JSON file. The password hash is never included.'],
-  ['FR-PRIV-03', 'A member can delete their account. They confirm with their password and by typing DELETE. Deletion erases the account, sessions, posts and their photo files, comments, reactions, reports and fasting history. Other people\'s comments on their recipes go too. It cannot be undone.'],
+  ['FR-PRIV-02', 'A member can download everything stored about them (account, recipes, comments, likes, reports, fasting history, Premium membership and payments) as a JSON file. The password hash and the PayFast subscription token are never included.'],
+  ['FR-PRIV-03', 'A member can delete their account. They confirm with their password and by typing DELETE. Deletion erases the account, sessions, posts and their photo files, comments, reactions, reports, fasting history and Premium records. Other people\'s comments on their recipes go too. It cannot be undone. A renewing Premium membership is cancelled at PayFast first; if PayFast cannot be reached, nothing is deleted and the member is asked to try again.'],
   ['FR-PRIV-04', 'Account deletion is available inside the phone app, as Apple and Google require.'],
   ['FR-PRIV-05', 'Guests are told that nothing about them is stored on the server.'],
   ['FR-PRIV-06', 'Server backups are kept for 7 days by default (configurable), so deleted data leaves the backups within that time. The privacy policy promises at most 30 days.'],
@@ -199,31 +228,63 @@ ${reqs([
 <p>How the product meets POPIA is covered in the Privacy and POPIA Compliance document (BTE-DOC-07).</p>`,
     },
     {
+      title: 'Premium membership',
+      html: `
+<p>Premium is a monthly subscription that members buy on the web app. It is paid through PayFast, a South African payment provider, and renews every month until the member cancels. The price and what Premium unlocks are business decisions for the client; the values below are the defaults as built.</p>
+<h3>12.1 What Premium gives</h3>
+${table(['Feature', 'Free member', 'Premium member'], [
+  ['Leftover assistant recipe ideas', '3 in any 24 hours', 'Unlimited (20 an hour ceiling)'],
+  ['Everything else in the app', 'Yes', 'Yes'],
+  ['Premium badge on the Account page', 'No', 'Yes'],
+], { widths: ['44%', '28%', '28%'] })}
+<h3>12.2 Buying and managing Premium</h3>
+${reqs([
+  ['FR-PREM-01', 'The Account page shows a Premium card to every signed-in member: what Premium gives, the monthly price (default R59.00) and a "Get Premium" button. Guests do not see it.'],
+  ['FR-PREM-02', '"Get Premium" takes the member to PayFast\'s payment page. Card and bank details are entered there and never reach Back To Eden.'],
+  ['FR-PREM-03', 'After paying, PayFast returns the member to the app, which opens on the Account page. Premium switches on when PayFast\'s payment confirmation reaches the server, usually within a minute; until then the card says the payment is being confirmed.'],
+  ['FR-PREM-04', 'If the member leaves PayFast without paying, the app says no payment was made.'],
+  ['FR-PREM-05', 'A Premium member sees when their membership renews and the monthly price.'],
+  ['FR-PREM-06', 'A member can cancel. They are asked to confirm, and the cancellation is sent to PayFast so no further debits are taken. Premium stays on until the end of the month already paid for, and the card shows that date.'],
+  ['FR-PREM-07', 'A member whose membership is cancelled can renew it from the same card.'],
+  ['FR-PREM-08', 'If a monthly debit fails, Premium continues for 3 days of grace while PayFast retries, then ends.'],
+  ['FR-PREM-09', 'The server operator can give a member complimentary Premium for a number of days, or remove it, from the server. Members who pay are not affected by this.'],
+  ['FR-PREM-10', 'The phone app shows a Premium member their renewal or end date but does not sell Premium, because the app stores require their own billing for digital features.'],
+  ['FR-PREM-11', 'Until the operator enters PayFast merchant details, the card says "Premium is not available yet" and nobody can be charged. In PayFast\'s test mode the card says that no real money is taken.'],
+])}
+<h3>12.3 Payment rules</h3>
+${reqs([
+  ['FR-PREM-12', 'A payment counts only if all of these hold: PayFast\'s signature on the notification is correct, it is for Back To Eden\'s merchant account, the amount equals the price quoted at checkout, and PayFast confirms the notification is genuine when the server asks it directly.'],
+  ['FR-PREM-13', 'Each payment extends Premium by one calendar month from the later of today and the current end date. A notification PayFast repeats is counted once.'],
+  ['FR-PREM-14', 'The price and the free daily allowance are server settings (PREMIUM_PRICE_ZAR, FREE_AI_RECIPES_PER_DAY). A price change applies to new subscriptions.'],
+])}
+${note('<p>At the time of writing no PayFast account is connected. The payment flow has been tested end to end with a stand-in for PayFast; a test with the client\'s own PayFast sandbox account is needed before real payments are taken (section 15).</p>', 'warn')}`,
+    },
+    {
       title: 'Languages',
       html: `
 ${reqs([
   ['FR-LANG-01', 'The interface is available in English, Afrikaans, isiZulu, isiXhosa, Sepedi, Sesotho, Setswana, siSwati, isiNdebele, Xitsonga and Tshivenḓa. South African Sign Language has no written form and is not a text option.'],
   ['FR-LANG-02', 'Languages are listed by their own names (for example "isiZulu", not "Zulu") with the English name as a subtitle.'],
-  ['FR-LANG-03', 'All interface text and the app\'s own content (foods, recipes, fasting stages and education) is translated: 1,111 strings in each language.'],
+  ['FR-LANG-03', 'All interface text and the app\'s own content (foods, recipes, fasting stages and education) is translated: 1,304 of 1,470 strings in each language. The 166 not yet translated are the Natural Food Provision Guide\'s longer nutrition paragraphs, held back until the dietitian review (FR-GUIDE-11).'],
   ['FR-LANG-04', 'On the web, each language is downloaded only when chosen. If a string has no translation, the web app may ask the server for a machine translation (when a Gemini key is set), otherwise it shows English.'],
   ['FR-LANG-05', 'The phone app uses the same translations. It follows the phone\'s language on first launch and remembers the person\'s choice.'],
   ['FR-LANG-06', 'The privacy policy and the consent statement stay in English until a checked human translation exists, because consent must be informed. Messages written by the server (such as a wrong password) are also English.'],
   ['FR-LANG-07', 'User-generated content (posts and comments) is shown as written; it is not translated.'],
 ])}
-${note('<p>The translations were drafted without native speakers. They must be reviewed by native speakers before launch (section 13).</p>', 'warn')}`,
+${note('<p>The translations were drafted without native speakers. They must be reviewed by native speakers before launch (section 15).</p>', 'warn')}`,
     },
     {
       title: 'Non-functional requirements',
       html: `
 ${table(['Area', 'Requirement as built'], [
-  ['Security', 'Passwords hashed with scrypt; session tokens are random and only their hash is stored; every API route requires a session unless marked public; security headers (no framing, no MIME sniffing, strict referrer policy); cross-origin calls refused unless the operator allows an origin; rate limits on sign-in, sign-up, posting, comments, reactions and reports. See BTE-DOC-02.'],
+  ['Security', 'Payments are taken on PayFast\'s page and every payment notification is verified with PayFast before it counts. Passwords hashed with scrypt; session tokens are random and only their hash is stored; every API route requires a session unless marked public; security headers (no framing, no MIME sniffing, strict referrer policy); cross-origin calls refused unless the operator allows an origin; rate limits on sign-in, sign-up, posting, comments, reactions and reports. See BTE-DOC-02.'],
   ['Privacy', 'POPIA consent at sign-up, versioned policy, data download, full account deletion including files, 7-day backup retention. See BTE-DOC-07.'],
   ['Performance', 'The web app\'s main download is about 142 KB compressed; each language adds about 40 KB only when chosen. The feed loads in pages (8 posts on the phone, 20 on the web by default).'],
   ['Availability and recovery', 'Runs as a single container. Data is backed up nightly with a consistent SQLite snapshot and kept for 7 days. A health check endpoint reports whether the server is up.'],
   ['Scalability', 'One server instance with SQLite files. Suits a pilot or a community-sized launch. Growth beyond one server needs a shared database (see BTE-DOC-02, section on limits).'],
   ['Compatibility', 'Current versions of Chrome, Edge, Firefox and Safari, on desktop and phone. Phone app: Android and iOS through Expo SDK 58.'],
   ['Low bandwidth', 'Language files load on demand; images are only those people upload; the feed pages rather than loading everything.'],
-  ['Honesty of information', 'Prices are labelled as estimates; fasting stages are labelled as approximate; the blood type filter is labelled as not medically supported; the AI fallback is used rather than an error.'],
+  ['Honesty of information', 'The Natural Food Provision Guide makes no cure or prevention claims and says it awaits a dietitian\'s review; prices are labelled as estimates; fasting stages are labelled as approximate; the blood type filter is labelled as not medically supported; the AI fallback is used rather than an error.'],
 ], { widths: ['22%', '78%'] })}`,
     },
     {
@@ -238,10 +299,13 @@ ${table(['#', 'Item', 'Status', 'Owner'], [
   ['5', 'Remove the demonstration accounts and posts (all use @example.com addresses).', '<span class="tag gap">Required before launch</span>', 'Team'],
   ['6', 'Email verification and password reset by email (needs an email-sending service).', '<span class="tag open">Next release</span>', 'Team'],
   ['7', 'A process for checking prices and exchange rates, and who owns it.', '<span class="tag open">Decision</span>', 'Client'],
-  ['8', 'Gemini API key for AI recipe ideas and machine translation (optional, has a cost).', '<span class="tag open">Decision</span>', 'Client'],
+  ['8', 'Gemini API key for AI recipe ideas and machine translation. Premium\'s main benefit (unlimited recipe ideas) relies on it giving real AI answers.', '<span class="tag open">Decision</span>', 'Client'],
   ['9', 'Publishing the phone app to Google Play (one-off US$25) and the App Store (US$99 a year).', '<span class="tag open">Next release</span>', 'Client'],
   ['10', 'Translating the privacy policy and consent statement (needs checked human translation).', '<span class="tag open">Next release</span>', 'Client'],
-  ['11', 'Not planned: payments, live supermarket prices, push notifications, budgeting and shopping list in the phone app.', '<span class="tag">Out of scope</span>', 'n/a'],
+  ['11', 'PayFast merchant account: create a sandbox account, enter its details on the server, test a payment, then switch to the live account. The public address must be reachable by PayFast.', '<span class="tag gap">Required before charging</span>', 'Client and team'],
+  ['12', 'Premium price and what it unlocks (currently R59 a month for unlimited recipe ideas).', '<span class="tag open">Decision</span>', 'Client'],
+  ['14', 'Natural Food Provision Guide: review of all nutrition content by a registered dietitian, then translation of the longer paragraphs and a native-speaker review. Replace stand-in photographs with the client\'s own South African photos where wanted.', '<span class="tag gap">Required before launch</span>', 'Client'],
+  ['13', 'Not planned: buying Premium inside the phone app (needs Apple and Google billing), live supermarket prices, push notifications, budgeting and shopping list in the phone app.', '<span class="tag">Out of scope</span>', 'n/a'],
 ], { widths: ['5%', '60%', '20%', '15%'] })}`,
     },
     { title: 'Document control', html: control() },

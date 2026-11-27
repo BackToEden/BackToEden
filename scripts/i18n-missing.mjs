@@ -28,7 +28,15 @@ const root = path.join(repo, 'frontend', 'src');
 const mobileRoot = path.join(repo, 'mobile');
 const dictDir = path.join(repo, 'shared', 'i18n', 'strings');
 const LOCALES = ['af', 'zu', 'xh', 'nso', 'st', 'tn', 'ss', 'nr', 'ts', 've'];
-const CONTENT_FILES = ['data/foodDatabase.ts', 'data/recipes.ts', 'data/fastingSchedules.ts'];
+const CONTENT_FILES = [
+  'data/foodDatabase.ts',
+  'data/recipes.ts',
+  'data/fastingSchedules.ts',
+  // Natural Food Provision Guide, shared with the Expo app.
+  '../../shared/provision/guide.ts',
+];
+/** Data properties left untranslated: Scripture (KJV), local names, photo credits. */
+const SKIP_PROPS = /\b(kjv|aka|by|license|url|image)\s*:\s*$/;
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -113,7 +121,7 @@ function collect() {
       re.lastIndex = lit.end + 1;
       // Skip import paths and type-only strings ("'protein' | 'grain'").
       const before = src.slice(Math.max(0, m.index - 30), m.index);
-      if (/\bfrom\s*$/.test(before) || /\|\s*$/.test(before)) continue;
+      if (/\bfrom\s*$/.test(before) || /\|\s*$/.test(before) || SKIP_PROPS.test(before)) continue;
       if (isProse(lit.value)) add(lit.value, file, 'content');
     }
   }

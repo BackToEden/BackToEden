@@ -7,6 +7,7 @@ import { FeedScreen } from './src/screens/FeedScreen';
 import { FastingScreen } from './src/screens/FastingScreen';
 import { SignInScreen } from './src/screens/SignInScreen';
 import { AccountScreen } from './src/screens/AccountScreen';
+import { ProvisionScreen } from './src/screens/ProvisionScreen';
 import { fetchMe, setOnSessionExpired, signOut } from './src/lib/api';
 import { clearSession, loadSession, saveSession } from './src/lib/session';
 import { API_BASE_URL } from './src/lib/config';
@@ -17,7 +18,8 @@ import { useT } from './src/i18n/I18nContext';
 /**
  * Back To Eden, on the phone.
  *
- * The Community Kitchen feed, the Fasting Journey timer and the account, all
+ * The Community Kitchen feed, the Natural Food Provision Guide, the Fasting
+ * Journey timer and the account, all
  * against the same NestJS backend the web app uses. Budgeting, the ingredient
  * shelf and the grocery list stay on the web for now - those are planning
  * tasks people do sitting down, while the feed and the timer are what you
@@ -27,10 +29,11 @@ import { useT } from './src/i18n/I18nContext';
  * checked with the server on every launch.
  */
 
-type Tab = 'feed' | 'fasting' | 'account';
+type Tab = 'feed' | 'guide' | 'fasting' | 'account';
 
 const TABS: { id: Tab; label: string; title: string }[] = [
   { id: 'feed', label: 'Feed', title: 'Community Kitchen' },
+  { id: 'guide', label: 'Food Guide', title: 'Natural Food Provision Guide' },
   { id: 'fasting', label: 'Fasting', title: 'Fasting Journey' },
   { id: 'account', label: 'Account', title: 'Account' },
 ];
@@ -122,6 +125,8 @@ function Main() {
             <SignInScreen onSignedIn={signedIn} pendingUser={pendingConsent} />
           ) : tab === 'feed' ? (
             <FeedScreen user={user} />
+          ) : tab === 'guide' ? (
+            <ProvisionScreen />
           ) : tab === 'fasting' ? (
             <FastingScreen user={user} />
           ) : (

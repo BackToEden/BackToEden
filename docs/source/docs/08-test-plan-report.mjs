@@ -14,6 +14,14 @@ const auto = [
   ['auth', 'signing out kills the token', 'FR-AUTH-08'],
   ['auth', 'the moderator signs in with the server-set password and is an admin', 'FR-AUTH-04, FR-MOD-06'],
   ['auth', 'repeated wrong passwords lock that account only', 'FR-AUTH-06'],
+  ['billing', 'without PayFast settings Premium is shown as unavailable and cannot be bought', 'FR-PREM-11'],
+  ['billing', 'free accounts get a daily allowance of recipe ideas; moderators do not run out', 'FR-AI-05'],
+  ['billing', 'checkout returns a correctly signed PayFast subscription form', 'FR-PREM-02'],
+  ['billing', 'a confirmed payment turns Premium on for a month, counted once', 'FR-PREM-03, FR-PREM-13'],
+  ['billing', 'forged, mis-signed, underpaid or foreign notifications are ignored', 'FR-PREM-12'],
+  ['billing', 'cancelling stops renewal at PayFast but keeps Premium until the paid-up date', 'FR-PREM-06'],
+  ['billing', 'deleting an account cancels its subscription first, and refuses if PayFast is unreachable', 'FR-PRIV-03'],
+  ['billing', 'complimentary Premium can be granted from the server', 'FR-PREM-09'],
   ['community', 'guests can browse but not post', 'FR-COM-01, roles'],
   ['community', 'a new post waits for review, and only its author sees it', 'FR-COM-07'],
   ['community', 'only the moderator can see and approve the queue', 'FR-MOD-01, FR-MOD-02'],
@@ -49,6 +57,15 @@ const uat = [
   ['UAT-14', 'FR-FAST-01/02/03', 'Start a 16:8 fast backdated 2 hours.', 'Timer shows about 2 hours elapsed; eat-at time is 14 hours away.'],
   ['UAT-15', 'FR-FAST-04/06', 'End the fast.', 'It appears in recent fasts; totals update.'],
   ['UAT-16', 'FR-LANG-01/03', 'Switch the language to Xitsonga and visit every page.', 'All interface text and content is in Xitsonga; privacy policy stays English.'],
+  ['UAT-22', 'FR-PREM-01/02/03', 'With PayFast sandbox details set: on Account &amp; Privacy tap Get Premium and pay with the sandbox wallet.', 'PayFast\'s page opens; after paying you return to the Account page and within a minute the card shows Premium and a renewal date a month away.'],
+  ['UAT-23', 'FR-AI-05', 'As a member without Premium, ask the Leftover Assistant for 4 recipes in a row; then repeat as a Premium member.', 'The 4th request shows the free-limit message with See Premium; as Premium all 4 work.'],
+  ['UAT-24', 'FR-PREM-06/07', 'Cancel the membership, then renew it.', 'Cancel asks to confirm; card shows when Premium ends; the subscription shows as cancelled in the PayFast dashboard; renewing goes to PayFast again.'],
+  ['UAT-25', 'FR-PREM-10', 'In the phone app, open Account as a Premium member.', 'Shows the renewal or end date; no way to buy.'],
+  ['UAT-26', 'FR-GUIDE-01/02/03/04', 'Open Natural Food Provision Guide from the menu. Choose each group A to D and open two cards in each.', 'The message, framework and notice show; each card has a photo, nutritional benefits, why it matters, practical use and food wisdom.'],
+  ['UAT-27', 'FR-GUIDE-05/06', 'In What can I make?, tick chicken livers, spinach, eggs and natural peanuts. Add a missing ingredient from a meal one ingredient away.', 'Meals you can make now are listed first; the ingredient appears on the grocery list and its button shows it was added.'],
+  ['UAT-28', 'FR-GUIDE-07/08/09', 'Open Instead of..., Read the label, then Our foundation.', 'Six swaps with reasons, six label tips; the three verses show only when the panel is opened.'],
+  ['UAT-29', 'FR-GUIDE-11', 'Switch to isiZulu and to one other language and open the guide, on the web and in the phone app\'s Food Guide tab.', 'Titles, names, nutrients and buttons are translated; longer paragraphs show in English (expected until the dietitian review).'],
+  ['UAT-30', 'FR-GUIDE-10, 5.3', 'A registered dietitian reads every food card, swap and label tip.', 'Content confirmed or corrections listed; no cure or prevention claims.'],
   ['UAT-17', 'FR-PRIV-02', 'Download my data.', 'A JSON file with account, recipes, comments, likes, reports and fasts; no password.'],
   ['UAT-18', 'FR-PRIV-03', 'Delete the account (password + DELETE).', 'Signed out; signing in again fails; your recipes are gone from the feed.'],
   ['UAT-19', 'Phone app', 'Install the phone app build, sign in, like a recipe, start and end a fast, change language.', 'All work; language is remembered after closing the app.'],
@@ -67,10 +84,12 @@ export default {
       title: 'Test approach',
       html: `
 ${table(['Level', 'What', 'How', 'When'], [
-  ['Automated API tests', 'Accounts, sessions, moderation, community rules, privacy rights, grocery sync, security headers', '25 tests (node:test) that start the real compiled server with an empty data folder and call it over HTTP, as the apps do', 'Every change: <code>cd backend &amp;&amp; npm test</code>'],
+  ['Automated API tests', 'Accounts, sessions, moderation, community rules, privacy rights, Premium payments (against a stand-in for PayFast), grocery sync, security headers. The Food Guide has no server part and is covered by the browser test.', '34 tests (node:test) that start the real compiled server with an empty data folder and call it over HTTP, as the apps do', 'Every change: <code>cd backend &amp;&amp; npm test</code>'],
   ['Static checks', 'Type errors in server, web and phone code', 'TypeScript compiler (<code>tsc --noEmit</code>) for each app', 'Every change'],
   ['Build checks', 'The web app and the phone app bundle successfully', '<code>npm run build</code> (web); <code>expo export</code> (phone); <code>docker build</code>', 'Before each release'],
   ['Translation coverage', 'Every interface and content string has a translation in all ten languages', '<code>node scripts/i18n-missing.mjs</code>', 'When text changes'],
+  ['Browser test of the Food Guide', 'Real browser and built web app: opening the guide, food cards and card dialog, category filters, meal finder, adding a missing ingredient to the grocery list, swaps, label tips, foundation panel, isiZulu at phone width', 'Script driving headless Edge, with screenshots checked by eye', 'When the guide changes'],
+  ['Browser test of Premium', 'Real browser, real server and built web app, with a stand-in PayFast: free card, free limit, pay, return, Premium on, cancel, isiZulu at phone width', 'Script driving headless Edge, with screenshots checked by eye', 'When payment screens change'],
   ['End-to-end seeding', 'The full flow through the real API: register, post with photo, approve, react, comment, report, fast, grocery list', '<code>node scripts/seed-demo.mjs</code> against a running server', 'Before demonstrations'],
   ['User acceptance tests', 'The product from a person\'s point of view, on real devices', 'Scripted scenarios in section 4, run by the client', 'Before sign-off'],
 ], { widths: ['18%', '30%', '34%', '18%'], cls: 'compact' })}`,
@@ -79,18 +98,19 @@ ${table(['Level', 'What', 'How', 'When'], [
       title: 'Test environment',
       html: `
 ${table(['Item', 'Value'], [
-  ['Date of the results below', '20 November 2026'],
+  ['Date of the results below', '27 November 2026'],
   ['Server', 'Node.js 24.21, NestJS 11, compiled from <code>backend/src</code>'],
   ['Data', 'A new temporary data folder per test file; never the real data'],
   ['Moderator', 'A test-only address set through the same <code>set-password</code> command used in production'],
   ['AI', 'Gemini disabled (fallback paths tested)'],
+  ['Payments', 'A local stand-in for PayFast that checks signatures, confirms notifications and accepts cancellations. No real PayFast account is used.'],
   ['Operating system', 'Windows 11 (development PC); the same tests run in any environment with Node 24'],
 ], { widths: ['30%', '70%'] })}`,
     },
     {
       title: 'Automated test results',
       html: `
-${note(`<p><strong>Result: 26 of 26 tests passed</strong>, 0 failed, in about 4 seconds plus the build (run on 20 November 2026).</p>`)}
+${note(`<p><strong>Result: 34 of 34 tests passed</strong>, 0 failed, in about 5 seconds plus the build (run on 27 November 2026).</p>`)}
 ${table(['#', 'File', 'Test', 'Covers', 'Result'], auto.map(([f, t, r], i) => [String(i + 1), f, t, r, pass]), { widths: ['5%', '12%', '50%', '21%', '12%'], cls: 'compact' })}
 <h3>3.1 Other checks on the same date</h3>
 ${table(['Check', 'Result'], [
@@ -99,7 +119,10 @@ ${table(['Check', 'Result'], [
   ['Web production build', `${pass} main bundle about 142 KB compressed; each language a separate file of about 40 KB`],
   ['Phone app bundle (Android, expo export)', `${pass} 630 modules, includes the shared dictionaries`],
   ['Docker image build and start', `${pass} health check answers; the web app is served`],
-  ['Translation coverage', `${pass} 1,111 of 1,111 strings in each of the 10 languages`],
+  ['Translation coverage', `${pass} 1,304 of 1,470 strings in each of the 10 languages. Missing: the 166 longer nutrition paragraphs of the Natural Food Provision Guide, held back until the dietitian review (by design).`],
+  ['Natural Food Provision Guide in a real browser', `${pass} 28 cards with photos and credits, card dialog, all four parts, meal finder (4 meals ready and 7 one ingredient away for the test selection), missing ingredient added to the grocery list and shown as added, isiZulu at phone width; no browser errors.`],
+  ['Premium in a real browser (stand-in PayFast)', `${pass} signature accepted, payment confirmed, Premium on, free limit lifted, cancellation sent; no browser errors. Found and fixed: dates in languages without browser month names now show as 2026/12/23.`],
+  ['Checkout against PayFast\'s real sandbox', '<span class="tag open">Not possible yet</span> PayFast\'s shared test merchant (10000100) rejected every signature, including PayFast\'s own published example. Needs the client\'s own sandbox account (UAT-22). This test did find one real bug, now fixed: brackets in the item name were not encoded the way PayFast expects.'],
 ], { widths: ['40%', '60%'] })}
 <h3>3.2 Running the tests</h3>
 ${code(`cd backend
@@ -119,6 +142,7 @@ ${table(['ID', 'Req.', 'Steps', 'Expected result', 'Result'], uat.map((r) => [..
 <li>The web and phone user interfaces (no browser or device automation yet). Covered by the UAT script.</li>
 <li>The phone app has been type-checked and bundled but <strong>not yet run on a physical phone</strong>.</li>
 <li>Gemini responses (only the fallbacks are tested, because no key is configured).</li>
+<li>A payment through PayFast itself (sandbox or live). The flow is tested against a stand-in; see UAT-22.</li>
 <li>Nightly backups and restore (manual check recommended before launch; see BTE-DOC-05, section 6).</li>
 <li>Load and performance testing.</li>
 <li>Accessibility (screen readers, contrast) has not been formally assessed.</li>
@@ -130,7 +154,11 @@ ${table(['#', 'Issue', 'Impact', 'Recommendation'], [
   ['2', 'No email verification or reset by email.', 'Someone could register an address they do not own; resets need the team', 'Add an email service (next release).'],
   ['3', 'Rate-limit counters are kept in memory.', 'A server restart clears lockouts', 'Acceptable for launch; persist if abuse appears.'],
   ['4', 'Demonstration data is present (including a demo fast that has been running since seeding).', 'Not suitable for real users', 'Remove before launch (BTE-DOC-05, section 7.1).'],
-  ['5', 'Prices and exchange rates have no review date.', 'Estimates may drift', 'Agree a review process (BTE-DOC-01, section 14).'],
+  ['5', 'Prices and exchange rates have no review date.', 'Estimates may drift', 'Agree a review process (BTE-DOC-01, section 15).'],
+  ['6', 'The free daily allowance of recipe ideas is counted in memory.', 'A server restart gives everyone a fresh allowance', 'Acceptable; store it in the database if it is abused.'],
+  ['7', 'On a phone-width screen the floating menu button covers the small section label above the page title, and the first Food Guide tab when the page is scrolled to it.', 'Cosmetic', 'Move the label or the button.'],
+  ['8', 'The Natural Food Provision Guide\'s nutrition content has not yet been reviewed by a registered dietitian; its longer paragraphs are English-only until then.', 'Content accuracy; partly untranslated', 'Dietitian review (UAT-30), then translation and native-speaker review.'],
+  ['9', 'Some guide photographs are stand-ins from Wikimedia Commons rather than South African photos (one whole-chicken photo shows a foreign shop label).', 'Cosmetic', 'Replace with the client\'s own photos (BTE-DOC-05, Content maintenance).'],
 ], { widths: ['5%', '40%', '25%', '30%'], cls: 'compact' })}`,
     },
     {

@@ -23,7 +23,7 @@ ${note('<p><strong>Before launch the client must:</strong> complete the placehol
 ${table(['POPIA role', 'Who', 'Notes'], [
   ['Responsible party', '[ORGANISATION NAME] (the client)', 'Decides why and how personal information is processed.'],
   ['Information Officer', '[NAME], [CONTACT EMAIL]', 'Must be registered with the Information Regulator.'],
-  ['Operators', '[HOSTING PROVIDER]; Google (Gemini), only if a key is configured', 'Process information on the client\'s behalf. Need written agreements (section 21).'],
+  ['Operators', '[HOSTING PROVIDER]; PayFast, for Premium payments; Google (Gemini), only if a key is configured', 'Process information on the client\'s behalf. Need written agreements (section 21).'],
   ['Data subjects', 'Members (account holders), aged 18 or over', 'Guests are not data subjects of the server: nothing about them is stored.'],
 ], { widths: ['22%', '36%', '42%'] })}`,
     },
@@ -39,11 +39,13 @@ ${table(['Information', 'Category', 'Purpose', 'Where', 'Who sees it'], [
   ['Likes, "cooked this"', 'Personal', 'Community Kitchen', 'community.db', 'Counts are public'],
   ['Reports filed', 'Personal', 'Moderation', 'community.db', 'Moderators only'],
   ['Fasting history', '<strong>Special personal information (health)</strong>', 'Showing the member their progress', 'fasting.db', 'The member only'],
+  ['Premium membership and payment records (status, paid-up date, amounts, PayFast references)', 'Personal (financial)', 'Taking Premium payments, knowing who is a member', 'auth.db', 'The member (in data download)'],
   ['IP address', 'Personal', 'Rate limiting against password guessing and spam', 'Server memory only, not stored', 'Nobody'],
   ['Grocery lists', 'Not linked to a person', 'Shopping', 'sync.db', 'Anyone with the code'],
+  ['Foods ticked in the Food Guide\'s meal finder', 'Not personal information as kept', 'Suggesting meals', 'Only in the open page; never sent or stored', 'Nobody'],
   ['Session token, language, list copy', 'Personal (on the device)', 'Making the app work', 'The member\'s own browser or phone', 'The member'],
 ], { widths: ['21%', '17%', '22%', '19%', '21%'], cls: 'compact' })}
-<p>The app has no advertising, no tracking cookies and no third-party analytics. It does not collect location, contacts, ID numbers, dates of birth, payment details or device identifiers.</p>`,
+<p>The app has no advertising, no tracking cookies and no third-party analytics. It does not collect location, contacts, ID numbers, dates of birth, card or bank details, or device identifiers. Members who buy Premium enter payment details on PayFast's own page; Back To Eden receives only the outcome (amount, status, PayFast's reference and a subscription token).</p>`,
     },
     {
       title: 'Lawful basis and consent',
@@ -51,6 +53,7 @@ ${table(['Information', 'Category', 'Purpose', 'Where', 'Who sees it'], [
 <ul>
 <li><strong>Account and community features:</strong> consent given at sign-up, and processing necessary to provide the service the member asked for (section 11(1)(a) and (b)).</li>
 <li><strong>Fasting history (health):</strong> processed only with the member's <strong>explicit consent</strong> (section 27(1)(a)). The sign-up statement names it: "I consent to Back To Eden storing my fasting history (health information) to show me my progress."</li>
+<li><strong>Premium payments:</strong> processing necessary to carry out the contract the member enters when buying Premium (section 11(1)(b)). Payment records are kept until the account is deleted; PayFast keeps its own records as financial law requires.</li>
 <li><strong>Children:</strong> the service is for people aged 18 and over; the consent statement includes "I am 18 or older". There is no age verification beyond this declaration.</li>
 </ul>
 <h3>4.1 How consent is recorded</h3>
@@ -80,9 +83,9 @@ ${table(['Condition (POPIA)', 'How Back To Eden meets it', 'Status'], [
       title: 'Data subject rights in the product',
       html: `
 ${table(['Right', 'How a member exercises it', 'Response time'], [
-  ['Access (s23)', '"Download my data" on the web Account &amp; Privacy page: one JSON file with the account, recipes, comments, likes, reports and fasting history.', 'Immediate'],
+  ['Access (s23)', '"Download my data" on the web Account &amp; Privacy page: one JSON file with the account, recipes, comments, likes, reports, fasting history and Premium membership and payments.', 'Immediate'],
   ['Correction (s24)', 'Delete and re-post a recipe or comment. Other corrections: contact the Information Officer.', 'Immediate / on request'],
-  ['Deletion (s24)', '"Delete my account" on the web or in the phone app. Removes all linked records and photo files at once.', 'Immediate; backups within 7 days'],
+  ['Deletion (s24)', '"Delete my account" on the web or in the phone app. Removes all linked records and photo files at once. A renewing Premium subscription is cancelled at PayFast first.', 'Immediate; backups within 7 days'],
   ['Withdraw consent (s11(2)(b))', 'Delete the account.', 'Immediate'],
   ['Object, complain (s11(3), s74)', 'Contact the Information Officer; complain to the Information Regulator (address in the policy).', 'Client process'],
 ], { widths: ['22%', '58%', '20%'] })}
@@ -107,6 +110,7 @@ ${note('<p>Signing every member out is done by deleting the sessions table rows 
 ${table(['Operator', 'Receives', 'Location', 'Action'], [
   ['[HOSTING PROVIDER]', 'All data on the server', '[COUNTRY/REGION]', 'Written operator agreement (s21). If outside South Africa, confirm adequate protection (s72).'],
   ['Google (Gemini API)', 'Only if a key is set: the ingredient names, budget and servings typed into the Leftover Assistant, and interface text to translate. No name, email, recipes from others or fasting history.', 'Outside South Africa', 'Accept Google\'s data processing terms; keep the policy statement accurate.'],
+  ['PayFast (DPO Pay)', 'Only for members who buy Premium: their name and email address with each payment, and the card or other payment details they enter on PayFast\'s page.', 'South Africa', 'Accept PayFast\'s merchant terms (which cover their role); name PayFast in the policy (done).'],
   ['Cloudflare (demonstration tunnel only)', 'All traffic passes through it while the tunnel is used', 'Global', 'Do not use the tunnel for real members\' data.'],
 ], { widths: ['20%', '40%', '14%', '26%'], cls: 'compact' })}`,
     },
@@ -125,6 +129,8 @@ ${table(['#', 'Item', 'Owner', 'Status'], [
   ['9', 'Decide whether to enable Gemini; if so, accept Google\'s terms.', 'Client', '<span class="tag open">Decision</span>'],
   ['10', 'Commission a checked human translation of the policy and consent statement, if they are to be offered in other languages.', 'Client', '<span class="tag open">Optional</span>'],
   ['11', 'Add email verification, so that an account can only be created by the owner of the address.', 'Team', '<span class="tag open">Next release</span>'],
+  ['12', 'Privacy policy updated for Premium: PayFast named as a recipient, payment records listed with their retention (version 2026-11-23; members re-accept).', 'Team', '<span class="tag done">Done</span>'],
+  ['13', 'Confirm with the legal adviser how long the client must keep its own payment records for tax purposes, and whether deleting them with the account is acceptable when PayFast holds copies.', 'Client', '<span class="tag open">Decision</span>'],
 ], { widths: ['5%', '61%', '16%', '18%'] })}`,
     },
     { title: 'Document control', html: control() },

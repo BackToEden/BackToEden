@@ -17,11 +17,11 @@ export default {
     {
       title: 'Getting started',
       html: `
-<p>Back To Eden helps you plan healthy, affordable meals for your household. You can use it in a web browser on a computer or phone, and the Community Kitchen and fasting timer are also in the Back To Eden phone app.</p>
+<p>Back To Eden helps you plan healthy, affordable meals for your household. You can use it in a web browser on a computer or phone, and the Community Kitchen, the Natural Food Provision Guide and the fasting timer are also in the Back To Eden phone app.</p>
 <h3>1.1 Sign in, sign up, or look around as a guest</h3>
 ${shot('01-welcome.jpg', 'Figure 1.1 The sign-in screen.', '42%')}
 <ul>
-<li><strong>Continue as Guest</strong> lets you use the budget planner, ingredient shelf, recipes and grocery list without an account. Nothing about you is stored on our server.</li>
+<li><strong>Continue as Guest</strong> lets you use the budget planner, ingredient shelf, Natural Food Provision Guide, recipes and grocery list without an account. Nothing about you is stored on our server.</li>
 <li><strong>Sign Up</strong> creates a free account so you can share recipes, like and comment, use the leftover assistant and track your fasts.</li>
 <li>The language button at the top lets you choose any of South Africa's eleven written languages before you start.</li>
 </ul>
@@ -36,7 +36,7 @@ ${shot('02-sign-up.jpg', 'Figure 1.2 Creating an account.', '42%')}
 <h3>1.3 Forgot your password?</h3>
 <p>Tap <strong>Forgot Password?</strong>. Reset by email is coming soon; for now the screen tells you how to contact the Back To Eden team, who will reset it for you after checking it is really you.</p>
 <h3>1.4 Finding your way around</h3>
-<p>The menu on the left (the ☰ button on a phone) has every part of the app: Community Kitchen, Fasting Journey, Budget Planner, Ingredient Shelf, Nutritious Recipes, Leftover Assistant, Grocery List and Account &amp; Privacy. A number next to Grocery List shows how many items are on your list; a timer next to Fasting Journey shows a fast in progress.</p>`,
+<p>The menu on the left (the ☰ button on a phone) has every part of the app: Community Kitchen, Natural Food Provision Guide, Fasting Journey, Budget Planner, Ingredient Shelf, Nutritious Recipes, Leftover Assistant, Grocery List and Account &amp; Privacy. A number next to Grocery List shows how many items are on your list; a timer next to Fasting Journey shows a fast in progress.</p>`,
     },
     {
       title: 'Planning your food budget',
@@ -52,8 +52,9 @@ ${steps([
 ${note('<p>All prices are estimates of typical South African supermarket prices, not live prices. Check prices in your own shop.</p>')}`,
     },
     {
-      title: 'Ingredient Shelf',
+      title: 'Ingredient Shelf and Natural Food Provision Guide',
       html: `
+<h3>3.1 Ingredient Shelf</h3>
 ${shot('07-shelf.jpg', 'Figure 3.1 Ingredient Shelf with personal filters.')}
 <p>The shelf lists affordable foods that give the most nourishment for the money: beans, lentils, pilchards, eggs, maize meal, oats, morogo, butternut and more. Each one shows its price, nutrients, why it is good value and how to store it.</p>
 <ul>
@@ -61,7 +62,20 @@ ${shot('07-shelf.jpg', 'Figure 3.1 Ingredient Shelf with personal filters.')}
 <li><strong>Personalise your shelf</strong>: choose a health concern (high blood pressure, diabetes, inflammation, gut issues), a weight goal or a blood type to see which foods suit you, with the reason.</li>
 <li>Add a food to your grocery list with one tap.</li>
 </ul>
-${note('<p>The blood type filter follows a popular diet. Studies have not found that blood group changes how your body responds to food, so treat it as a preference. For health conditions, speak to a clinic.</p>', 'warn')}`,
+${note('<p>The blood type filter follows a popular diet. Studies have not found that blood group changes how your body responds to food, so treat it as a preference. For health conditions, speak to a clinic.</p>', 'warn')}
+<h3>3.2 Natural Food Provision Guide</h3>
+<p><strong>Know what you eat before you eat it.</strong> The guide helps you discover the nourishment in natural foods: what a food gives you, why that matters to your body, and how to prepare it cheaply. It does not tell you what you must eat; it gives you the knowledge to choose for yourself and your family. Open it from <strong>Natural Food Provision Guide</strong> in the menu, or the <strong>Food Guide</strong> tab in the phone app.</p>
+${shot('17-guide-top.jpg', 'Figure 3.2 The Natural Food Provision Guide: the signature message and Knowledge, Understanding, Wisdom.')}
+<ul>
+<li><strong>Food cards:</strong> choose a group (A. Natural Animal Foods, B. Wholegrains and Natural Staples, C. Indigenous and Earth-Grown Foods, D. Natural Plant Proteins, Nuts and Seeds) and tap a food. Its card shows the nutritional benefits, why they matter, practical ways to cook it and food wisdom such as safety and portion notes.</li>
+<li><strong>What can I make?</strong> Tick the foods you have at home. The guide lists simple meals you can make now, and meals that need just one more ingredient. On the website, tap the missing ingredient to put it on your grocery list.</li>
+<li><strong>Instead of...</strong> simple, natural swaps for processed foods, for example mabele or plain oats instead of ordinary maize meal, and home-made peanut butter from natural peanuts.</li>
+<li><strong>Read the label:</strong> how to read an ingredient list and nutrition table, spot added sugar and additives, and look past the claims on the front of the pack.</li>
+<li><strong>Our foundation</strong> at the bottom of the guide shows the Scripture behind Back To Eden.</li>
+</ul>
+${shot('18-guide-card.jpg', 'Figure 3.3 A food card: chicken livers.', '62%')}
+${shot('19-guide-meals.jpg', 'Figure 3.4 What can I make? Meals from the foods you ticked.')}
+${note('<p>The guide is general information for healthy adults, not medical advice. If you have a medical condition, are pregnant or are feeding a baby, ask a health worker before changing what you eat. Some longer explanations are still in English while a dietitian reviews them.</p>', 'warn')}`,
     },
     {
       title: 'Recipes and the Leftover Assistant',
@@ -76,7 +90,8 @@ ${steps([
   'Tick the ingredients you already have, or type others and tap <strong>+ Add</strong>.',
   'Set the most you want to spend on the dish and how many servings you need.',
   'Tap <strong>Suggest Healthy Recipe with These</strong>. You get a recipe with costs and steps, which you can add to your shopping list.',
-])}`,
+])}
+<p>A free account gets 3 recipe ideas a day. When they are used up the assistant tells you, with a <strong>See Premium</strong> link. Premium members get unlimited ideas (section 9.1).</p>`,
     },
     {
       title: 'Grocery list in the shop',
@@ -151,16 +166,30 @@ ${shot('11-account.jpg', 'Figure 9.1 Account &amp; privacy.')}
 <li><strong>Delete my account</strong> permanently erases your account, recipes and their photos, comments, likes, reports and fasting history. Enter your password, type DELETE and confirm. This cannot be undone.</li>
 <li><strong>Read the privacy policy</strong> at any time. If we change it, the app asks you to accept the new version the next time you sign in.</li>
 <li><strong>Sign out</strong> ends your session on that device.</li>
-</ul>`,
+</ul>
+<p>If you have Premium, deleting your account cancels it first, so you are not charged again.</p>
+<h3>9.1 Premium membership</h3>
+<p>Premium is a monthly membership that gives you unlimited recipe ideas from the Leftover Assistant and helps keep Back To Eden going. You buy it on the website, not in the phone app.</p>
+${shot('14-premium-offer.png', 'Figure 9.2 The Premium card on the Account &amp; Privacy page.', '62%')}
+${steps([
+  'Open <strong>Account &amp; Privacy</strong> and find <strong>Premium membership</strong>.',
+  'Tap <strong>Get Premium</strong>. You go to PayFast, a South African payment service, to pay by card or another method PayFast offers. Back To Eden never sees your card details.',
+  'When you have paid, PayFast brings you back to Back To Eden. Your payment is confirmed within about a minute, and the card then shows <strong>Premium</strong> and the date your membership renews.',
+])}
+${shot('15-premium-active.png', 'Figure 9.3 Premium is active.', '62%')}
+<p><strong>Cancelling.</strong> Tap <strong>Cancel membership</strong>, then <strong>Yes, cancel</strong>. You will not be charged again, and Premium stays on until the end of the month you have paid for. You can renew from the same card.</p>
+${shot('16-premium-cancel.png', 'Figure 9.4 Cancelling asks you to confirm and shows when Premium ends.', '62%')}
+<p>If a monthly payment fails, Premium continues for 3 days while PayFast tries again.</p>`,
     },
     {
       title: 'The phone app',
       html: `
-<p>The Back To Eden phone app (Android and iPhone) has the parts you use on the go. Planning tools stay on the website, where they are easier to use on a bigger screen.</p>
+<p>The Back To Eden phone app (Android and iPhone) has the parts you use on the go, and the Natural Food Provision Guide to read wherever you are. Planning tools stay on the website, where they are easier to use on a bigger screen.</p>
 ${table(['Tab', 'What you can do'], [
   ['Feed', 'Read the Community Kitchen, like a recipe, mark "Cooked this", open the full recipe. Pull down to refresh.'],
+  ['Food Guide', 'The Natural Food Provision Guide: food cards (tap a food to open it), What can I make?, Instead of... and Read the label.'],
   ['Fasting', 'Choose a window, start and end fasts, see the timer, stage and when you can eat, and your progress and recent fasts.'],
-  ['Account', 'See who you are signed in as, change language, sign out, delete your account. Downloading your data and reading the privacy policy are on the website\'s Account &amp; Privacy page.'],
+  ['Account', 'See who you are signed in as and, if you have Premium, when it renews; change language, sign out, delete your account. Premium is bought on the website. Downloading your data and reading the privacy policy are on the website\'s Account &amp; Privacy page.'],
 ], { widths: ['18%', '82%'] })}
 <ul>
 <li>Sign in with the same account as on the website. You stay signed in; your session is kept in your phone's secure storage.</li>
@@ -179,6 +208,8 @@ ${table(['Question', 'Answer'], [
   ['Can other people see my fasting history?', 'No. Only you can see it, and you can delete it with your account.'],
   ['I shared my grocery list link by mistake.', 'Start a new list (new code) and stop using the old one.'],
   ['The app says "Could not reach the server".', 'Check your internet connection and try again. If it keeps happening, tell the support team the address shown at the bottom of the phone app.'],
+  ['I paid for Premium but it has not switched on.', 'Wait a minute and open Account &amp; Privacy again. If it still is not on, contact the team with the date you paid; PayFast\'s email receipt has a reference starting BTE-.'],
+  ['Can I buy Premium in the phone app?', 'No. Buy it on the website; it then shows in the phone app too.'],
   ['How do I contact the team?', '[CONTACT EMAIL - to be completed by the client]'],
 ], { widths: ['36%', '64%'] })}`,
     },

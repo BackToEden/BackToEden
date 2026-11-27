@@ -12,7 +12,7 @@ export default {
       html: `
 ${table(['Role', 'Works in', 'Responsibilities'], [
   ['Moderator', 'The web app (Admin page)', 'Review new recipes, handle reports, remove harmful content, post official recipes.'],
-  ['Server operator', 'The server (command line, hosting dashboard)', 'Choose moderators and set their passwords, reset members\' passwords on request, configuration, deployments, backups and restores, monitoring.'],
+  ['Server operator', 'The server (command line, hosting dashboard)', 'Choose moderators and set their passwords, reset members\' passwords on request, configuration, deployments, backups and restores, monitoring, PayFast set-up and Premium support.'],
   ['Content owner (client)', 'Source files, through the development team', 'Prices, built-in recipes and foods, privacy policy text, translations review.'],
 ], { widths: ['20%', '28%', '52%'] })}`,
     },
@@ -46,6 +46,11 @@ ${table(['Variable', 'Default', 'Purpose'], [
   ['<code>ADMIN_EMAILS</code>', 'none', 'Comma-separated moderator email addresses. These addresses cannot be registered through the app.'],
   ['<code>GEMINI_API_KEY</code>', 'none', 'Google Gemini key for AI recipe ideas and machine translation. Without it both use fallbacks. Paid per use.'],
   ['<code>AI_DAILY_LIMIT</code>', '500', 'Maximum paid Gemini calls per day (UTC). Protects against runaway cost.'],
+  ['<code>PAYFAST_MERCHANT_ID</code>, <code>PAYFAST_MERCHANT_KEY</code>, <code>PAYFAST_PASSPHRASE</code>', 'none', 'PayFast merchant details for Premium (from the PayFast dashboard; the passphrase is set under Settings and is required for subscriptions). Without all three, Premium shows as "not available yet". Secret: never commit or share them.'],
+  ['<code>PAYFAST_MODE</code>', 'sandbox', '<code>sandbox</code> sends payments to PayFast\'s test system (no real money); <code>live</code> takes real payments.'],
+  ['<code>PUBLIC_URL</code>', 'the request\'s own address', 'The app\'s public HTTPS address, for example <code>https://backtoeden.co.za</code>. PayFast returns members here and sends payment notifications to <code>PUBLIC_URL/api/billing/notify</code>, so it must be reachable from the internet.'],
+  ['<code>PREMIUM_PRICE_ZAR</code>', '59', 'Monthly Premium price in rand (minimum 5). Applies to new subscriptions; existing ones keep their price.'],
+  ['<code>FREE_AI_RECIPES_PER_DAY</code>', '3', 'Recipe ideas a member without Premium gets in any 24 hours. 0 makes the Leftover Assistant Premium-only.'],
   ['<code>CORS_ORIGINS</code>', 'none', 'Extra web origins allowed to call the API. Not needed when the web app is served by the same server.'],
   ['<code>TRUST_PROXY</code>', '1 on Railway; local networks elsewhere', 'How many proxies sit in front of the server, so rate limits use the visitor\'s real address.'],
   ['<code>BACKUPS</code>', 'on', 'Set to <code>off</code> to disable nightly snapshots.'],
@@ -78,7 +83,25 @@ cd backend && node dist/cli/set-password.js moderator@example.org "Moderator Nam
 </ol>
 <h3>4.3 Removing a moderator</h3>
 <p>Remove the address from <code>ADMIN_EMAILS</code> and restart. The account becomes an ordinary member account.</p>
-<h3>4.4 Requests under POPIA</h3>
+<h3>4.4 Premium memberships</h3>
+<p><strong>Setting up PayFast (once):</strong></p>
+<ol>
+<li>Create a free sandbox account at <code>sandbox.payfast.co.za</code>, set a passphrase under Settings, and put its Merchant ID, Merchant Key and passphrase in the configuration with <code>PAYFAST_MODE=sandbox</code>. Do not rely on PayFast's shared test merchant (10000100): it is shared by everyone and in November 2026 it refused even PayFast's own sample.</li>
+<li>Set <code>PUBLIC_URL</code> and restart. The log says "PayFast SANDBOX (test payments only)".</li>
+<li>Buy Premium with a test account and PayFast's sandbox wallet; check that the Account page shows the renewal date, then cancel it.</li>
+<li>Replace the details with the live account's and set <code>PAYFAST_MODE=live</code>.</li>
+</ol>
+<p><strong>Complimentary Premium</strong> (for the team, reviewers, competition winners):</p>
+${code(`docker compose exec app node dist/cli/set-premium.js someone@example.com 30    # 30 days
+docker compose exec app node dist/cli/set-premium.js someone@example.com off   # remove it`)}
+<p>Paying members are not changed by this command.</p>
+<p><strong>Support questions:</strong></p>
+<ul>
+<li><em>"I paid but I'm not Premium."</em> The confirmation from PayFast has not arrived or was rejected. Check the log for "Premium payment received" or a "PayFast notification … ignored" line giving the reason, and check that <code>PUBLIC_URL</code> is reachable. The PayFast dashboard shows every payment and its m_payment_id (it starts <code>BTE-</code>). If the payment is genuine, give complimentary Premium for the month while the cause is fixed.</li>
+<li><em>Refunds</em> are made in the PayFast dashboard. They do not change the membership in the app; cancel the subscription there too (or the member cancels in the app) and, if needed, remove Premium with <code>set-premium … off</code> once it is no longer complimentary.</li>
+<li><em>"I can't delete my account."</em> Deletion is refused while PayFast cannot be reached to cancel a renewing subscription. Try again later, or cancel the subscription in the PayFast dashboard first.</li>
+</ul>
+<h3>4.5 Requests under POPIA</h3>
 <p>Members can download and delete their own data in the app (Account &amp; Privacy). If someone asks the team instead, direct them there, or have the operator act on their behalf after confirming their identity. See BTE-DOC-07.</p>`,
     },
     {
@@ -114,7 +137,7 @@ ${table(['Option', 'Notes'], [
 <h3>5.6 Monitoring</h3>
 <ul>
 <li><strong>Health:</strong> <code>GET /api/health</code> returns <code>{"ok":true}</code>. Docker marks the container unhealthy after three failed checks.</li>
-<li><strong>Logs:</strong> <code>docker compose logs -f app</code>. Look for "Backup failed", "AI_DAILY_LIMIT reached" and repeated 500 errors.</li>
+<li><strong>Logs:</strong> <code>docker compose logs -f app</code>. Look for "Backup failed", "AI_DAILY_LIMIT reached", "PayFast notification … ignored" and repeated 500 errors.</li>
 <li><strong>Disk:</strong> watch the size of the data volume; photos are the main growth.</li>
 </ul>`,
     },
@@ -143,6 +166,8 @@ ${table(['Task', 'How'], [
   ['Update exchange rates', 'Edit <code>frontend/src/utils/currency.ts</code> and set <code>EXCHANGE_RATES_LAST_REVIEWED</code>.'],
   ['Change the privacy policy', 'Edit <code>frontend/src/content/privacyPolicy.ts</code> and raise <code>PRIVACY_POLICY_VERSION</code> in <code>backend/src/database/auth-db.ts</code>. Every member is then asked to accept the new version.'],
   ['Fix or add translations', 'Edit <code>shared/i18n/strings/&lt;language&gt;.ts</code> (keyed by the English text). Run <code>node scripts/i18n-missing.mjs</code> to list anything missing.'],
+  ['Edit the Natural Food Provision Guide', 'All text is in <code>shared/provision/guide.ts</code> (used by web and phone). Keep to the content rules in BTE-DOC-01, section 5.3. After a registered dietitian has reviewed the nutrition text, set <code>REVIEW_STATUS.reviewed</code> and change its note, then translate the remaining paragraphs (<code>node scripts/i18n-missing.mjs &lt;language&gt;</code>). Rebuild and deploy both apps.'],
+  ['Replace a guide photograph', 'Put the new image in <code>frontend/public/images/provision/</code> with the same file name (or change <code>image</code> in the content file), update its entry in <code>PROVISION_PHOTO_CREDITS</code> and in <code>CREDITS.md</code>. Only use photos the client owns or whose licence allows it.'],
   ['Add demo data (testing only)', '<code>node scripts/seed-demo.mjs</code> against a running server. All demo accounts use @example.com.'],
 ], { widths: ['24%', '76%'] })}
 <h3>7.1 Removing the demo data before launch</h3>
@@ -159,6 +184,9 @@ ${table(['Symptom', 'Likely cause', 'What to do'], [
   ['Admin page missing', 'Email not in ADMIN_EMAILS, or server not restarted after changing it.', 'Fix the variable and restart.'],
   ['Leftover assistant always gives the same few recipes', 'No Gemini key, or the daily limit is reached.', 'Set GEMINI_API_KEY, or wait until midnight UTC.'],
   ['Port already in use when starting Docker', 'Another program uses 8081 or 3001.', 'Change the left-hand port in <code>docker-compose.yml</code>.'],
+  ['Premium card says "Premium is not available yet"', 'PayFast details are not set.', 'Set the three PAYFAST_ variables and restart (section 3).'],
+  ['PayFast page says "Generated signature does not match"', 'Wrong passphrase, or the passphrase is not set on the PayFast account.', 'Copy the passphrase from PayFast Settings exactly into PAYFAST_PASSPHRASE; check sandbox details are used with PAYFAST_MODE=sandbox and live with live.'],
+  ['Payments go through but Premium never switches on', 'PayFast cannot reach PUBLIC_URL, or the notification failed a check.', 'Open PUBLIC_URL/api/health from outside the network; read the "PayFast notification" lines in the log (section 4.4).'],
   ['Demo link stopped working', 'The Cloudflare quick tunnel restarted or expired.', 'Restart the tunnel and share the new address.'],
   ['"Backup failed" in the logs', 'Disk full or permissions.', 'Free space on the volume; check the container can write to <code>/app/data</code>.'],
 ], { widths: ['28%', '32%', '40%'] })}`,

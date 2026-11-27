@@ -10,6 +10,7 @@ const context = blocks(
     { id: 'gem', x: 520, y: 260, w: 190, h: 56, title: 'Google Gemini', sub: 'optional: AI recipes, translation', kind: 'ext' },
     { id: 'op', x: 520, y: 140, w: 190, h: 56, title: 'Server operator', sub: 'set passwords, config, restore' , kind: 'ext'},
     { id: 'files', x: 250, y: 380, w: 200, h: 80, title: 'Shared code', sub: 'shared/types.ts\nshared/i18n (11 languages)' },
+    { id: 'pf', x: 520, y: 380, w: 190, h: 56, title: 'PayFast', sub: 'Premium payments (optional)', kind: 'ext' },
   ],
   [
     { from: 'web', to: 'edge', label: 'HTTPS JSON + Bearer token' , dx: -150, anchor: 'start', lx: 22, ly: 118},
@@ -19,6 +20,7 @@ const context = blocks(
     { from: 'api', to: 'gem', fromSide: 'r', toSide: 'l', dashed: true, label: 'HTTPS (if key set)', lx: 372, ly: 272 },
     { from: 'op', to: 'api', fromSide: 'l', toSide: 'r', dashed: true, label: 'docker exec / env', lx: 372, ly: 220 },
     { from: 'files', to: 'api', fromSide: 't', toSide: 'b', dashed: true, label: 'compiled into', lx: 352, ly: 360 },
+    { from: 'api', to: 'pf', fromSide: 'r', toSide: 'l', dashed: true, both: true, label: 'payments (if set up)', lx: 400, ly: 392 },
   ],
   730, 480,
 );
@@ -30,7 +32,7 @@ const deploy = blocks(
     { id: 'node', x: 80, y: 90, w: 340, h: 70, title: 'node dist/main.js  (port 3001)', sub: '/api/*  ->  NestJS controllers\n/uploads/*  /assets/*  /  ->  static files', kind: 'core' },
     { id: 'pub', x: 80, y: 190, w: 160, h: 70, title: '/app/public', sub: 'built web app' },
     { id: 'vol', x: 500, y: 90, w: 180, h: 170, title: '/app/data (volume)', sub: 'auth.db\ncommunity.db\nfasting.db\nsync.db\ntranslations.db\nuploads/  backups/', kind: 'store' },
-    { id: 'env', x: 260, y: 190, w: 160, h: 70, title: 'Environment', sub: 'ADMIN_EMAILS, GEMINI_API_KEY\nCORS_ORIGINS, BACKUP_*' },
+    { id: 'env', x: 260, y: 190, w: 160, h: 70, title: 'Environment', sub: 'ADMIN_EMAILS, GEMINI_API_KEY\nPAYFAST_*, PUBLIC_URL\nCORS_ORIGINS, BACKUP_*' },
   ],
   [
     { from: 'node', to: 'vol', fromSide: 'r', toSide: 'l', both: true, label: 'node:sqlite', lx: 452, ly: 100 },
@@ -78,7 +80,7 @@ export default {
 <li><strong>Server</strong>: a NestJS application that provides the JSON API, stores data in SQLite files and, in production, also serves the built web app. One process, one address, one data folder.</li>
 </ul>
 ${figure(context, 'Figure 2.1 System context. Solid lines are always present; dashed lines are optional or operator actions.')}
-<p>The design favours few moving parts: no separate database server, no message queue and no third-party sign-in service. That keeps hosting cheap and simple for a community-sized launch. Section 9 sets out where this stops being enough.</p>`,
+<p>The design favours few moving parts: no separate database server, no message queue and no third-party sign-in service. The only outside services are Google Gemini (optional, for AI) and PayFast (optional, for Premium payments). That keeps hosting cheap and simple for a community-sized launch. Section 9 sets out where this stops being enough.</p>`,
     },
     {
       title: 'Technology stack',
@@ -88,6 +90,7 @@ ${table(['Layer', 'Technology', 'Version', 'Notes'], [
   ['Server framework', 'NestJS on Express', '11 / 4.21', 'Controllers, guards and modules.'],
   ['Database', 'SQLite (via node:sqlite)', 'bundled with Node', 'Five database files; accounts, community and fasting use WAL journal mode.'],
   ['AI (optional)', 'Google Gemini through @google/genai', '2.4', 'Recipe ideas and machine translation. Off unless a key is set.'],
+  ['Payments (optional)', 'PayFast subscriptions (redirect checkout, ITN, subscriptions API)', 'API v1', 'No SDK: signed with MD5 using node:crypto. Off unless merchant details are set.'],
   ['Web framework', 'React', '19', 'Single-page app.'],
   ['Web build', 'Vite', '8', 'Code-splitting: each language is a separate download.'],
   ['Web styling', 'Tailwind CSS', '4', 'Utility classes.'],
@@ -106,17 +109,19 @@ ${table(['Folder', 'Contents'], [
   ['<code>backend/src/community</code>', 'Feed, posts, reactions, comments, reports; moderation controller (admin only).'],
   ['<code>backend/src/fasting</code>', 'Fasting timer, sessions, totals.'],
   ['<code>backend/src/sync</code>', 'Grocery list sync by code.'],
-  ['<code>backend/src/ai</code>', 'Recipe suggestions and machine translation, with fallbacks and a daily cost cap.'],
+  ['<code>backend/src/ai</code>', 'Recipe suggestions and machine translation, with fallbacks, a daily cost cap and the free daily allowance.'],
+  ['<code>backend/src/billing</code>', 'Premium membership: PayFast checkout, payment notifications, cancellation, status.'],
   ['<code>backend/src/common</code>', 'Authentication guard, admin guard, rate limiter, nightly backups, health check.'],
   ['<code>backend/src/database</code>', 'One module per SQLite database: schema, queries and validation.'],
   ['<code>backend/schema.sql</code>', 'The full database schema in one file, generated from the code (<code>npm run schema</code>).'],
-  ['<code>backend/src/cli</code>', '<code>set-password</code>: sets a moderator password or resets anyone\'s.'],
-  ['<code>backend/test</code>', 'Automated tests (26 tests in 5 files), including a check that <code>schema.sql</code> is current.'],
-  ['<code>frontend/src/components</code>', 'Web screens: budget bar, ingredient shelf, recipes, leftover assistant, grocery list, community feed and composer, fasting, account, moderation, sign-in.'],
+  ['<code>backend/src/cli</code>', '<code>set-password</code>: sets a moderator password or resets anyone\'s. <code>set-premium</code>: gives or removes complimentary Premium.'],
+  ['<code>backend/test</code>', 'Automated tests (34 tests in 6 files, with a stand-in for PayFast), including a check that <code>schema.sql</code> is current.'],
+  ['<code>frontend/src/components</code>', 'Web screens: budget bar, ingredient shelf, Natural Food Provision Guide, recipes, leftover assistant, grocery list, community feed and composer, fasting, account and Premium card, moderation, sign-in.'],
   ['<code>frontend/src/data</code>', 'Built-in content: foods, recipes, fasting schedules and stages, price notes.'],
   ['<code>frontend/src/i18n</code>', 'Web translation provider and language switcher.'],
-  ['<code>mobile/</code>', 'Expo app: <code>App.tsx</code>, screens, API client, secure session storage, translation provider.'],
-  ['<code>shared/</code>', 'Code used by both web and phone: data types and the eleven-language dictionaries.'],
+  ['<code>mobile/</code>', 'Expo app: <code>App.tsx</code>, screens (including the Food Guide), API client, secure session storage, translation provider.'],
+  ['<code>shared/</code>', 'Code used by both web and phone: data types, the eleven-language dictionaries and the Natural Food Provision Guide content (<code>shared/provision/guide.ts</code>).'],
+  ['<code>frontend/public/images/provision/</code>', 'Photographs for the guide\'s food cards (Wikimedia Commons; credits in <code>CREDITS.md</code>). The phone app loads them from the server.'],
   ['<code>scripts/</code>', 'Demo data seeding, translation coverage check.'],
   ['<code>docs/</code>', 'This documentation set and its source.'],
 ], { widths: ['30%', '70%'] })}`,
@@ -125,7 +130,7 @@ ${table(['Folder', 'Contents'], [
       title: 'Server design',
       html: `
 <h3>4.1 Modules</h3>
-<p>The NestJS application has six feature modules (auth, community, fasting, sync, ai, common). Each feature talks only to its own database module. The API is mounted under <code>/api</code>.</p>
+<p>The NestJS application has seven feature modules (auth, community, fasting, sync, ai, billing, common). Each feature talks only to its own database module. The API is mounted under <code>/api</code>.</p>
 <h3>4.2 Request pipeline</h3>
 <ol>
 <li><strong>Security headers</strong> on every response: <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code>, a <code>Permissions-Policy</code> that turns off camera, microphone and location, and <code>Strict-Transport-Security</code> over HTTPS.</li>
@@ -142,7 +147,16 @@ ${table(['Folder', 'Contents'], [
 <ul>
 <li><strong>Nightly backup</strong>: every 24 hours each database is copied with <code>VACUUM INTO</code> (a consistent snapshot, safe while the app runs) into <code>backups/</code>; snapshots older than <code>BACKUP_KEEP_DAYS</code> (default 7) are deleted.</li>
 <li><strong>Clean-up</strong>: expired sessions are pruned at sign-in; grocery lists idle for 90 days are deleted.</li>
-</ul>`,
+</ul>
+<h3>4.5 Payments (Premium)</h3>
+<p>Premium is a PayFast subscription (monthly, until cancelled). The server never sees card details.</p>
+<ol>
+<li><strong>Checkout.</strong> <code>POST /api/billing/checkout</code> records a reference in <code>checkouts</code> and returns a form signed with the merchant passphrase. The browser posts it to PayFast, where the member pays.</li>
+<li><strong>Notification (ITN).</strong> PayFast posts to <code>PUBLIC_URL/api/billing/notify</code> for the first payment and each month after. The server accepts it only if the MD5 signature matches, the merchant ID is ours, the amount equals the checkout amount, and PayFast answers <code>VALID</code> when the server posts the same data back to PayFast's validate endpoint. It always replies 200 so PayFast stops retrying; rejected notifications are logged.</li>
+<li><strong>Credit.</strong> The payment is stored under PayFast's <code>pf_payment_id</code> (so a repeat counts once) and <code>memberships.paid_until</code> moves one calendar month on.</li>
+<li><strong>Cancel.</strong> The server calls PayFast's subscriptions API (<code>PUT /subscriptions/{token}/cancel</code>, signed request headers). Premium runs to <code>paid_until</code>. Account deletion cancels first and stops if PayFast cannot be reached.</li>
+</ol>
+<p>PayFast signatures use PHP-style URL encoding, which also escapes <code>( ) ! ' * ~</code>. PayFast's published Node.js sample does not, and fails on any field containing those characters; the server encodes them correctly. <code>PAYFAST_MODE=sandbox</code> (the default) sends everything to PayFast's test system.</p>`,
     },
     {
       title: 'Authentication and sessions',
@@ -172,6 +186,7 @@ ${table(['Threat', 'Control'], [
   ['Over-long input', 'Every text field is trimmed and capped (titles 120, comments 1,000 characters, and so on). See BTE-DOC-04.'],
   ['SQL injection', 'All queries use bound parameters.'],
   ['Privilege escalation', 'Admin rights come only from the server\'s ADMIN_EMAILS setting and are checked on every moderation call.'],
+  ['Forged or replayed payments', 'Signature, merchant, amount and a server-to-server VALID check with PayFast before a payment counts; each PayFast payment id is counted once; the passphrase never leaves the server.'],
   ['Runaway AI cost', 'Daily cap on paid model calls (AI_DAILY_LIMIT, default 500); translation only for known languages.'],
   ['Behind a proxy', 'TRUST_PROXY makes rate limits use the visitor\'s real address rather than the proxy\'s.'],
 ], { widths: ['26%', '74%'] })}
@@ -184,7 +199,8 @@ ${note('<p><strong>Residual risks:</strong> email addresses are not verified; gr
 <ul>
 <li><strong>Web:</strong> <code>t('English text')</code> returns the translation. The dictionary for the chosen language is downloaded when it is picked (about 40 KB compressed). If a string is missing and a Gemini key is set, the web app asks <code>/api/translate</code> and caches the answer on the server (translations.db) and in the browser.</li>
 <li><strong>Phone:</strong> the same dictionaries, loaded on demand. Placeholders such as <code>{count}</code> are filled after translation. No machine translation on the phone.</li>
-<li><strong>Coverage check:</strong> <code>node scripts/i18n-missing.mjs</code> scans the web and phone code for translatable text and lists what each language is missing. At the time of writing every language covers all 1,111 strings.</li>
+<li><strong>Coverage check:</strong> <code>node scripts/i18n-missing.mjs</code> scans the web and phone code for translatable text and lists what each language is missing. At the time of writing every language covers 1,304 of 1,470 strings; the 166 missing are the Natural Food Provision Guide's longer nutrition paragraphs, held back until a dietitian has reviewed them. Data-file properties that must not be translated (Scripture quotations, local food names, photo credits) are skipped by the check.</li>
+<li><strong>Guide content:</strong> the guide is static content compiled into both apps. It has no API endpoint and stores nothing on the server; ticked foods in the meal finder live only in the page while it is open.</li>
 </ul>`,
     },
     {
