@@ -147,34 +147,45 @@ export const ProvisionGuide: React.FC<ProvisionGuideProps> = ({ onAddToGroceryLi
         </p>
 
         {/* Sub-navigation */}
-        <div role="tablist" className="flex flex-wrap gap-2">
+        <div role="tablist" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold border cursor-pointer transition-colors ${
+              className={`flex items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-[13px] sm:text-sm font-semibold border cursor-pointer transition-colors min-w-0 ${
                 tab === id
                   ? 'bg-[#4e6b3e] border-[#4e6b3e] text-white'
                   : 'bg-white border-[#e9dfc8] text-[#2f4026] hover:bg-[#eef3e3]'
               }`}
             >
-              <Icon className="w-4 h-4" />
-              {t(label)}
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{t(label)}</span>
             </button>
           ))}
         </div>
 
         {tab === 'foods' && (
           <div className="space-y-5">
-            <div className="flex flex-wrap gap-2">
-              <CategoryChip active={category === 'all'} onClick={() => setCategory('all')}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <CategoryChip
+                active={category === 'all'}
+                onClick={() => setCategory('all')}
+                count={PROVISION_FOODS.length}
+                className="col-span-2"
+              >
                 {t('All foods')}
               </CategoryChip>
               {PROVISION_CATEGORIES.map((c) => (
-                <CategoryChip key={c.id} active={category === c.id} onClick={() => setCategory(c.id)}>
-                  {c.letter}. {t(c.title)}
+                <CategoryChip
+                  key={c.id}
+                  active={category === c.id}
+                  onClick={() => setCategory(c.id)}
+                  letter={c.letter}
+                  count={PROVISION_FOODS.filter((f) => f.category === c.id).length}
+                >
+                  {t(c.title)}
                 </CategoryChip>
               ))}
             </div>
@@ -345,19 +356,34 @@ export const ProvisionGuide: React.FC<ProvisionGuideProps> = ({ onAddToGroceryLi
   );
 };
 
-const CategoryChip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({
-  active,
-  onClick,
-  children,
-}) => (
+const CategoryChip: React.FC<{
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  letter?: string;
+  count?: number;
+  className?: string;
+}> = ({ active, onClick, children, letter, count, className = '' }) => (
   <button
     onClick={onClick}
     aria-pressed={active}
-    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+    className={`flex items-center gap-2 text-left px-2.5 sm:px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs font-semibold leading-tight border cursor-pointer transition-colors ${className} ${
       active ? 'bg-[#2f4026] border-[#2f4026] text-white' : 'bg-white border-[#e9dfc8] text-[#2f4026] hover:bg-[#eef3e3]'
     }`}
   >
-    {children}
+    {letter && (
+      <span
+        className={`w-6 h-6 sm:w-5 sm:h-5 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold ${
+          active ? 'bg-white/20 text-white' : 'bg-[#eef3e3] text-[#3e5531]'
+        }`}
+      >
+        {letter}
+      </span>
+    )}
+    <span className="flex-1 min-w-0">{children}</span>
+    {count !== undefined && (
+      <span className={`shrink-0 text-[10px] font-bold tabular-nums ${active ? 'text-white/70' : 'text-[#7b8370]'}`}>{count}</span>
+    )}
   </button>
 );
 

@@ -85,25 +85,28 @@ export function ProvisionScreen() {
 
       <Text style={styles.review}>{t(REVIEW_STATUS.note)}</Text>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
+      <View style={styles.grid}>
         {PARTS.map((p) => (
-          <Chip key={p.id} on={part === p.id} onPress={() => setPart(p.id)} label={t(p.label)} />
+          <View key={p.id} style={styles.cell}>
+            <Chip on={part === p.id} onPress={() => setPart(p.id)} label={t(p.label)} />
+          </View>
         ))}
-      </ScrollView>
+      </View>
 
       {part === 'foods' && (
         <View style={styles.gap}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
+          <View style={styles.grid}>
             {PROVISION_CATEGORIES.map((c) => (
-              <Chip
-                key={c.id}
-                small
-                on={category === c.id}
-                onPress={() => setCategory(c.id)}
-                label={`${c.letter}. ${t(c.title)}`}
-              />
+              <View key={c.id} style={styles.cell}>
+                <Chip
+                  small
+                  on={category === c.id}
+                  onPress={() => setCategory(c.id)}
+                  label={`${c.letter}. ${t(c.title)} (${PROVISION_FOODS.filter((f) => f.category === c.id).length})`}
+                />
+              </View>
             ))}
-          </ScrollView>
+          </View>
           {PROVISION_FOODS.filter((f) => f.category === category).map((food) => {
             const open = openId === food.id;
             const uri = absoluteUrl(food.image ?? null);
@@ -279,10 +282,12 @@ const styles = StyleSheet.create({
   review: { fontSize: 11, color: colors.muted, backgroundColor: colors.accentSoft, padding: spacing.sm, borderRadius: radius.sm },
   pills: { gap: spacing.sm, paddingVertical: 2 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  chip: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  cell: { width: '48.5%' },
+  chip: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8 },
   chipSmall: { borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 6 },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 13, fontWeight: '700', color: colors.text },
+  chipText: { fontSize: 13, fontWeight: '700', color: colors.text, textAlign: 'center' },
   chipTextSmall: { fontSize: 12, fontWeight: '600' },
   chipTextOn: { color: '#fff' },
   gap: { gap: spacing.md },
