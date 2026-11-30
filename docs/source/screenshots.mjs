@@ -125,6 +125,13 @@ try {
   // Signed in.
   await js(`localStorage.setItem('back_to_eden_user', ${JSON.stringify(stored)}); localStorage.setItem('nourish_locale', 'en'); true`);
   await go(BASE);
+  // The demo account may need to accept the current privacy policy first.
+  if (await js('!!document.querySelector("input[type=checkbox]") && document.body.innerText.includes("Accept and continue")')) {
+    await js('document.querySelector("input[type=checkbox]").click(); true');
+    await sleep(300);
+    await click('Accept and continue');
+    await sleep(1500);
+  }
   await shot('03-community');
   await click('Photo & recipe');
   await shot('04-composer');
@@ -143,6 +150,27 @@ try {
     await top();
     await shot(name);
   }
+
+  // Natural Food Provision Guide: opening screen, a food card, the meal finder, processing.
+  await click('Natural Food Provision Guide');
+  await top();
+  await shot('17-guide-top');
+  await click('Discover Natural Foods');
+  await click('Natural Animal Foods');
+  await top();
+  await click('Chicken livers');
+  await shot('18-guide-card');
+  await js('document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); true');
+  await sleep(400);
+  await click('Make Informed Choices');
+  await click('What can I make?');
+  for (const food of ['Chicken livers', '100% wholegrain mabele', 'Dried beans', 'Morogo']) await click(food);
+  await js('window.scrollTo(0, 520); true');
+  await sleep(400);
+  await shot('19-guide-meals');
+  await click('Understand Food Processing');
+  await top();
+  await shot('21-processing');
 
   // The same app in isiZulu.
   await js(`localStorage.setItem('nourish_locale', 'zu'); true`);

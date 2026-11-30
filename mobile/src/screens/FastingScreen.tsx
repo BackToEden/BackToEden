@@ -19,26 +19,29 @@ const SCHEDULES = [
   { id: '12-12', label: '12:12', hours: 12, note: 'Overnight rest' },
   { id: '14-10', label: '14:10', hours: 14, note: 'Gentle start' },
   { id: '16-8', label: '16:8', hours: 16, note: 'The classic window' },
-  { id: '18-6', label: '18:6', hours: 18, note: 'Tighter window' },
-  { id: '20-4', label: '20:4', hours: 20, note: 'Four-hour window' },
-  { id: 'omad', label: 'OMAD', hours: 23, note: 'One meal a day' },
 ];
 
-/** What the body is doing as the hours pass. Approximate, and framed as such. */
-const STAGES = [
-  { from: 0, title: 'Fed state' },
-  { from: 4, title: 'Settling down' },
-  { from: 12, title: 'Stores running low' },
-  { from: 16, title: 'Fat becomes the main fuel' },
-  { from: 18, title: 'Ketones climbing' },
-  { from: 24, title: 'Extended fast' },
+/** Client wording (final prototype review), the same text as the web app. */
+const OPENING_MESSAGE =
+  'If fasting is suitable for you, choose an eating schedule that fits your circumstances. Start gently and listen to your body. Fasting is optional and is not required for good health.';
+const TIMER_NOTE =
+  'Remember: These changes do not happen at fixed hours. Your fasting timer only tracks time since your last meal. It does not measure insulin, blood glucose, fat burning or ketone levels.';
+const SAFETY_INTRO =
+  'Fasting may not be suitable for everyone. Seek advice from a healthcare professional before fasting if you have a medical condition or take medication that may be affected by changes in meal timing.';
+const SAFETY_NOT_RECOMMENDED = [
+  'People under 18.',
+  'Pregnant or breastfeeding women.',
+  'People who are underweight, frail or recovering from illness.',
+  'People with a current or previous eating disorder.',
+  'People with diabetes, particularly those using insulin or medication that can cause low blood sugar.',
+  'People whose medical conditions or medication requirements require regular meals.',
 ];
-
-function stageFor(hours: number): string {
-  let current = STAGES[0].title;
-  for (const s of STAGES) if (hours >= s.from) current = s.title;
-  return current;
-}
+const MEDICATION_WARNING =
+  'Some medications must be taken with food or at specific times. Never change, delay or skip medication to accommodate a fasting schedule. Ask your healthcare provider or pharmacist about your particular medication.';
+const FOOD_ACCESS_MESSAGE =
+  'Fasting by choice and going hungry because there is nothing to cook are completely different things.';
+const SYMPTOM_GUIDANCE =
+  'If you feel dizzy, faint, shaky or unwell, stop fasting, eat or drink as appropriate, and seek medical advice if symptoms persist or are severe.';
 
 function formatElapsed(ms: number): string {
   const total = Math.floor(ms / 1000);
@@ -69,7 +72,7 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
     totalHours: 0,
     longestHours: 0,
   });
-  const [scheduleId, setScheduleId] = useState('16-8');
+  const [scheduleId, setScheduleId] = useState('12-12');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +92,9 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
       setActive(state.active);
       setSessions(state.sessions);
       setTotals(state.totals);
-      if (state.lastSchedule) setScheduleId(state.lastSchedule.scheduleId);
+      if (state.lastSchedule && SCHEDULES.some((s) => s.id === state.lastSchedule!.scheduleId)) {
+        setScheduleId(state.lastSchedule.scheduleId);
+      }
       setError(null);
     } catch (err: any) {
       setError(errorText(err, t, t('Could not load your fasting history.')));
@@ -102,9 +107,8 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
     load();
   }, [load]);
 
-  const schedule = SCHEDULES.find((s) => s.id === scheduleId) || SCHEDULES[2];
+  const schedule = SCHEDULES.find((s) => s.id === scheduleId) || SCHEDULES[0];
   const elapsedMs = active ? Math.max(0, now - active.startedAt) : 0;
-  const elapsedHours = elapsedMs / MS_PER_HOUR;
   const targetMs = (active?.targetHours ?? schedule.hours) * MS_PER_HOUR;
   const progress = targetMs > 0 ? Math.min(1, elapsedMs / targetMs) : 0;
   const goalReached = active ? elapsedMs >= targetMs : false;
@@ -154,7 +158,7 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
 
       {active ? (
         <View style={styles.timerCard}>
-          <Text style={styles.timerLabel}>{goalReached ? t('GOAL REACHED') : t('FASTING')}</Text>
+          <Text style={styles.timerLabel}>{goalReached ? t('Time to eat') : t('FASTING')}</Text>
           <Text style={styles.timerValue}>{formatElapsed(elapsedMs)}</Text>
           <Text style={styles.timerSub}>
             {t('of {hours}h', { hours: active.targetHours })} · {Math.round(progress * 100)}%
@@ -171,10 +175,7 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
           </View>
 
           <View style={styles.stageBox}>
-            <Text style={styles.stageTitle}>{t(stageFor(elapsedHours))}</Text>
-            <Text style={styles.stageNote}>
-              {t('Approximate. It shifts with your last meal and your activity.')}
-            </Text>
+            <Text style={styles.stageNote}>{t(TIMER_NOTE)}</Text>
           </View>
 
           <View style={styles.factsRow}>
@@ -187,9 +188,9 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
               <Text style={styles.factValue}>{clockTime(active.startedAt + targetMs)}</Text>
             </View>
             <View style={styles.fact}>
-              <Text style={styles.factLabel}>{goalReached ? t('OVER') : t('TO GO')}</Text>
+              <Text style={styles.factLabel}>{goalReached ? t('Time to eat') : t('TO GO')}</Text>
               <Text style={styles.factValue}>
-                {formatShort(Math.abs(targetMs - elapsedMs))}
+                {goalReached ? t('Now') : formatShort(targetMs - elapsedMs)}
               </Text>
             </View>
           </View>
@@ -201,14 +202,14 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
           </Pressable>
 
           <Text style={styles.footnote}>
-            {t('Water, rooibos, black tea and black coffee are all fine while fasting. If you feel faint, shaky or your heart is racing, eat something now.')}
+            {t('Water, rooibos, black tea and black coffee are fine while fasting.')} {t(SYMPTOM_GUIDANCE)}
           </Text>
         </View>
       ) : (
         <View style={styles.timerCard}>
           <Text style={styles.heading}>{t('Choose your window')}</Text>
           <Text style={styles.subheading}>
-            {t('New to this? Start at 12:12 or 14:10 for a week before going longer.')}
+            {t(OPENING_MESSAGE)}
           </Text>
 
           <View style={styles.scheduleGrid}>
@@ -231,6 +232,21 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
             })}
           </View>
 
+          {/* Safety, always visible before the timer can be started. */}
+          <View style={styles.safetyBox}>
+            <Text style={styles.safetyTitle}>{t('Before you start')}</Text>
+            <Text style={styles.safetyText}>{t(SAFETY_INTRO)}</Text>
+            <Text style={[styles.safetyText, { fontWeight: '700' }]}>{t('Fasting is not recommended for:')}</Text>
+            {SAFETY_NOT_RECOMMENDED.map((line) => (
+              <Text key={line} style={styles.safetyText}>
+                {'\u2022 '}
+                {t(line)}
+              </Text>
+            ))}
+            <Text style={styles.safetyText}>{t(MEDICATION_WARNING)}</Text>
+            <Text style={[styles.safetyText, { fontWeight: '700' }]}>{t(FOOD_ACCESS_MESSAGE)}</Text>
+          </View>
+
           <Pressable style={styles.primaryButton} onPress={start} disabled={isBusy}>
             <Text style={styles.primaryButtonText}>
               {isBusy ? t('Starting…') : t('Start fasting')}
@@ -248,18 +264,6 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
         <View style={styles.statTile}>
           <Text style={styles.statValue}>{totals.sessionCount}</Text>
           <Text style={styles.statLabel}>{t('FASTS LOGGED')}</Text>
-        </View>
-        <View style={styles.statTile}>
-          <Text style={styles.statValue}>
-            {totals.sessionCount > 0
-              ? `${Math.round((totals.goalCount / totals.sessionCount) * 100)}%`
-              : '0%'}
-          </Text>
-          <Text style={styles.statLabel}>{t('TARGET HIT')}</Text>
-        </View>
-        <View style={styles.statTile}>
-          <Text style={styles.statValue}>{Math.round(totals.longestHours * 10) / 10}h</Text>
-          <Text style={styles.statLabel}>{t('LONGEST')}</Text>
         </View>
       </View>
 
@@ -287,6 +291,16 @@ export const FastingScreen: React.FC<{ user: UserProfile }> = ({ user }) => {
 };
 
 const styles = StyleSheet.create({
+  safetyBox: {
+    backgroundColor: '#fdf4ec',
+    borderColor: '#efd8c3',
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  safetyTitle: { fontSize: 14, fontWeight: '700', color: '#5b3a22', marginBottom: 4 },
+  safetyText: { fontSize: 13, lineHeight: 19, color: '#5b3a22', marginTop: 2 },
   content: { padding: spacing.md, paddingBottom: spacing.xl * 2 },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 

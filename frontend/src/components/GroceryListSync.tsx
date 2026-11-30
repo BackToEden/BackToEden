@@ -135,7 +135,8 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
     onAddItem({
       name: newItemName.trim(),
       category: newItemCategory,
-      priceZar: parseFloat(newItemPrice) || 10,
+      // A blank or invalid price is recorded as "price not set" (0), not guessed.
+      priceZar: Math.max(0, parseFloat(newItemPrice) || 0),
       quantity: 1,
       checked: false,
       note: 'Custom grocery item',
@@ -452,7 +453,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
 
                             {/* Total Line Price */}
                             <div className="w-14 sm:w-20 text-right font-numeric font-bold text-xs sm:text-sm text-[#2f4026] tabular-nums">
-                              {formatPrice(item.priceZar * item.quantity, currency)}
+                              {item.priceZar > 0 ? formatPrice(item.priceZar * item.quantity, currency) : <span className="text-[11px] font-semibold text-[#7b8370]">{t('Price not set')}</span>}
                             </div>
 
                             {/* Delete */}
@@ -515,7 +516,7 @@ export const GroceryListSync: React.FC<GroceryListSyncProps> = ({
 
                   <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     <span className="font-numeric font-bold text-xs sm:text-sm text-[#2f4026] tabular-nums">
-                      {formatPrice(item.priceZar * item.quantity, currency)}
+                      {item.priceZar > 0 ? formatPrice(item.priceZar * item.quantity, currency) : <span className="text-[11px] font-semibold text-[#7b8370]">{t('Price not set')}</span>}
                     </span>
                     <button
                       onClick={() => onDeleteItem(item.id)}

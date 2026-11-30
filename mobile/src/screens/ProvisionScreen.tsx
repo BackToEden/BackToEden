@@ -3,7 +3,9 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import {
   FOUNDATION,
   FRAMEWORK,
+  COOK_SAFELY,
   LABEL_GUIDE,
+  PROCESSING_GUIDE,
   PROCESSING_NOTE,
   PROVISION_CATEGORIES,
   PROVISION_FOODS,
@@ -19,13 +21,15 @@ import { absoluteUrl } from '../lib/config';
 import { colors, radius, spacing } from '../lib/theme';
 import { useT } from '../i18n/I18nContext';
 
-type Part = 'foods' | 'meals' | 'swaps' | 'labels';
+type Part = 'foods' | 'meals' | 'swaps' | 'processing' | 'labels' | 'safety';
 
 const PARTS: { id: Part; label: string }[] = [
   { id: 'foods', label: 'Food cards' },
   { id: 'meals', label: 'What can I make?' },
   { id: 'swaps', label: 'Instead of...' },
+  { id: 'processing', label: 'How food is processed' },
   { id: 'labels', label: 'Read the label' },
+  { id: 'safety', label: 'Cook safely' },
 ];
 
 /**
@@ -134,7 +138,17 @@ export function ProvisionScreen() {
                     <>
                       <Section title={t('Why it matters')} stage={t('Understanding')} body={t(food.whyItMatters)} />
                       <Section title={t('Practical use')} stage={t('Wisdom')} body={t(food.practicalUse)} />
+                      {food.processing && (
+                        <Section title={t('How processing changes it')} stage={t('Understanding')} body={t(food.processing)} />
+                      )}
                       <Section title={t('Food wisdom')} stage={t('Wisdom')} body={t(food.foodWisdom)} />
+                      {food.cookTo && (
+                        <Section
+                          title={t('Cook safely')}
+                          stage={t('Wisdom')}
+                          body={t('Cook to at least {temp} in the thickest part. Use a food thermometer: colour and cooking time alone are not reliable.', { temp: t(food.cookTo) })}
+                        />
+                      )}
                       {credit && (
                         <Text style={styles.credit}>
                           {t('Photo')}: {credit.by}, {credit.license}
@@ -240,6 +254,68 @@ export function ProvisionScreen() {
         </View>
       )}
 
+      {part === 'processing' && (
+        <View style={styles.gap}>
+          <Text style={styles.h3}>{t(PROCESSING_GUIDE.title)}</Text>
+          <Text style={styles.small}>{t(PROCESSING_GUIDE.intro)}</Text>
+          <View style={[styles.card, styles.cardBody]}>
+            <Text style={styles.foodName}>{t(PROCESSING_GUIDE.grain.title)}</Text>
+            {PROCESSING_GUIDE.grain.parts.map((part) => (
+              <Text key={part.id} style={styles.body}>
+                <Text style={styles.bold}>{t(part.name)}: </Text>
+                {t(part.body)}
+              </Text>
+            ))}
+          </View>
+          {PROCESSING_GUIDE.sections.map((sec) => (
+            <View key={sec.id} style={[styles.card, styles.cardBody]}>
+              <Text style={styles.foodName}>{t(sec.title)}</Text>
+              <Text style={styles.body}>{t(sec.body)}</Text>
+            </View>
+          ))}
+          <Text style={styles.h3}>{t('Levels of processing')}</Text>
+          {PROCESSING_GUIDE.levels.map((level, i) => (
+            <View key={level.id} style={[styles.card, styles.cardBody]}>
+              <Text style={styles.foodName}>
+                {i + 1}. {t(level.name)}
+              </Text>
+              <Text style={styles.small}>{t(level.examples)}</Text>
+            </View>
+          ))}
+          <Text style={styles.h3}>{t(PROCESSING_GUIDE.example.title)}</Text>
+          {PROCESSING_GUIDE.example.rows.map((row) => (
+            <View key={row.id} style={[styles.card, styles.cardBody]}>
+              <Text style={styles.foodName}>{t(row.name)}</Text>
+              <Text style={styles.small}>
+                {t('Ingredients')}: {t(row.ingredients)}
+              </Text>
+              <Text style={styles.body}>{t(row.note)}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {part === 'safety' && (
+        <View style={styles.gap}>
+          <Text style={styles.h3}>{t(COOK_SAFELY.title)}</Text>
+          <Text style={styles.small}>{t(COOK_SAFELY.intro)}</Text>
+          <View style={[styles.card, styles.cardBody]}>
+            {COOK_SAFELY.temps.map((row) => (
+              <View key={row.id} style={styles.tempRow}>
+                <Text style={[styles.body, styles.flex1]}>{t(row.food)}</Text>
+                <Text style={styles.temp}>{row.temp}</Text>
+              </View>
+            ))}
+          </View>
+          {COOK_SAFELY.rules.map((rule) => (
+            <View key={rule.id} style={[styles.card, styles.cardBody]}>
+              <Text style={styles.foodName}>{t(rule.title)}</Text>
+              <Text style={styles.body}>{t(rule.body)}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
     </ScrollView>
   );
 }
@@ -313,5 +389,9 @@ const styles = StyleSheet.create({
   credit: { fontSize: 10, color: colors.mutedLight, marginTop: spacing.sm },
   foundation: { borderColor: colors.primary, borderWidth: 1.5 },
   verse: { borderLeftWidth: 3, borderColor: colors.primary, paddingLeft: spacing.sm, marginTop: spacing.sm, gap: 2 },
+  bold: { fontWeight: '700', color: colors.text },
+  flex1: { flex: 1 },
+  tempRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 4, borderBottomWidth: 1, borderColor: colors.borderSoft },
+  temp: { fontSize: 14, fontWeight: '800', color: colors.text },
   kjv: { fontSize: 13, fontStyle: 'italic', color: colors.text },
 });

@@ -380,7 +380,7 @@ export const RecipeSection: React.FC<RecipeSectionProps> = ({
               </div>
 
               <p className="text-xs text-[#4e6b3e] italic">
-                {t('* Nutritional values estimated per serving using standard USDA and South African food composition tables.')}
+                {t('* Nutritional values are estimates per serving, from standard USDA and South African food composition tables, and are awaiting review by a registered dietitian.')}
               </p>
             </div>
           )}

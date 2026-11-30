@@ -3,11 +3,9 @@ import {
   Timer,
   Play,
   Square,
-  Flame,
-  Trophy,
   CalendarCheck,
-  Hourglass,
-  Target,
+  ShieldAlert,
+  Info,
   Trash2,
   AlertCircle,
   Check,
@@ -19,13 +17,17 @@ import { FastingSession, FastingTotals, UserProfile } from '../types';
 import {
   DEFAULT_SCHEDULE_ID,
   FASTING_SCHEDULES,
-  nextStage,
+  FOOD_ACCESS_MESSAGE,
+  MEDICATION_WARNING,
+  OPENING_MESSAGE,
+  SAFETY_INTRO,
+  SAFETY_NOT_RECOMMENDED,
+  SYMPTOM_GUIDANCE,
+  TIMER_NOTE,
   scheduleById,
-  stageForHours,
 } from '../data/fastingSchedules';
 import {
   MS_PER_HOUR,
-  computeStreaks,
   formatClockTime,
   formatDayAndTime,
   formatDurationShort,
@@ -155,15 +157,15 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const [selectedScheduleId, setSelectedScheduleId] = useState<string>(DEFAULT_SCHEDULE_ID);
-  const [customHours, setCustomHours] = useState<number>(16);
   const [lastMealHoursAgo, setLastMealHoursAgo] = useState<number>(0);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   /** The fast that was just ended, so the view can acknowledge it. */
   const [justFinished, setJustFinished] = useState<FastingSession | null>(null);
 
-  const isCustom = selectedScheduleId === 'custom';
-  const selectedSchedule = scheduleById(selectedScheduleId);
-  const targetHours = isCustom ? customHours : selectedSchedule?.fastHours ?? 16;
+  // Only the schedules in FASTING_SCHEDULES can be chosen. A saved schedule that
+  // has since been removed (18:6, 20:4, OMAD, custom) falls back to the default.
+  const selectedSchedule = scheduleById(selectedScheduleId) ?? scheduleById(DEFAULT_SCHEDULE_ID)!;
+  const targetHours = selectedSchedule.fastHours;
 
   const loadState = useCallback(async () => {
     try {
@@ -171,9 +173,8 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
       setSessions(state.sessions);
       setTotals(state.totals);
       onActiveFastChange(state.active);
-      if (state.lastSchedule) {
+      if (state.lastSchedule && scheduleById(state.lastSchedule.scheduleId)) {
         setSelectedScheduleId(state.lastSchedule.scheduleId);
-        setCustomHours(state.lastSchedule.targetHours);
       }
       setError(null);
     } catch (err: any) {
@@ -202,13 +203,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
     ? targetEndTime(activeFast.startedAt, activeTargetHours) - (activeFast.startedAt + elapsedMs)
     : 0;
 
-  const stage = stageForHours(elapsedHours);
-  const upcoming = nextStage(elapsedHours);
-
-  const streaks = useMemo(() => computeStreaks(sessions), [sessions]);
   const dayBars = useMemo(() => recentDayBars(sessions, 14), [sessions]);
-  const goalRate =
-    totals.sessionCount > 0 ? Math.round((totals.goalCount / totals.sessionCount) * 100) : 0;
 
   const plannedStartedAt = Date.now() - lastMealHoursAgo * MS_PER_HOUR;
   const plannedEnd = plannedStartedAt + targetHours * MS_PER_HOUR;
@@ -220,7 +215,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
     try {
       const session = await api.startFast(
         user,
-        isCustom ? 'custom' : selectedScheduleId,
+        selectedSchedule.id,
         targetHours,
         lastMealHoursAgo > 0 ? plannedStartedAt : undefined,
       );
@@ -291,25 +286,10 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
               {t('Rest your body between meals')}
             </h2>
             <p className="text-sm text-[#4e6b3e] max-w-xl mt-1.5">
-              {t(
-                'Pick a window, start the timer, and build the habit one day at a time. Fasting costs nothing and needs nothing you do not already have.',
-              )}
+              {t(OPENING_MESSAGE)}
             </p>
           </div>
 
-          {streaks.current > 0 && (
-            <div className="flex items-center gap-2.5 bg-white rounded-2xl border border-[#e9dfc8] px-4 py-3 shrink-0">
-              <Flame className="w-5 h-5 text-[#b4642e]" />
-              <div>
-                <div className="text-xl font-bold text-[#2f4026] font-numeric tabular-nums leading-none">
-                  {streaks.current}
-                </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#627f50]">
-                  {t('day streak')}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {error && (
@@ -338,8 +318,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
               </div>
               <div className="text-xs text-[#4e6b3e] mt-0.5">
                 {formatDurationShort(justFinished.durationMs)} {t('fasted')} ·{' '}
-                {t('target was')} {formatHours(justFinished.targetHours)} ·{' '}
-                {t('break it gently, something small first')}
+                {t('target was')} {formatHours(justFinished.targetHours)}
               </div>
             </div>
             <button
@@ -361,9 +340,9 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
           ) : activeFast ? (
             // ---------- Running fast ----------
             <div className="flex flex-col lg:flex-row items-center gap-7">
-              <ProgressRing fraction={fraction} tone={stage.tone} complete={goalReached}>
+              <ProgressRing fraction={fraction} tone="#4e6b3e" complete={goalReached}>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#627f50]">
-                  {goalReached ? t('Goal reached') : t('Fasting')}
+                  {goalReached ? t('Time to eat') : t('Fasting')}
                 </div>
                 <div className="text-[28px] font-bold text-[#2f4026] font-numeric tabular-nums leading-tight mt-0.5">
                   {formatElapsed(elapsedMs)}
@@ -374,33 +353,10 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
               </ProgressRing>
 
               <div className="flex-1 min-w-0 w-full space-y-4">
-                {/* Current metabolic stage */}
-                <div
-                  className="rounded-2xl border px-4 py-3.5"
-                  style={{ borderColor: `${stage.tone}55`, backgroundColor: `${stage.tone}14` }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: stage.tone }}
-                    />
-                    <div className="text-sm font-bold text-[#2f4026]">{t(stage.title)}</div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#627f50] font-numeric tabular-nums ml-auto shrink-0">
-                      {Math.floor(elapsedHours)}h+
-                    </span>
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-[#3e5531] mt-1.5">
-                    {t(stage.body)}
-                  </p>
-                  {upcoming && (
-                    <p className="text-[11px] text-[#5a6b4f] mt-2 pt-2 border-t border-dashed border-[#d4dfc6]">
-                      {t('Next')}: <span className="font-semibold">{t(upcoming.title)}</span>{' '}
-                      {t('in')}{' '}
-                      <span className="font-numeric tabular-nums">
-                        {formatDurationShort((upcoming.fromHours - elapsedHours) * MS_PER_HOUR)}
-                      </span>
-                    </p>
-                  )}
+                {/* The timer only counts time: no stages are claimed at fixed hours */}
+                <div className="rounded-2xl border border-[#d4dfc6] bg-[#f4f8ee] px-4 py-3.5 flex gap-2.5">
+                  <Info className="w-4 h-4 text-[#4e6b3e] shrink-0 mt-0.5" />
+                  <p className="text-[13px] leading-relaxed text-[#3e5531]">{t(TIMER_NOTE)}</p>
                 </div>
 
                 {/* Window facts */}
@@ -423,10 +379,10 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
                   </div>
                   <div className="bg-white rounded-xl border border-[#e9dfc8] px-3 py-2.5">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[#627f50]">
-                      {goalReached ? t('Over target') : t('To go')}
+                      {goalReached ? t('Time to eat') : t('To go')}
                     </div>
                     <div className="text-sm font-bold text-[#2f4026] font-numeric tabular-nums">
-                      {formatDurationShort(Math.abs(remainingMs))}
+                      {goalReached ? t('Now') : formatDurationShort(remainingMs)}
                     </div>
                   </div>
                 </div>
@@ -452,9 +408,8 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
                 </div>
 
                 <p className="text-[11px] text-[#5a6b4f]">
-                  {t(
-                    'Water, rooibos, black tea and black coffee are all fine while fasting. If you feel faint, shaky or your heart is racing, eat something now.',
-                  )}
+                  {t('Water, rooibos, black tea and black coffee are fine while fasting.')}{' '}
+                  {t(SYMPTOM_GUIDANCE)}
                 </p>
               </div>
             </div>
@@ -463,12 +418,10 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-bold text-[#2f4026]">{t('Choose your window')}</h3>
-                <p className="text-xs text-[#5a6b4f] mt-0.5">
-                  {t('New to this? Start at 12:12 or 14:10 for a week before going longer.')}
-                </p>
+
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {FASTING_SCHEDULES.map((schedule) => {
                   const isSelected = selectedScheduleId === schedule.id;
                   return (
@@ -498,63 +451,14 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
                       >
                         {t(schedule.name)}
                       </div>
-                      <div
-                        className={`text-[10px] font-bold uppercase tracking-wider mt-2 ${
-                          isSelected
-                            ? 'text-white/70'
-                            : schedule.level === 'advanced'
-                              ? 'text-[#b4642e]'
-                              : 'text-[#627f50]'
-                        }`}
-                      >
-                        {schedule.level === 'gentle'
-                          ? t('Gentle')
-                          : schedule.level === 'common'
-                            ? t('Most common')
-                            : t('Advanced')}
-                      </div>
                     </button>
                   );
                 })}
 
-                {/* Custom window */}
-                <button
-                  onClick={() => setSelectedScheduleId('custom')}
-                  className={`text-left rounded-2xl border p-3.5 transition-all cursor-pointer ${
-                    isCustom
-                      ? 'bg-[#4e6b3e] border-[#4e6b3e] text-white shadow-sm'
-                      : 'bg-white border-dashed border-[#d4dfc6] hover:border-[#4e6b3e]/40 hover:bg-[#faf6ec]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span
-                      className={`text-lg font-bold font-numeric tabular-nums ${
-                        isCustom ? 'text-white' : 'text-[#2f4026]'
-                      }`}
-                    >
-                      {isCustom ? `${customHours}h` : t('Custom')}
-                    </span>
-                    {isCustom && <Check className="w-4 h-4 shrink-0" />}
-                  </div>
-                  <div
-                    className={`text-[11px] font-semibold mt-0.5 ${
-                      isCustom ? 'text-white/90' : 'text-[#4e6b3e]'
-                    }`}
-                  >
-                    {t('Your own target')}
-                  </div>
-                  <div
-                    className={`text-[10px] font-bold uppercase tracking-wider mt-2 ${
-                      isCustom ? 'text-white/70' : 'text-[#627f50]'
-                    }`}
-                  >
-                    {t('4 to 48 hours')}
-                  </div>
-                </button>
               </div>
 
               {/* Selected schedule explanation */}
-              {selectedSchedule && !isCustom && (
+              {selectedSchedule && (
                 <div className="rounded-2xl bg-[#eef3e3] border border-[#d4dfc6] px-4 py-3">
                   <p className="text-[13px] leading-relaxed text-[#3e5531]">
                     <span className="font-bold">
@@ -565,66 +469,21 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
                 </div>
               )}
 
-              {isCustom && (
-                <div className="rounded-2xl bg-[#eef3e3] border border-[#d4dfc6] px-4 py-3.5">
-                  <div className="flex items-center justify-between mb-2">
-                    <label
-                      htmlFor="custom-hours"
-                      className="text-xs font-bold text-[#2f4026] uppercase tracking-wider"
-                    >
-                      {t('Fasting target')}
-                    </label>
-                    <span className="text-lg font-bold text-[#2f4026] font-numeric tabular-nums">
-                      {customHours}h
-                    </span>
-                  </div>
-                  <input
-                    id="custom-hours"
-                    type="range"
-                    min={4}
-                    max={48}
-                    step={0.5}
-                    value={customHours}
-                    onChange={(e) => setCustomHours(Number(e.target.value))}
-                    className="w-full accent-[#4e6b3e] cursor-pointer"
-                  />
-                  {customHours > 24 && (
-                    <p className="text-[11px] text-[#7a4e32] font-medium mt-2">
-                      {t(
-                        'Over 24 hours is an extended fast. Do these rarely, and talk to a clinic first if you take any daily medication.',
-                      )}
-                    </p>
-                  )}
+              {/* Safety, always visible before the timer can be started */}
+              <div className="rounded-2xl bg-[#fdf4ec] border border-[#efd8c3] px-4 py-3.5 flex gap-3">
+                <ShieldAlert className="w-5 h-5 text-[#b4642e] shrink-0 mt-0.5" />
+                <div className="space-y-2 min-w-0 text-[13px] leading-relaxed text-[#5b3a22]">
+                  <p className="text-sm font-bold">{t('Before you start')}</p>
+                  <p>{t(SAFETY_INTRO)}</p>
+                  <p className="font-semibold">{t('Fasting is not recommended for:')}</p>
+                  <ul className="list-disc pl-5 space-y-0.5">
+                    {SAFETY_NOT_RECOMMENDED.map((line) => (
+                      <li key={line}>{t(line)}</li>
+                    ))}
+                  </ul>
+                  <p>{t(MEDICATION_WARNING)}</p>
+                  <p className="font-semibold">{t(FOOD_ACCESS_MESSAGE)}</p>
                 </div>
-              )}
-
-              {/* Last meal backdating */}
-              <div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#2f4026] uppercase tracking-wider mb-2">
-                  <Clock className="w-3.5 h-3.5 text-[#4e6b3e]" />
-                  {t('When did you last eat?')}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {LAST_MEAL_OFFSETS.map((hours) => (
-                    <button
-                      key={hours}
-                      onClick={() => setLastMealHoursAgo(hours)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer font-numeric tabular-nums ${
-                        lastMealHoursAgo === hours
-                          ? 'bg-[#3e5531] border-[#3e5531] text-white'
-                          : 'bg-white border-[#e9dfc8] text-[#3e5531] hover:bg-[#eef3e3]'
-                      }`}
-                    >
-                      {hours === 0 ? t('Just now') : `${hours}h ${t('ago')}`}
-                    </button>
-                  ))}
-                </div>
-                {lastMealHoursAgo > 0 && (
-                  <p className="text-[11px] text-[#5a6b4f] mt-2 font-numeric tabular-nums">
-                    {t('Timer will start from')} {formatClockTime(plannedStartedAt)} —{' '}
-                    {formatDurationShort(lastMealHoursAgo * MS_PER_HOUR)} {t('already counted')}
-                  </p>
-                )}
               </div>
 
               {/* Start */}
@@ -654,36 +513,12 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
         <div className="space-y-4">
           <h3 className="text-lg font-bold text-[#2f4026]">{t('Your progress')}</h3>
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <StatTile
-              icon={Flame}
-              label={t('Current streak')}
-              value={String(streaks.current)}
-              hint={streaks.current === 0 ? t('Start today') : t('days in a row')}
-            />
-            <StatTile
-              icon={Trophy}
-              label={t('Best streak')}
-              value={String(streaks.best)}
-              hint={t('days')}
-            />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <StatTile
               icon={CalendarCheck}
               label={t('Fasts logged')}
               value={String(totals.sessionCount)}
               hint={t('all time')}
-            />
-            <StatTile
-              icon={Target}
-              label={t('Target hit')}
-              value={`${goalRate}%`}
-              hint={`${totals.goalCount} ${t('of')} ${totals.sessionCount}`}
-            />
-            <StatTile
-              icon={Hourglass}
-              label={t('Longest fast')}
-              value={formatHours(totals.longestHours)}
-              hint={`${formatHours(totals.totalHours)} ${t('in total')}`}
             />
           </div>
 
@@ -695,11 +530,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
               </div>
               <div className="flex items-center gap-3 text-[10px] text-[#5a6b4f]">
                 <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#4e6b3e]" />
-                  {t('target met')}
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#a8b89a]" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#8da87c]" />
                   {t('fasted')}
                 </span>
               </div>
@@ -707,26 +538,24 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
 
             <div className="flex items-end justify-between gap-1 sm:gap-1.5 h-24">
               {dayBars.map((bar) => {
-                // Bars are scaled against 24 hours so a 16h fast and a 20h fast
-                // are visibly different rather than both hitting the ceiling.
-                const heightPct = Math.min(100, (bar.hours / 24) * 100);
+                // Every recorded fast shows the same height: the record is
+                // whether you fasted, not how long, so nothing rewards length.
+                const heightPct = 100;
                 return (
                   <div
                     key={bar.key}
                     className="flex-1 flex flex-col items-center justify-end h-full gap-1 group relative"
                     title={
                       bar.hours > 0
-                        ? `${formatHours(bar.hours)} ${t('fasted')}`
+                        ? t('fasted')
                         : t('nothing recorded')
                     }
                   >
                     <div className="w-full flex-1 flex items-end">
                       {bar.hours > 0 ? (
                         <div
-                          className={`w-full rounded-t-md transition-all ${
-                            bar.reachedGoal ? 'bg-[#4e6b3e]' : 'bg-[#a8b89a]'
-                          }`}
-                          style={{ height: `${Math.max(8, heightPct)}%` }}
+                          className="w-full rounded-t-md transition-all bg-[#8da87c]"
+                          style={{ height: `${heightPct}%` }}
                         />
                       ) : (
                         <div className="w-full h-1.5 rounded-full bg-[#ece2cc]" />

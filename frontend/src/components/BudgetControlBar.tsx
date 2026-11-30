@@ -36,11 +36,26 @@ export const BudgetControlBar: React.FC<BudgetControlBarProps> = ({
 
   const remainingCushionZar = budgetZar - cartTotalZar;
   const isOverBudget = remainingCushionZar < 0;
-  const percentUsed = Math.min(100, Math.round((cartTotalZar / (budgetZar || 1)) * 100));
+  // The real share, even past 100%, so an over-budget basket says so; the bar
+  // below is what gets capped at full width.
+  const percentUsed = budgetZar > 0 ? Math.round((cartTotalZar / budgetZar) * 100) : 0;
+  // The typed amount is kept as text so the box can be cleared and retyped;
+  // the budget itself only changes when the text is a usable number.
+  const [budgetText, setBudgetText] = React.useState(String(Math.round(budgetZar)));
+  React.useEffect(() => {
+    if (Number(budgetText) !== Math.round(budgetZar)) setBudgetText(String(Math.round(budgetZar)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [budgetZar]);
 
-  // Calculated per-person metrics
-  const budgetPerPersonZar = budgetZar / householdSize;
-  const dailyPerPersonZar = budgetPerPersonZar / 7;
+  // Calculated metrics. Example from the client's test: R500 a week for 2
+  // people is R71.43 a day for the household and R35.71 a day per person.
+  const people = Math.max(1, householdSize);
+  const dailyHouseholdZar = budgetZar / 7;
+  const dailyPerPersonZar = dailyHouseholdZar / people;
+
+  // Household sizes 1 to 5 are listed; anything else is a custom size.
+  const [customHousehold, setCustomHousehold] = React.useState(householdSize > 5);
+  const [householdText, setHouseholdText] = React.useState(String(householdSize));
 
   return (
     <section id="budget" className="py-8 px-4 sm:px-8 bg-[#f7eedd] border-b border-[#ece2cc]">
@@ -122,10 +137,16 @@ export const BudgetControlBar: React.FC<BudgetControlBarProps> = ({
                   </span>
                   <input
                     type="number"
-                    min="50"
+                    min="10"
                     step="10"
-                    value={Math.round(budgetZar)}
-                    onChange={(e) => onBudgetChange(Math.max(10, Number(e.target.value)))}
+                    inputMode="numeric"
+                    value={budgetText}
+                    onChange={(e) => {
+                      setBudgetText(e.target.value);
+                      const v = Number(e.target.value);
+                      if (e.target.value.trim() !== '' && Number.isFinite(v) && v >= 10) onBudgetChange(v);
+                    }}
+                    onBlur={() => setBudgetText(String(Math.round(budgetZar)))}
                     className="w-24 text-sm font-bold text-[#2f4026] focus:outline-none font-numeric"
                   />
                 </div>
@@ -136,17 +157,45 @@ export const BudgetControlBar: React.FC<BudgetControlBarProps> = ({
                 <label className="block text-[11px] font-semibold text-[#5a6b4f] uppercase tracking-wider flex items-center gap-1">
                   <Users className="w-3 h-3" /> {t('Household')}
                 </label>
-                <select
-                  value={householdSize}
-                  onChange={(e) => onHouseholdSizeChange(Number(e.target.value))}
-                  className="text-sm font-semibold text-[#2f4026] bg-white border border-[#ddd3ba] rounded-lg px-3 py-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#3e5531]"
-                >
-                  <option value={1}>1 {t('person')}</option>
-                  <option value={2}>2 {t('people')}</option>
-                  <option value={3}>3 {t('people')}</option>
-                  <option value={4}>{t('Family of 4')}</option>
-                  <option value={6}>{t('Family of 6')}</option>
-                </select>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={customHousehold ? 'custom' : String(householdSize)}
+                    onChange={(e) => {
+                      if (e.target.value === 'custom') {
+                        setCustomHousehold(true);
+                        setHouseholdText(String(householdSize));
+                      } else {
+                        setCustomHousehold(false);
+                        onHouseholdSizeChange(Number(e.target.value));
+                      }
+                    }}
+                    className="text-sm font-semibold text-[#2f4026] bg-white border border-[#ddd3ba] rounded-lg px-3 py-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#3e5531]"
+                  >
+                    <option value="1">1 {t('person')}</option>
+                    <option value="2">2 {t('people')}</option>
+                    <option value="3">3 {t('people')}</option>
+                    <option value="4">4 {t('people')}</option>
+                    <option value="5">5 {t('people')}</option>
+                    <option value="custom">{t('Custom')}</option>
+                  </select>
+                  {customHousehold && (
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      inputMode="numeric"
+                      aria-label={t('Household')}
+                      value={householdText}
+                      onChange={(e) => {
+                        setHouseholdText(e.target.value);
+                        const v = Math.round(Number(e.target.value));
+                        if (Number.isFinite(v) && v >= 1 && v <= 30) onHouseholdSizeChange(v);
+                      }}
+                      onBlur={() => setHouseholdText(String(householdSize))}
+                      className="w-16 text-sm font-bold text-[#2f4026] bg-white border border-[#ddd3ba] rounded-lg px-2 py-2 focus:outline-none focus:ring-1 focus:ring-[#3e5531] font-numeric"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -164,8 +213,12 @@ export const BudgetControlBar: React.FC<BudgetControlBarProps> = ({
             </div>
           </div>
 
+          <p className="text-xs text-[#5a6b4f] leading-relaxed">
+            {t('The suggested budgets are starting examples to help you plan. The amount your household needs will depend on the number of people, food requirements, location, prices and available ingredients. You can adjust your budget at any time.')}
+          </p>
+
           {/* Live Financial Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pt-1">
             <div className="bg-[#fdfaf3] border border-[#e9dfc8] rounded-xl p-3.5 space-y-1">
               <span className="text-[11px] font-semibold text-[#4e6b3e] uppercase">
                 {t('Total Budget')}
@@ -216,13 +269,25 @@ export const BudgetControlBar: React.FC<BudgetControlBarProps> = ({
 
             <div className="bg-[#fdfaf3] border border-[#e9dfc8] rounded-xl p-3.5 space-y-1">
               <span className="text-[11px] font-semibold text-[#4e6b3e] uppercase">
+                {t('Household / Day')}
+              </span>
+              <div className="text-lg font-bold text-[#2f4026] font-numeric tabular-nums">
+                {formatPrice(dailyHouseholdZar, currency)}
+              </div>
+              <span className="text-[11px] text-[#7b8370]">
+                {t('weekly budget ÷ 7')}
+              </span>
+            </div>
+
+            <div className="bg-[#fdfaf3] border border-[#e9dfc8] rounded-xl p-3.5 space-y-1">
+              <span className="text-[11px] font-semibold text-[#4e6b3e] uppercase">
                 {t('Per Person / Day')}
               </span>
               <div className="text-lg font-bold text-[#2f4026] font-numeric tabular-nums">
                 {formatPrice(dailyPerPersonZar, currency)}
               </div>
               <span className="text-[11px] text-[#7b8370]">
-                {t('for')} {householdSize} {householdSize === 1 ? t('person') : t('people')}
+                {t('for')} {people} {people === 1 ? t('person') : t('people')}
               </span>
             </div>
           </div>

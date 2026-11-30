@@ -26,7 +26,7 @@ export const Footer: React.FC<FooterProps> = ({ onScrollToTop }) => {
             <Logo className="h-14 w-auto" />
           </div>
           <p className="text-[#627f50]">
-            {t('Healthy living, grounded in real life. Balanced nutrition, realistic budgets, and zero food waste.')}
+            {t('Healthy living, grounded in real life. Balanced nutrition, realistic budgets, and practical ways to reduce food waste.')}
           </p>
         </div>
 

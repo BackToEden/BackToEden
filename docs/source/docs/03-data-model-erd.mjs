@@ -313,8 +313,8 @@ ${dict([
 ${table(['Location', 'What', 'Lifecycle'], [
   ['<code>/app/data/uploads/</code>', 'Recipe photos (JPEG, PNG, WebP, up to 6 MB), random file names.', 'Deleted with the post or the author\'s account.'],
   ['<code>/app/data/backups/&lt;date&gt;/</code>', 'Nightly consistent copies of every database.', 'Kept 7 days (BACKUP_KEEP_DAYS), then deleted.'],
-  ['<code>shared/i18n/strings/</code> (code)', 'Hand-written translations, 1,350 of 1,612 strings in each of 10 languages.', 'Part of the release; changed by developers.'],
-  ['<code>frontend/src/data/</code> (code)', 'Built-in foods (16), recipes (5), fasting schedules and stages, education text, estimated prices.', 'Part of the release.'],
+  ['<code>shared/i18n/strings/</code> (code)', 'Hand-written translations, all 1,754 strings in each of 10 languages.', 'Part of the release; changed by developers.'],
+  ['<code>frontend/src/data/</code> (code)', 'Built-in foods (17), recipes (5), fasting schedules, education text, estimated prices.', 'Part of the release.'],
   ['<code>shared/provision/guide.ts</code> (code)', 'Natural Food Provision Guide: 4 categories, 50 food cards, 27 meals, 6 swaps, 6 label tips, the foundation verses and photo credits. Static content, not stored in any database and with no relationships to the entities above; the meal finder\'s ticked foods are not saved.', 'Part of the release; changed by developers after dietitian review.'],
   ['<code>frontend/public/images/provision/</code>', '40 food photographs (about 3 MB, at most 800 px wide, loaded only when shown) from Wikimedia Commons.', 'Part of the release.'],
   ['Browser local storage', 'Signed-in member (name, email, session token); grocery list code and a copy of its items, so the list works offline in a shop; chosen language and machine-translation cache.', 'Cleared on sign-out (session) or by the browser.'],

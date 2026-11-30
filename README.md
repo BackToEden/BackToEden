@@ -175,7 +175,7 @@ node scripts/i18n-missing.mjs zu     # the missing strings for one
 ```
 
 All ten languages cover every interface and content string (food, recipes,
-fasting stages and education). The entries were drafted without native
+fasting education). The entries were drafted without native
 speakers - quality is best in Afrikaans, then isiZulu and isiXhosa, roughest
 in siSwati, isiNdebele, Xitsonga and Tshivenḓa - so have them reviewed before
 launch. Each dictionary is downloaded only when someone picks that language.
@@ -291,12 +291,14 @@ Ingredient Shelf and the other sections are unchanged.
   now and meals one ingredient away, which can be added to the grocery list.
 - **Photos:** `frontend/public/images/provision/`, from Wikimedia Commons;
   credits are in `frontend/public/images/CREDITS.md` and on each card.
-- **Translations:** the interface, names, titles and core message are in all
-  ten dictionaries. The long nutrition paragraphs fall back to English until a
-  registered dietitian has reviewed them (the guide says so on screen;
-  `REVIEW_STATUS` in the content file). `node scripts/i18n-missing.mjs <locale>`
-  lists them. Scripture stays in the KJV wording; a language edition should
-  use that language's published Bible text rather than a translation.
+- **Translations:** all guide text, including the long nutrition paragraphs
+  and cooking steps, is in all ten dictionaries (1,754 of 1,754 strings). The
+  nutrition text still awaits review by a registered dietitian (the guide says
+  so on screen; `REVIEW_STATUS` in the content file), and the translations
+  need native-speaker review; if the dietitian changes a paragraph, update its
+  translations too (`node scripts/i18n-missing.mjs <locale>` lists any gaps).
+  Scripture stays in the KJV wording; a language edition should use that
+  language's published Bible text rather than a translation.
 
 ## Premium membership (PayFast)
 

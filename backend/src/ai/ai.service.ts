@@ -133,13 +133,17 @@ export class AiService {
       const prompt = `You are an expert nutritionist and budget meal planning advisor.
 The user has the following ingredients and constraints:
 - Available or chosen ingredients: ${JSON.stringify(
-        availableIngredients.length ? availableIngredients : ['beans', 'spinach', 'maize meal', 'onions'],
+        availableIngredients.length ? availableIngredients : ['beans', 'spinach', '100% whole-grain mabele', 'onions'],
       )}
 - Target budget limit: ${currency} ${budget || 50}
 - Desired servings: ${targetServings || 4}
 - Currency: ${currency}
 
-Create 1 nutritious, healthy, delicious, and deeply affordable recipe that stays within this financial limit.
+Create 1 nutritious, affordable recipe that stays within this financial limit.
+Rules:
+- For a starchy staple, prefer 100% whole-grain mabele (sorghum), brown rice or oats; do not present refined white maize meal as a whole grain.
+- List every ingredient with its quantity and an estimated cost; estimatedTotalCost must equal the sum of the ingredient costs, and costPerServing must equal estimatedTotalCost divided by servings.
+- Do not claim the recipe cures, treats, prevents or reverses any medical condition.
 Respond strictly with valid JSON format:
 {
   "title": "string",

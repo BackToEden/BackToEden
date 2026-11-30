@@ -85,6 +85,17 @@ export const FastingEducation: React.FC<FastingEducationProps> = ({ onNavigate }
                 <div className="px-4 pb-4 pt-0 space-y-3 border-t border-dashed border-[#e9dfc8]/80">
                   <div className="h-1" />
 
+                  {section.paragraphs?.map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className={`text-[13px] leading-relaxed ${
+                        isCaution ? 'text-[#7a4e32] font-medium' : 'text-[#3e5531]'
+                      }`}
+                    >
+                      {t(paragraph)}
+                    </p>
+                  ))}
+
                   {section.bullets && (
                     <ul className="space-y-2">
                       {section.bullets.map((bullet, idx) => (
@@ -101,17 +112,6 @@ export const FastingEducation: React.FC<FastingEducationProps> = ({ onNavigate }
                       ))}
                     </ul>
                   )}
-
-                  {section.paragraphs?.map((paragraph, idx) => (
-                    <p
-                      key={idx}
-                      className={`text-[13px] leading-relaxed ${
-                        isCaution ? 'text-[#7a4e32] font-medium' : 'text-[#3e5531]'
-                      }`}
-                    >
-                      {t(paragraph)}
-                    </p>
-                  ))}
 
                   {/* The break-fast list is only useful if you can act on it, and
                       every food named is already priced on the shelf. */}

@@ -27,7 +27,7 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
   const [selectedPantry, setSelectedPantry] = useState<string[]>([
     'Dried beans',
     'Seasonal greens',
-    'Maize meal',
+    '100% whole-grain mabele',
     'Onions',
   ]);
   const [customIngredient, setCustomIngredient] = useState('');
@@ -41,7 +41,7 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
     'Dried beans',
     'Brown lentils',
     'Seasonal greens',
-    'Maize meal',
+    '100% whole-grain mabele',
     'Pilchards',
     'Eggs',
     'Rolled oats',
@@ -51,6 +51,22 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
     'Peanut butter',
     'Butternut squash',
   ];
+
+  // Costs are always added up here from the ingredient lines, so the total and
+  // the cost per serving can never disagree with the list (whatever the AI says).
+  const recipeIngredients: any[] = suggestedRecipe?.ingredients || [];
+  const recipeServings: number = Math.max(1, Number(suggestedRecipe?.servings) || targetServings);
+  const recipeTotal = recipeIngredients.reduce((sum, ing) => sum + (Number(ing.cost) || 0), 0);
+  const recipePerServing = recipeTotal / recipeServings;
+  /** An ingredient counts as "already have" when it matches something ticked in the pantry. */
+  const alreadyHave = (name: string) => {
+    const n = String(name).toLowerCase();
+    return selectedPantry.some((p) => {
+      const word = p.toLowerCase().split(' ').pop() || '';
+      return n.includes(p.toLowerCase()) || (word.length > 3 && n.includes(word.replace(/s$/, '')));
+    });
+  };
+  const toBuy = recipeIngredients.filter((ing) => !alreadyHave(ing.name));
 
   const togglePantry = (item: string) => {
     if (selectedPantry.includes(item)) {
@@ -107,12 +123,14 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
 
   const handleAddSuggestedToCart = () => {
     if (!suggestedRecipe) return;
-    const ingredients: RecipeIngredient[] = (suggestedRecipe.ingredients || []).map((i: any) => ({
+    // Only what still has to be bought, priced at the recipe's own estimate
+    // (not an invented pack price), so the grocery total matches the recipe.
+    const ingredients: RecipeIngredient[] = toBuy.map((i: any) => ({
       name: i.name,
       amount: i.amount,
-      portionCostZar: i.cost,
-      packCostZar: Math.round(i.cost * 1.5),
-      packSize: 'Standard pack',
+      portionCostZar: Number(i.cost) || 0,
+      packCostZar: Number(i.cost) || 0,
+      packSize: i.amount || 'for this recipe',
       category: 'pantry',
       nutrition: i.nutrition || 'Nourishing staple',
     }));
@@ -134,7 +152,8 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
             {t('What ingredients do you have right now?')}
           </h2>
           <p className="text-sm text-[#4e6b3e] max-w-xl">
-            {t('Select items in your kitchen or pantry. We’ll generate a balanced, healthy recipe that costs next to nothing and wastes zero food.')}
+            {t('Make better use of the ingredients you already have and find practical ways to reduce food waste.')}{' '}
+            {t('Create practical meals using the ingredients available to you and work within your selected budget.')}
           </p>
           <PriceNote currency={currency} />
         </div>
@@ -280,10 +299,13 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
                       {t('Cost per Serving')}
                     </span>
                     <div className="text-lg font-bold text-[#4e6b3e] font-numeric tabular-nums">
-                      {formatPrice(suggestedRecipe.costPerServing || 9.5, currency)}
+                      ≈ {formatPrice(recipePerServing, currency)}
                     </div>
-                    <span className="text-[10px] text-[#7b8370]">
-                      {t('Total')}: {formatPrice(suggestedRecipe.estimatedTotalCost || 38, currency)}
+                    <span className="text-[10px] text-[#7b8370] block">
+                      {t('Total')}: ≈ {formatPrice(recipeTotal, currency)}
+                    </span>
+                    <span className="text-[10px] text-[#7b8370] block">
+                      {recipeServings} {t('servings')}
                     </span>
                   </div>
                 </div>
@@ -301,6 +323,14 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
                     ))}
                   </div>
                 )}
+
+                {/* What still has to be bought */}
+                <div className="rounded-xl bg-[#fdf4ec] border border-[#efd8c3] p-3 text-xs">
+                  <span className="font-bold text-[#5b3a22]">{t('Additional ingredients needed')}:</span>{' '}
+                  <span className="text-[#5b3a22]">
+                    {toBuy.length ? toBuy.map((ing) => t(ing.name)).join(', ') : t('None - you have everything.')}
+                  </span>
+                </div>
 
                 {/* Ingredients needed */}
                 <div className="space-y-2">
@@ -320,7 +350,7 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
                           </span>
                         </div>
                         <span className="font-numeric font-bold text-[#4e6b3e] tabular-nums">
-                          {formatPrice(ing.cost || 5, currency)}
+                          {Number(ing.cost) > 0 ? `≈ ${formatPrice(Number(ing.cost), currency)}` : t('Price not set')}
                         </span>
                       </div>
                     ))}

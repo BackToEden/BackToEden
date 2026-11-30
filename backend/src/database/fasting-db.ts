@@ -70,7 +70,10 @@ db.exec(`
 `);
 
 /** Longest fast we will accept a target for. Past this it is not habit tracking. */
-const MAX_TARGET_HOURS = 48;
+// The general wellness tracker stops short of a 24-hour fast: extended fasts
+// (24 to 48 hours) and schedules past 16:8 were removed in the client's final
+// prototype review (30 November 2026).
+const MAX_TARGET_HOURS = 16;
 const MIN_TARGET_HOURS = 4;
 /** How far back an "I actually started earlier" backdate may reach. */
 const MAX_BACKDATE_MS = 48 * 60 * 60 * 1000;

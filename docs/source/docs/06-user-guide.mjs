@@ -46,8 +46,8 @@ ${shot('06-budget.jpg', 'Figure 2.1 Budget Planner.')}
 ${steps([
   'Open <strong>Budget Planner</strong>.',
   'Choose a preset budget (Minimal, Balanced, Generous or Family Plan) or type your own amount.',
-  'Choose how many people you are feeding.',
-  'The cards show your total budget, what is in your cart, what is left and the cost per person per day. The ingredient shelf and recipes adjust to your budget.',
+  'Choose how many people you are feeding (1 to 5, or Custom for a bigger household).',
+  'The cards show your total budget, what is in your cart, what is left, the budget per day for the household and per person. The suggested budgets are only starting examples: change yours at any time.',
 ])}
 <p>To see prices in another currency, use the currency selector at the top of the page (rand, US dollar, euro, pound, Kenyan shilling or naira).</p>
 ${note('<p>All prices are estimates of typical South African supermarket prices, not live prices. Check prices in your own shop.</p>')}`,
@@ -57,26 +57,33 @@ ${note('<p>All prices are estimates of typical South African supermarket prices,
       html: `
 <h3>3.1 Ingredient Shelf</h3>
 ${shot('07-shelf.jpg', 'Figure 3.1 Ingredient Shelf with personal filters.')}
-<p>The shelf lists affordable foods that give the most nourishment for the money: beans, lentils, pilchards, eggs, maize meal, oats, morogo, butternut and more. Each one shows its price, nutrients, why it is good value and how to store it.</p>
+<p>The shelf lists affordable foods that give the most nourishment for the money: beans, lentils, pilchards, eggs, 100% whole-grain mabele, oats, morogo, butternut and more. Maize meal is labelled as refined, not a whole grain. Each one shows its price and cost per serving, its nutrition for one serving (the card says exactly what a serving is), what those nutrients do for you, and how to store and cook it.</p>
 <ul>
-<li><strong>Filter by category</strong> (Proteins, Staples, Vegetables, Healthy Fats, Seasonings) or by <strong>nutrient focus</strong> (protein, fibre, iron).</li>
-<li><strong>Personalise your shelf</strong>: choose a health concern (high blood pressure, diabetes, inflammation, gut issues), a weight goal or a blood type to see which foods suit you, with the reason.</li>
+<li><strong>Filter by category</strong> (Proteins, Staples, Vegetables, Healthy Fats, Seasonings) or by <strong>nutrient focus</strong> (protein, carbohydrate, fibre, healthy fats, omega-3, iron, calcium, vitamins A and C). A food shows under every group it belongs to.</li>
+<li><strong>Sort</strong> by lowest cost per serving to stretch your budget.</li>
+<li><strong>Personalise your shelf</strong>: choose a health concern (high blood pressure, diabetes, inflammation, gut health), a weight goal, and your dietary needs: plant-based, or a peanut, egg or fish allergy, or gluten-free.</li>
+<li><strong>Learn more</strong> on a card opens the same food in the Natural Food Provision Guide. <strong>What these nutrients do</strong> explains protein, fibre, iron and folate.</li>
 <li>Add a food to your grocery list with one tap.</li>
 </ul>
-${note('<p>The blood type filter follows a popular diet. Studies have not found that blood group changes how your body responds to food, so treat it as a preference. For health conditions, speak to a clinic.</p>', 'warn')}
+${shot('20-shelf-card.jpg', 'Figure 3.2 A shelf card: price per serving, nutrition per serving, what it does for you.', '40%')}
+${note('<p>The health groupings are general guidance, not treatment. If you have a health condition, follow your clinic or a registered dietitian. Always read labels for allergens.</p>', 'warn')}
 <h3>3.2 Natural Food Provision Guide</h3>
 <p><strong>Know what you eat before you eat it.</strong> The guide helps you discover the nourishment in natural foods: what a food gives you, why that matters to your body, and how to prepare it cheaply. It does not tell you what you must eat; it gives you the knowledge to choose for yourself and your family. Open it from <strong>Natural Food Provision Guide</strong> in the menu, or the <strong>Food Guide</strong> tab in the phone app.</p>
-${shot('17-guide-top.jpg', 'Figure 3.2 The Natural Food Provision Guide: the signature message and Knowledge, Understanding, Wisdom.')}
+${shot('17-guide-top.jpg', 'Figure 3.3 The Natural Food Provision Guide opens with four learning areas.')}
+<p>The guide opens with four learning areas. Tap one to go in; <strong>Back</strong> and the tabs at the top take you anywhere else. Deeper reading is always in a closed <strong>Learn more</strong> section, so you only open it if you want to.</p>
 <ul>
-<li><strong>Food cards:</strong> choose a group (A. Natural Animal Foods, B. Wholegrains and Natural Staples, C. Indigenous and Earth-Grown Foods, D. Natural Plant Proteins, Nuts and Seeds) and tap a food. Its card shows the nutritional benefits, why they matter, practical ways to cook it and food wisdom such as safety and portion notes.</li>
-<li><strong>What can I make?</strong> Tick the foods you have at home. The guide lists simple meals you can make now, and meals that need just one more ingredient. On the website, tap the missing ingredient to put it on your grocery list.</li>
+<li><strong>Discover Natural Foods:</strong> choose a group (A. Natural Animal Foods, B. Wholegrains and Natural Staples, C. Indigenous and Earth-Grown Foods, D. Natural Plant Proteins, Nuts and Seeds) and tap a food. Its card shows what it contains, practical ways to cook it, food wisdom with safety and portion notes, and the safe cooking temperature. Why it matters and how processing changes it are under <strong>Learn more</strong>.</li>
+<li><strong>Make Informed Choices</strong> has three tools. <strong>What can I make?</strong> Tick the foods you have at home. The guide lists simple meals you can make now, and meals that need just one more ingredient. On the website, tap the missing ingredient to put it on your grocery list.</li>
 <li><strong>Instead of...</strong> simple, natural swaps for processed foods, for example mabele or plain oats instead of ordinary maize meal, and home-made peanut butter from natural peanuts.</li>
-<li><strong>Read the label:</strong> how to read an ingredient list and nutrition table, spot added sugar and additives, and look past the claims on the front of the pack.</li>
-<li><strong>Our foundation</strong> comes first in the guide: the Scripture that Back To Eden is built on.</li>
+<li><strong>Understand Food Processing:</strong> a short lesson on the bran, germ and endosperm of a grain and what refining removes, with mabele as the example, then what milling, cooking, drying and fermentation do to food.</li>
+<li><strong>Cook safely:</strong> the safe internal temperatures for chicken, meat, offal, fish and eggs, and the basic rules for safe food at home.</li>
+<li><strong>Learn to Read Labels:</strong> how ingredients are ordered, the names of added sugar, what maltodextrin is, what common additives (E102, E211, E250) are for, and how to compare sugar, salt and sodium per 100 g.</li>
+<li><strong>Our foundation</strong>, the Scripture that Back To Eden is built on, is at the top of every page and in the guide's <strong>Learn more</strong>.</li>
 </ul>
-${shot('18-guide-card.jpg', 'Figure 3.3 A food card: chicken livers.', '62%')}
-${shot('19-guide-meals.jpg', 'Figure 3.4 What can I make? Meals from the foods you ticked.')}
-${note('<p>The guide is general information for healthy adults, not medical advice. If you have a medical condition, are pregnant or are feeding a baby, ask a health worker before changing what you eat. Some longer explanations are still in English while a dietitian reviews them.</p>', 'warn')}`,
+${shot('18-guide-card.jpg', 'Figure 3.4 A food card: chicken livers.', '62%')}
+${shot('19-guide-meals.jpg', 'Figure 3.5 What can I make? Meals from the foods you ticked.')}
+${shot('21-processing.jpg', 'Figure 3.6 Understand Food Processing: whole grain and refined grain.')}
+${note('<p>The guide is general information for healthy adults, not medical advice. If you have a medical condition, are pregnant or are feeding a baby, ask a health worker before changing what you eat. The nutrition content is still awaiting review by a registered dietitian.</p>', 'warn')}`,
     },
     {
       title: 'Recipes and the Leftover Assistant',
@@ -90,7 +97,7 @@ ${steps([
   'Open <strong>Leftover Assistant</strong> (you need to be signed in).',
   'Tick the ingredients you already have, or type others and tap <strong>+ Add</strong>.',
   'Set the most you want to spend on the dish and how many servings you need.',
-  'Tap <strong>Suggest Healthy Recipe with These</strong>. You get a recipe with costs and steps, which you can add to your shopping list.',
+  'Tap <strong>Suggest Healthy Recipe with These</strong>. You get a recipe showing what else you need to buy, the quantities, servings, steps and the estimated total and cost per serving. <strong>Add to shopping list</strong> adds only what you still need.',
 ])}
 <p>A free account gets 3 recipe ideas a day. When they are used up the assistant tells you, with a <strong>See Premium</strong> link. Premium members get unlimited ideas (section 9.1).</p>`,
     },
@@ -137,19 +144,20 @@ ${steps([
       title: 'Fasting Journey',
       html: `
 ${shot('05-fasting.jpg', 'Figure 7.1 Fasting Journey with a fast in progress.')}
-${note('<p><strong>Read this first.</strong> The fasting timer is a tracker, not medical advice. If you are pregnant, under 18, diabetic, underweight, take daily medication such as TB treatment or ARVs, or have ever had an eating disorder, speak to a clinic before changing when you eat. If you feel faint, shaky or your heart is racing, eat something now.</p>', 'risk')}
+${note('<p><strong>Read this first.</strong> Fasting is optional and is not required for good health. It is not recommended for people under 18, pregnant or breastfeeding women, people who are underweight, frail or recovering from illness, people with a current or previous eating disorder, people with diabetes (especially on insulin or medication that can cause low blood sugar), or anyone whose condition or medication needs regular meals. Never change, delay or skip medication for a fasting schedule. If you feel dizzy, faint, shaky or unwell, stop fasting, eat or drink as appropriate, and seek medical advice if it persists or is severe.</p>', 'risk')}
 <h3>7.1 Starting a fast</h3>
 ${steps([
   'Open <strong>Fasting Journey</strong>.',
-  'Choose a window. New to this? Start with 12:12 or 14:10 for a week before going longer.',
-  'Start now, or choose when you last ate (up to 48 hours ago).',
+  'Read <strong>Before you start</strong>, shown above the Start button.',
+  'Choose a schedule: 12:12, 14:10 or 16:8.',
+  'Start now, or choose when you last ate (up to 6 hours ago).',
 ])}
 <h3>7.2 While you fast</h3>
-<p>The ring shows how long you have fasted and how close you are to your target. The cards show when you started, when you can eat and how long is left. The stage card describes, approximately, what your body is doing. Water, rooibos, black tea and black coffee are fine while fasting.</p>
+<p>The ring shows how long you have fasted and how close you are to your eating time. The cards show when you started, when you can eat and how long is left. The timer only counts time; it does not measure anything in your body. Water, rooibos, black tea and black coffee are fine while fasting.</p>
 <h3>7.3 Ending a fast</h3>
 <p>Tap <strong>End fast and eat</strong> (or <strong>End fast now</strong> before the target). Ending early still counts and is recorded. If you started by mistake, use <strong>Started by mistake</strong> to discard it without a record.</p>
 <h3>7.4 Your progress</h3>
-<p>Below the timer you see your current and best streak, fasts logged, how often you hit your target, your longest fast and the last 14 days. Your fasting history is private: only you can see it.</p>`,
+<p>Below the timer you see how many fasts you have logged, the last 14 days and your recent fasts. Your fasting history is private: only you can see it.</p>`,
     },
     {
       title: 'Your language',

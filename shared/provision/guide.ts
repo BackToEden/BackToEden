@@ -42,6 +42,10 @@ export interface ProvisionFood {
   practicalUse: string;
   /** Wisdom: preparation, portion or safety considerations. */
   foodWisdom: string;
+  /** Understanding: what processing does to this food (whole vs refined, fresh vs tinned). */
+  processing?: string;
+  /** Safe internal cooking temperature, e.g. "75 °C". */
+  cookTo?: string;
 }
 
 export interface ProvisionSwap {
@@ -174,7 +178,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
     practicalUse:
       'Fry an onion, add the livers and cook for 5 to 7 minutes, then add a grated tomato and a pinch of curry or chilli. Serve with mabele porridge or brown rice.',
     foodWisdom:
-      'Cook until no longer pink inside. Liver is so rich in vitamin A that a portion of about 100 g once a week is plenty. Pregnant women should avoid liver, or ask their clinic first, because too much vitamin A can harm an unborn baby.',
+      'Chicken liver contains nutrients such as iron, vitamin B12 and vitamin A. However, liver is particularly high in preformed vitamin A. Pregnant women should avoid liver and liver products because excessive preformed vitamin A can harm the developing baby. For others, health guidance suggests eating liver no more than once a week; the suggested portion of about 100 g is awaiting confirmation by a registered dietitian.',
+    cookTo: "75 \u00b0C",
   },
   {
     id: 'chicken-gizzards',
@@ -188,6 +193,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Simmer in salted water for about an hour (or 20 minutes in a pressure cooker) until tender, then stew with onion, tomato and green pepper.',
     foodWisdom:
       'Remove the tough yellow inner lining and any grit before cooking. Gizzards are a hard-working muscle, so slow, gentle cooking makes them tender.',
+    cookTo: "75 \u00b0C",
   },
   {
     id: 'chicken-hearts',
@@ -201,6 +207,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Thread on skewers for the braai, or fry quickly with garlic and onion and finish with a squeeze of lemon.',
     foodWisdom:
       'Trim the fat and tubes at the top. Cook through, but do not overcook or they become rubbery.',
+    cookTo: "75 \u00b0C",
   },
   {
     id: 'chicken-feet',
@@ -215,6 +222,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Simmer for 1 to 2 hours with onion, carrot and a bay leaf for broth, or stew in a curry gravy and serve with pap or rice.',
     foodWisdom:
       'Scald in boiling water, peel off the outer skin and cut off the nails before cooking. Simmering is a better choice than deep-frying, which adds a lot of fat. Collagen is not a complete protein, so eat them alongside beans, eggs or meat.',
+    cookTo: "75 \u00b0C",
   },
   {
     id: 'fresh-chicken',
@@ -228,6 +236,9 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'A whole chicken usually costs less per kilogram than portions. Cut it up yourself, stew or roast the pieces, and boil the bones for stock.',
     foodWisdom:
       'Read the label: some frozen portions are injected with brine (salt water). Choose fresh, un-brined chicken when you can. Do not rinse raw chicken; wash hands and boards after handling, and cook until the juices run clear.',
+    processing:
+      "Fresh chicken is unprocessed. Some frozen portions are injected with brine (salt water), adding salt and water weight you pay for; the label must say so. Polony, viennas and chicken nuggets are extensively processed, with added starch, salt, preservatives and colourants.",
+    cookTo: "75 \u00b0C",
   },
   {
     id: 'beef-liver',
@@ -240,7 +251,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
     practicalUse:
       'Slice thinly and fry quickly in a hot pan with plenty of onions. Serve with sweet potato or cabbage.',
     foodWisdom:
-      'Overcooking makes liver tough - cook it until just done. As with chicken liver, about 100 g a week is plenty, and pregnant women should avoid it or ask their clinic first.',
+      'Pregnant women should avoid liver and liver products because of their high preformed vitamin A (retinol) content. For others, eat liver no more than once a week; the suggested portion of about 100 g is awaiting confirmation by a registered dietitian. Cook to at least 71 °C in the centre; beyond that, overcooking only makes it tough.',
+    cookTo: "71 \u00b0C",
   },
   {
     id: 'beef-kidney',
@@ -254,6 +266,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Cut into small pieces, soak in salted water for 30 minutes, then stew slowly with onion, tomato and seasonal vegetables.',
     foodWisdom:
       'Cut out the white core and tubes before soaking. Organ meats are high in purines, so people who have been told to limit purines (for example because of gout) should eat them only occasionally.',
+    cookTo: "71 \u00b0C",
   },
   {
     id: 'mogodu',
@@ -268,6 +281,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Simmer for 2 to 3 hours with onion, salt and a bay leaf until soft. Serve with mabele porridge or pap and morogo.',
     foodWisdom:
       'Buy cleaned tripe from a butcher you trust, wash it well and cook it long and slowly. Cool and refrigerate leftovers within two hours.',
+    cookTo: "75 \u00b0C",
   },
   {
     id: 'eggs',
@@ -281,6 +295,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Boil a batch for quick meals, scramble with morogo or spinach, or crack into a simmering tomato and onion sauce.',
     foodWisdom:
       'Store eggs somewhere cool and throw away cracked or dirty ones. Cook until the yolk is firm for babies, pregnant women and older people.',
+    cookTo: "71 \u00b0C",
   },
   {
     id: 'fresh-fish',
@@ -295,6 +310,9 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Whole fish usually costs less than fillets. Bake or grill with tomato, onion and lemon, and use the head and bones for soup.',
     foodWisdom:
       'Fresh fish has clear eyes, red gills, firm flesh and a clean sea smell. Cook it within a day or freeze it. The SASSI list shows which fish are sustainable to buy.',
+    processing:
+      "Tinned fish such as pilchards is cooked in the tin, which softens the bones so you can eat them for calcium. Fish fingers and battered fish are coated and fried, adding flour, oil and salt. Smoked and salted fish keep longer but are much higher in salt.",
+    cookTo: "63 \u00b0C",
   },
 
   {
@@ -310,6 +328,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       "Stewing cuts such as chuck, shin and brisket cost less than steak and become tender when simmered slowly with onion, tomato and vegetables. A little mince stretches further with lentils or oats.",
     foodWisdom:
       "Choose fresh, unprocessed meat rather than sausages, polony or marinated packs. Trim visible fat, cook mince until no pink remains, and refrigerate leftovers within two hours.",
+    cookTo: "63 \u00b0C (whole cuts) or 71 \u00b0C (mince)",
   },
   {
     id: "mutton",
@@ -324,6 +343,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       "Mutton (from older sheep) is usually cheaper than lamb and suits long, slow cooking: stews, potjies and curries with cabbage, carrots and potatoes or sweet potatoes.",
     foodWisdom:
       "Mutton can be fatty: trim the fat, and after cooking let the stew cool briefly so you can spoon off the fat on top. Neck and knuckle pieces are affordable and full of flavour.",
+    cookTo: "63 \u00b0C (whole cuts) or 71 \u00b0C (mince)",
   },
   {
     id: "goat-meat",
@@ -338,6 +358,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       "Cut into pieces and slow-cook as a stew or curry with onion, tomato and spices; serve with mabele porridge or brown rice.",
     foodWisdom:
       "Because it is lean, goat meat becomes tough if cooked fast: simmer it gently until tender, or use a pressure cooker. Buy from a butcher or a slaughter you know was done hygienically.",
+    cookTo: "63 \u00b0C (whole cuts) or 71 \u00b0C (mince)",
   },
   {
     id: "ox-heart",
@@ -351,6 +372,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       "Slice thinly and grill quickly on the braai, or cut into cubes and stew slowly with onion and tomato. It usually costs much less than steak.",
     foodWisdom:
       "Trim the fat, valves and tubes before cooking. Thin slices should be cooked quickly; cubes need long, slow cooking. Do not cook it in between, or it turns rubbery.",
+    cookTo: "71 \u00b0C",
   },
   {
     id: "beef-bones",
@@ -379,6 +401,7 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       "Use in stews and potjies, or as mince for meatballs and pasta sauce. In the winter hunting season it is often affordable in rural areas.",
     foodWisdom:
       "Very lean meat dries out easily: cook steaks quickly or stew slowly with some liquid. Buy only from sources where the meat was inspected. Biltong and dried wors are salted, processed forms; eat them in moderation.",
+    cookTo: "63 \u00b0C (whole cuts) or 71 \u00b0C (mince)",
   },
   {
     id: "mopane-worms",
@@ -403,11 +426,13 @@ export const PROVISION_FOODS: ProvisionFood[] = [
     image: '/images/provision/mabele.jpg',
     nutrients: ['Fibre', 'Plant protein', 'Iron', 'Magnesium', 'B vitamins'],
     whyItMatters:
-      'Fibre contributes to normal digestion and keeps you full for longer. Magnesium contributes to normal muscle function and energy release. Sorghum is naturally gluten-free.',
+      'Fibre contributes to normal digestion and keeps you full for longer. Magnesium contributes to normal muscle function and energy release.',
     practicalUse:
-      'Cook as soft porridge for breakfast or stiff porridge with stews. For ting, mix the meal with water and leave it overnight to ferment before cooking.',
+      'Cook as soft porridge for breakfast or stiff porridge with stews. For ting (fermented porridge), mix the meal with clean water in a clean container, cover it, and leave it at room temperature for 12 to 24 hours until pleasantly sour, then cook it thoroughly.',
     foodWisdom:
-      'Read the ingredients: choose a meal whose only ingredient is whole sorghum. Instant or flavoured sorghum porridges may contain added sugar, maltodextrin and flavourants.',
+      'Sorghum grain contains no gluten, but mabele meal can be milled or packed alongside wheat, so people with coeliac disease should choose meal labelled gluten-free. When fermenting, throw the mixture away if it grows mould, turns slimy or smells off; always cook fermented porridge until it boils, and refrigerate leftovers.',
+    processing:
+      '100% whole-grain mabele is the whole kernel milled: bran, germ and endosperm. Refined sorghum meal has much of the bran and germ sifted out, so it is paler and has less fibre, B vitamins and minerals. Instant flavoured sorghum porridge is pre-cooked and dried, and often has sugar, maltodextrin, flavourants and salt added. Read the ingredients: the only one should be whole-grain sorghum.',
   },
   {
     id: 'oats',
@@ -421,6 +446,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Cook with water or milk and top with sliced banana or a pinch of cinnamon. Oats also stretch mince and make a good crumb coating.',
     foodWisdom:
       'Choose plain rolled oats with oats as the only ingredient. Flavoured instant sachets often contain added sugar and flavourants. Oats are naturally gluten-free but usually processed alongside wheat.',
+    processing:
+      "Rolled oats are whole oat kernels that have been steamed and flattened: the bran and germ stay, so they are still a whole grain. Quick oats are rolled thinner and cook faster, with much the same nutrients. Flavoured instant sachets add sugar, flavourants and often maltodextrin.",
   },
   {
     id: 'brown-rice',
@@ -434,6 +461,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Rinse, then simmer one cup of rice in two and a half cups of water for about 40 minutes. Cook a big batch and use it over two or three days.',
     foodWisdom:
       'Cool cooked rice quickly and keep it in the fridge; do not leave it standing out for more than an hour or two. Store raw brown rice airtight - its natural oils mean it keeps for months, not years.',
+    processing:
+      "Brown rice has only the inedible husk removed. Milling white rice also strips off the bran and germ, removing most of the fibre and much of the magnesium and B vitamins. Parboiled rice is soaked and steamed before milling, which moves some B vitamins into the grain.",
   },
   {
     id: 'other-grains',
@@ -448,6 +477,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Cook crushed wheat like rice, add pot barley to soups and stews, and cook millet into porridge.',
     foodWisdom:
       'Look for the word "whole" in the first ingredient. "Brown" bread is not necessarily wholewheat - check that wholewheat flour comes first in the ingredients list.',
+    processing:
+      "Crushed wheat and pot barley are whole grains broken or lightly polished; pearl barley has more of the bran removed. White flour keeps only the endosperm. Brown bread is often white flour with some bran or colouring added back; wholewheat flour as the first ingredient is the sign of a whole-grain loaf.",
   },
 
   // --- C. Indigenous and earth-grown foods ----------------------------------
@@ -545,6 +576,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Eat whole fruit as a snack, slice it onto porridge, or add a squeeze of citrus to beans and greens.',
     foodWisdom:
       'Whole fruit is better than juice, which loses the fibre. Read the label: a "fruit drink" or "nectar" is mostly water and sugar, not 100% juice.',
+    processing:
+      "Whole fruit keeps its fibre. Juicing removes most of the fibre, and \"fruit drinks\" and \"nectars\" are mostly water and added sugar. Dried fruit concentrates the natural sugar into a small amount; unsweetened is best.",
   },
   {
     id: 'amadumbe',
@@ -671,6 +704,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       "Boil or roast whole cobs in their season. Cut kernels off the cob and add them to stews, salads and fritters made with whole ingredients.",
     foodWisdom:
       "Eat them fresh, soon after buying, while they are sweet. A cob is a starchy food, so count it as part of the staple in a meal.",
+    processing:
+      "A fresh cob is the whole grain. Maize meal is graded by how much is sifted out: unsifted (whole) meal keeps the most bran and germ, then sifted, special and super, which is the most refined. Refined maize meal is fortified by law, which adds back some vitamins and minerals but not the fibre.",
   },
   {
     id: "beetroot",
@@ -769,6 +804,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Soak overnight, cook a big batch and freeze portions. Stew with onion and tomato, or cook with samp or mabele.',
     foodWisdom:
       'Throw away the soaking water and boil the beans hard for at least 10 minutes: raw or undercooked beans contain a natural toxin that proper cooking destroys. Eat with tomato or citrus to absorb more iron.',
+    processing:
+      "Dried beans are minimally processed and the cheapest per serving. Tinned beans are cooked in the tin: still nutritious and convenient, but often salted and sometimes in a sugary sauce. Rinse tinned beans to remove some of the salt.",
   },
   {
     id: 'cowpeas',
@@ -824,6 +861,8 @@ export const PROVISION_FOODS: ProvisionFood[] = [
       'Make your own peanut butter: roast raw peanuts in a dry pan or at 180 °C for 10 to 15 minutes, cool, then blend for 5 to 10 minutes until smooth. Nothing else is needed. Ground peanuts are also traditional with morogo.',
     foodWisdom:
       'Buy from a trusted seller, store cool and dry, and throw away any peanuts that are mouldy, shrivelled, discoloured or bitter - mould can produce harmful aflatoxins. Peanuts can cause severe allergic reactions. A handful (about 30 g) is a portion.',
+    processing:
+      "Natural peanut butter is just roasted, ground peanuts. Many commercial brands also add sugar, salt and hydrogenated or palm oil to stop the oil separating. If the oil rises to the top of a jar, that is a sign nothing was added; stir it back in.",
   },
   {
     id: 'sunflower-seeds',
@@ -899,6 +938,98 @@ export const PROCESSING_NOTE = {
     'Drying, milling a whole grain, fermenting, freezing and canning in water are all forms of processing that keep most of a food\'s value. The concern is excessive refining and unnecessary additives, not processing itself.',
 };
 
+/**
+ * Food processing education: what happens to food between the farm and the
+ * shelf, so people understand what they are buying. Not every form of
+ * processing is bad; the aim is understanding, not fear.
+ */
+export const PROCESSING_GUIDE = {
+  title: 'How food is processed',
+  intro:
+    'Most food is processed in some way before we eat it. Knowing what was done to it, and what was added or taken away, helps you understand what you are buying.',
+  grain: {
+    title: 'The parts of a grain',
+    parts: [
+      { id: 'bran', name: 'Bran', body: 'Outer layer containing fibre and other nutrients.' },
+      { id: 'germ', name: 'Germ', body: 'The part that can grow into a new plant; contains vitamins, minerals and natural fats.' },
+      { id: 'endosperm', name: 'Endosperm', body: 'The main inner portion, consisting largely of starch and some protein.' },
+    ],
+    explanation:
+      'A whole grain contains all three parts: the bran, germ and endosperm. Refining removes the bran and germ, leaving mainly the endosperm. This generally reduces fibre and may reduce some naturally occurring nutrients.',
+  },
+  /** Different processing methods have different effects on food. */
+  methods: [
+    { id: 'milling', name: 'Milling', body: 'Grinding grain into meal or flour. Whole-grain milling keeps the bran, germ and endosperm; refined milling sifts out the bran and germ, which lowers the fibre.', example: '100% whole-grain mabele meal compared with refined maize meal' },
+    { id: 'cooking', name: 'Cooking', body: 'Heat softens food, makes starch and protein easier to digest, and makes meat, eggs and beans safe to eat. Long boiling can wash some vitamins into the water, so use the cooking water in soups and stews.', example: 'Mabele porridge, boiled beans, stewed morogo' },
+    { id: 'drying', name: 'Drying', body: 'Removing water so food keeps for months without a fridge. Most of the protein, fibre and minerals stay; some vitamin C is lost.', example: 'Dried beans, mopane worms, dried morogo' },
+    { id: 'fermentation', name: 'Fermentation', body: 'Friendly microbes change the food and give it a sour taste. It can make some minerals easier to absorb and helps food keep. Always cook fermented porridge until it boils.', example: 'Ting (fermented mabele porridge), amasi' },
+  ],
+  sections: [
+    {
+      id: 'whole-refined',
+      title: 'Whole grains and refined grains',
+      body: 'A whole grain keeps all three parts. A refined grain keeps mainly the endosperm: white rice, white flour, cake flour and super maize meal. Refining makes food paler, softer and longer-lasting, but takes away most of the fibre and much of the vitamins and minerals.',
+    },
+    {
+      id: 'milling',
+      title: 'What happens in milling and refining',
+      body: 'Milling grinds the grain. Whole-grain meal keeps everything that was ground. Refining then sifts or polishes off the bran and germ. South African maize meal shows the steps: unsifted meal keeps the most, then sifted, special and super, which is the most refined.',
+    },
+    {
+      id: 'nutrients',
+      title: 'How processing changes fibre and nutrients',
+      body: 'Removing bran and germ removes most of the fibre, which is not added back. By law, refined maize meal and white bread flour are fortified with some vitamins and minerals, which replaces part of what was lost. Some processing helps: cooking makes starch and protein easier to digest, fermentation (as in ting) can make minerals easier to absorb, and freezing keeps vegetables\' vitamins.',
+    },
+    {
+      id: 'levels',
+      title: 'From minimally processed to extensively processed',
+      body: 'Food can be ordered by how much has been done to it. The further along, the more likely it is to have lost fibre and gained sugar, salt, fat or additives. Processing is not bad in itself; what matters is what was taken away and what was added.',
+    },
+    {
+      id: 'added',
+      title: 'What added ingredients do',
+      body: 'Added sugars (sugar, glucose syrup, dextrose) add sweetness and energy without other nutrients. Maltodextrin is a starch broken down into a fine powder; it thickens and bulks up powders such as instant porridge and is digested very quickly. Flavourants and colourants make a product taste and look like more than it contains. Emulsifiers and thickeners hold mixtures together. Preservatives and extra salt make food last longer.',
+    },
+  ],
+  levels: [
+    { id: 'whole', name: 'Unprocessed or minimally processed', examples: 'Fresh vegetables and fruit, eggs, fresh meat and fish, dried beans, whole-grain mabele, plain oats, frozen vegetables' },
+    { id: 'culinary', name: 'Cooking ingredients', examples: 'Oil, salt, sugar, butter: used in small amounts to cook whole foods' },
+    { id: 'processed', name: 'Processed foods', examples: 'Tinned pilchards and beans, simple bread, cheese: whole foods with salt, sugar or oil added' },
+    { id: 'extensive', name: 'Extensively processed products', examples: 'Instant flavoured porridge, polony, viennas, crisps, fizzy drinks: many ingredients, often with sugar, maltodextrin, flavourants, colourants and preservatives' },
+  ],
+  example: {
+    title: 'Example: three kinds of mabele',
+    rows: [
+      { id: 'whole', name: '100% whole-grain mabele meal', ingredients: 'Whole-grain sorghum', note: 'The whole kernel, milled. All the fibre, B vitamins and minerals.' },
+      { id: 'refined', name: 'Refined sorghum meal', ingredients: 'Sorghum meal (sifted)', note: 'Much of the bran and germ sifted out: paler, less fibre and fewer minerals.' },
+      { id: 'instant', name: 'Instant flavoured sorghum porridge', ingredients: 'Sorghum flour, sugar, maltodextrin, flavourant, salt, colourant', note: 'Pre-cooked and dried, with sugar and other ingredients added. Quick, but more expensive per serving and less nourishing.' },
+    ],
+  },
+};
+
+/** Cooking safely: internal temperatures and the basic rules. */
+export const COOK_SAFELY = {
+  title: 'Cook safely',
+  intro:
+    'Cooking time and colour are not reliable signs that food is safe. A simple food thermometer pushed into the thickest part is. These are the minimum internal temperatures.',
+  temps: [
+    { id: 'poultry', food: 'Chicken, including livers, gizzards, hearts and feet', temp: '75 °C' },
+    { id: 'mince', food: 'Mince, sausages and meatballs (beef, mutton, goat, venison)', temp: '71 °C' },
+    { id: 'offal', food: 'Beef or ox liver, kidney and heart', temp: '71 °C' },
+    { id: 'whole-cuts', food: 'Whole cuts of beef, mutton, goat and venison (then rest 3 minutes)', temp: '63 °C' },
+    { id: 'fish', food: 'Fish (the flesh turns opaque and flakes easily)', temp: '63 °C' },
+    { id: 'eggs', food: 'Egg dishes (white and yolk firm)', temp: '71 °C' },
+    { id: 'leftovers', food: 'Reheated leftovers, stews and mogodu (steaming hot all through)', temp: '75 °C' },
+  ],
+  rules: [
+    { id: 'clean', title: 'Keep clean', body: 'Wash your hands, boards and knives with soap and hot water before and after handling raw meat, chicken or fish.' },
+    { id: 'separate', title: 'Keep raw and cooked apart', body: 'Use a separate board for raw meat, and do not rinse raw chicken: splashes spread germs.' },
+    { id: 'cook', title: 'Cook thoroughly', body: 'Cook to the temperatures above. Boil dried beans hard for 10 minutes. Always cook fermented porridge until it boils.' },
+    { id: 'chill', title: 'Cool quickly', body: 'Refrigerate leftovers within 2 hours (rice within 1 hour), and eat them within 2 days.' },
+    { id: 'water', title: 'Use safe water', body: 'Use safe, clean water for cooking, washing vegetables and fermenting.' },
+  ],
+};
+
 export const LABEL_GUIDE = {
   title: 'Learn to read the label',
   intro:
@@ -907,22 +1038,27 @@ export const LABEL_GUIDE = {
     {
       id: 'order',
       title: 'Ingredients are listed from most to least',
-      body: 'The first three ingredients make up most of the product. If sugar or a refined flour is among them, it is a main ingredient.',
+      body: 'Ingredients are generally listed from the ingredient used in the greatest amount to the ingredient used in the smallest amount. Pay attention to the ingredients listed first, as they make up a larger proportion of the product. Consider the full ingredient list and nutritional information when assessing a product.',
     },
     {
       id: 'sugar',
       title: 'Sugar has many names',
-      body: 'Sucrose, glucose, glucose syrup, fructose, dextrose, maltodextrin, invert sugar, molasses, honey and fruit juice concentrate are all added sugars.',
+      body: 'Sucrose, glucose, glucose syrup, fructose, dextrose, invert sugar, molasses, honey and fruit juice concentrate are all added sugars.',
+    },
+    {
+      id: 'maltodextrin',
+      title: 'Maltodextrin',
+      body: 'Maltodextrin is a carbohydrate made from starch. It is used in some processed foods to provide bulk, improve texture or act as a thickener. It is rapidly digested and can affect blood glucose levels.',
     },
     {
       id: 'additives',
       title: 'Spot the additives',
-      body: 'Colourants (such as tartrazine, E102), flavourings ("flavourant", "nature-identical"), preservatives (such as sodium benzoate, E211, or sodium nitrite, E250) and flavour enhancers (MSG, E621) are signs of a more processed food.',
+      body: 'Food additives have different purposes, including colouring and preservation. Their presence does not automatically mean a product is harmful.',
     },
     {
       id: 'per100',
       title: 'Compare using the "per 100 g" column',
-      body: 'As a rule of thumb, more than 22.5 g of sugar per 100 g is high and 5 g or less is low. More than 600 mg of sodium per 100 g is high and 120 mg or less is low.',
+      body: 'Use the "per 100 g" column to compare products. Labels may show sodium, salt or both: they are different measurements. Salt (in grams) is about 2.5 times the sodium (in grams).',
     },
     {
       id: 'short',
@@ -935,6 +1071,24 @@ export const LABEL_GUIDE = {
       body: 'Words such as "natural", "farm-style", "lite" or "healthy" on the front do not tell you what is inside. Check the back.',
     },
   ],
+  /** Shown under "Spot the additives". */
+  additives: [
+    { code: 'E102', name: 'Tartrazine', body: 'Yellow food colouring.' },
+    { code: 'E211', name: 'Sodium benzoate', body: 'Preservative used to prevent the growth of certain microorganisms.' },
+    { code: 'E250', name: 'Sodium nitrite', body: 'Preservative used in certain cured meat products.' },
+  ],
+  /**
+   * Per 100 g of food, from the UK Food Standards Agency / Department of Health
+   * front-of-pack labelling guidance (2016). Sodium is the salt figure divided
+   * by 2.5. Awaiting confirmation by a registered dietitian.
+   */
+  thresholds: [
+    { id: 'sugar', nutrient: 'Total sugars', high: 'more than 22.5 g', low: '5 g or less' },
+    { id: 'salt', nutrient: 'Salt', high: 'more than 1.5 g', low: '0.3 g or less' },
+    { id: 'sodium', nutrient: 'Sodium', high: 'more than 600 mg (0.6 g)', low: '120 mg (0.12 g) or less' },
+  ],
+  thresholdSource:
+    'Source: UK Food Standards Agency and Department of Health, Guide to creating a front of pack nutrition label (2016). A guide, not a rule; awaiting confirmation by a registered dietitian.',
 };
 
 /** Simple meals for "What can I make with what I have?" */

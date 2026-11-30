@@ -16,8 +16,27 @@ export type HealthFocus = 'blood-pressure' | 'diabetes' | 'inflammation' | 'gut-
 /** Whether a food suits adding weight (energy dense) or losing it (filling per calorie). */
 export type WeightGoal = 'weight-gain' | 'weight-loss';
 
-/** ABO blood group, for the blood type eating framework. */
-export type BloodType = 'O' | 'A' | 'B' | 'AB';
+/**
+ * Nutritional groups a food contributes to. A food can belong to several
+ * (beans give protein, carbohydrate and fibre), so filters match any of them.
+ */
+export type NutrientTag =
+  | 'protein'
+  | 'carbohydrate'
+  | 'fibre'
+  | 'healthy-fat'
+  | 'omega-3'
+  | 'iron'
+  | 'calcium'
+  | 'vitamin-a'
+  | 'vitamin-c';
+
+/**
+ * Allergens and intolerances a food contains or may contain. 'gluten-risk'
+ * marks foods that are gluten-free by nature but often cross-contaminated
+ * (oats) or may contain wheat (some curry powders).
+ */
+export type Allergen = 'peanut' | 'egg' | 'fish' | 'gluten-risk';
 
 /** A minimal one-pot preparation for a single shelf food: what to buy alongside it, and how to cook it. */
 export interface SimplePrep {
@@ -47,14 +66,35 @@ export interface FoodItem {
   healthFocus: HealthFocus[];
   /** Weight goals this food supports. Can be both. */
   weightGoal: WeightGoal[];
-  /** Blood types this food is favoured or neutral for under the blood type diet. */
-  bloodTypes: BloodType[];
+  /** Every shelf category the food belongs to; the first is its main one. */
+  categories: FoodCategory[];
+  /** Nutritional groups it contributes to (for the nutrient filter). */
+  nutrientTags: NutrientTag[];
+  /** Allergens it contains or may contain. */
+  contains: Allergen[];
+  /** Comes from an animal (excluded by the plant-based filter). */
+  animalFood: boolean;
+  /**
+   * Nutrition per serving. The serving is defined to match this food's own
+   * recipe (simplePrep amount divided by its servings) and the pack's
+   * servingsPerPack. Values are approximate, from standard food composition
+   * tables (USDA FoodData Central), and await dietitian review.
+   */
   keyNutrients: {
-    protein: string;
-    fiber: string;
+    /** What one serving is, e.g. "60 g dry beans (about 1 cup cooked)". */
+    serving: string;
     caloriesPerServing: number;
+    protein: string;
+    carbs: string;
+    fiber: string;
     micronutrient: string;
   };
+  /** One plain sentence on what the nutrients do in the body. */
+  nutrientRoles: string;
+  /** Food-safety guidance for preparing it, where relevant. */
+  foodSafety?: string;
+  /** Matching card in the Natural Food Provision Guide, for "learn more". */
+  guideId?: string;
   storageAdvice: string;
   /** A simple way to actually cook this food, shown on the shelf card. */
   simplePrep: SimplePrep;

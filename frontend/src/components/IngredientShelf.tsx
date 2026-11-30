@@ -5,15 +5,20 @@ import {
   CurrencyCode,
   HealthFocus,
   WeightGoal,
-  BloodType,
+  NutrientTag,
 } from '../types';
 import { FOOD_DATABASE } from '../data/foodDatabase';
 import { formatPrice } from '../utils/currency';
 import { useT } from '../i18n/useTranslation';
-import { Plus, Check, ChevronDown, ChevronUp, Filter, Leaf, HeartPulse, CookingPot } from 'lucide-react';
+import { Plus, Check, ChevronDown, ChevronUp, Filter, Leaf, HeartPulse, CookingPot, ArrowDownUp, BookOpen, ShieldAlert, Info } from 'lucide-react';
 import { PriceNote } from './PriceNote';
 
-/** Condition filters, with the reason the tagged foods help. */
+/**
+ * Health concerns. The tagged foods fit eating patterns with good evidence
+ * (DASH, Mediterranean-style, higher fibre); the wording says so and never
+ * claims a food treats, prevents or reverses a condition. Awaiting review by
+ * a registered dietitian, like the rest of the nutrition content.
+ */
 const HEALTH_FOCUS_OPTIONS: {
   id: HealthFocus;
   label: string;
@@ -23,25 +28,25 @@ const HEALTH_FOCUS_OPTIONS: {
     id: 'blood-pressure',
     label: 'High blood pressure',
     rationale:
-      'Potassium, magnesium and nitrate-rich foods that support healthy blood pressure, and seasoning that lets you cook with less salt.',
+      'Eating patterns such as DASH, rich in vegetables, legumes, whole grains and fish and low in salt, are commonly recommended for people with high blood pressure. These foods fit that pattern. No single food treats high blood pressure; keep taking any medicine you are prescribed.',
   },
   {
     id: 'diabetes',
     label: 'Diabetes',
     rationale:
-      'Low-glycaemic staples and proteins that release energy slowly instead of spiking blood sugar.',
+      'Legumes, whole grains, non-starchy vegetables and protein foods, in sensible portions, are commonly included in eating plans for people with diabetes. Portion size matters as much as the food. Follow your clinic or dietitian, especially if you use insulin or tablets.',
   },
   {
     id: 'inflammation',
     label: 'Inflammation',
     rationale:
-      'Omega-3 fats, polyphenols and carotenoids — the compounds most consistently linked to lower inflammation.',
+      'Eating patterns rich in oily fish, vegetables, legumes and whole grains, such as the Mediterranean pattern, are often recommended as part of a balanced diet. No single food reduces inflammation.',
   },
   {
     id: 'gut-health',
-    label: 'Gut issues',
+    label: 'Gut health',
     rationale:
-      'Prebiotic and soluble fibre that feeds good gut bacteria and keeps digestion regular.',
+      'Fibre from legumes, whole grains and vegetables supports normal digestive function. Add fibre slowly and drink water. If you have IBS or another diagnosed gut condition, some of these foods (such as beans and onions) can make symptoms worse; ask a dietitian.',
   },
 ];
 
@@ -55,23 +60,52 @@ const WEIGHT_GOAL_OPTIONS: {
     id: 'weight-gain',
     label: 'Weight gain',
     rationale:
-      'Energy-dense staples, fats and protein that make it easy to add calories without eating huge volumes.',
+      'Energy-dense foods such as peanut butter, oil, staples and protein foods make it easier to eat more energy without very large meals.',
   },
   {
     id: 'weight-loss',
     label: 'Weight loss',
     rationale:
-      'High fibre and protein for the fewest calories — foods that fill you up rather than fill you out.',
+      'Foods high in fibre and protein and low in kilojoules help you feel full. Lasting change depends on your whole diet and activity, not on single foods.',
   },
 ];
 
-/** Blood type filters. See the note rendered beneath them on the evidence for this. */
-const BLOOD_TYPE_OPTIONS: { id: BloodType; label: string }[] = [
-  { id: 'O', label: 'Type O' },
-  { id: 'A', label: 'Type A' },
-  { id: 'B', label: 'Type B' },
-  { id: 'AB', label: 'Type AB' },
+/**
+ * Dietary needs: preferences, allergies and intolerances. Each one removes
+ * foods that do not fit. (This replaces the earlier blood type filter, for
+ * which there is no good scientific evidence.)
+ */
+type DietaryNeed = 'plant-based' | 'no-peanut' | 'no-egg' | 'no-fish' | 'gluten-free';
+const DIETARY_NEED_OPTIONS: { id: DietaryNeed; label: string; excludes: (f: FoodItem) => boolean }[] = [
+  { id: 'plant-based', label: 'Plant-based', excludes: (f) => f.animalFood },
+  { id: 'no-peanut', label: 'Peanut allergy', excludes: (f) => f.contains.includes('peanut') },
+  { id: 'no-egg', label: 'Egg allergy', excludes: (f) => f.contains.includes('egg') },
+  { id: 'no-fish', label: 'Fish allergy', excludes: (f) => f.contains.includes('fish') },
+  { id: 'gluten-free', label: 'Gluten-free', excludes: (f) => f.contains.includes('gluten-risk') },
 ];
+
+/** Nutrient focus: a food can count under several (beans: protein, carbohydrate, fibre, iron). */
+const NUTRIENT_OPTIONS: { id: NutrientTag; label: string }[] = [
+  { id: 'protein', label: 'High Protein' },
+  { id: 'carbohydrate', label: 'Carbohydrate (energy)' },
+  { id: 'fibre', label: 'High Fiber' },
+  { id: 'healthy-fat', label: 'Healthy Fats' },
+  { id: 'omega-3', label: 'Omega-3 fats' },
+  { id: 'iron', label: 'Iron & Blood Health' },
+  { id: 'calcium', label: 'Calcium' },
+  { id: 'vitamin-a', label: 'Vitamin A' },
+  { id: 'vitamin-c', label: 'Vitamin C' },
+];
+
+/** Short, general explanations of what key nutrients do (client wording, final prototype review). */
+const NUTRIENT_FUNCTIONS: [string, string][] = [
+  ['Protein', 'contributes to growth and maintenance of body tissues.'],
+  ['Fibre', 'supports normal digestive function.'],
+  ['Iron', 'contributes to haemoglobin formation and oxygen transport.'],
+  ['Folate', 'contributes to normal cell growth and function.'],
+];
+
+const costPerServing = (f: FoodItem) => f.unitCostZar / f.servingsPerPack;
 
 /** A labelled row of single-select chips. Clicking the active chip clears it. */
 const FilterGroup: React.FC<{
@@ -121,6 +155,8 @@ interface IngredientShelfProps {
   onAddToShoppingList: (food: FoodItem) => void;
   savedItemIds: Set<string>;
   currentBudgetZar: number;
+  /** Opens a food's card in the Natural Food Provision Guide. */
+  onOpenGuide?: (guideId: string) => void;
 }
 
 export const IngredientShelf: React.FC<IngredientShelfProps> = ({
@@ -128,6 +164,7 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
   onAddToShoppingList,
   savedItemIds,
   currentBudgetZar,
+  onOpenGuide,
 }) => {
   const t = useT();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -136,21 +173,33 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
   const [nutrientFocus, setNutrientFocus] = useState<string>('all');
   const [healthFocus, setHealthFocus] = useState<HealthFocus | null>(null);
   const [weightGoal, setWeightGoal] = useState<WeightGoal | null>(null);
-  const [bloodType, setBloodType] = useState<BloodType | null>(null);
+  const [dietaryNeeds, setDietaryNeeds] = useState<Set<DietaryNeed>>(new Set());
+  const [sortBy, setSortBy] = useState<'suggested' | 'cost'>('suggested');
 
   const activeHealthOption = HEALTH_FOCUS_OPTIONS.find((o) => o.id === healthFocus) || null;
   const activeWeightOption = WEIGHT_GOAL_OPTIONS.find((o) => o.id === weightGoal) || null;
-  const hasPersonalFilter = Boolean(healthFocus || weightGoal || bloodType);
+  const hasPersonalFilter = Boolean(healthFocus || weightGoal || dietaryNeeds.size);
 
   const clearPersonalFilters = () => {
     setHealthFocus(null);
     setWeightGoal(null);
-    setBloodType(null);
+    setDietaryNeeds(new Set());
   };
 
-  // Filter foods
+  const toggleNeed = (id: DietaryNeed) =>
+    setDietaryNeeds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const fitsNeeds = (food: FoodItem) =>
+    !DIETARY_NEED_OPTIONS.some((o) => dietaryNeeds.has(o.id) && o.excludes(food));
+
+  // Filter foods. Categories and nutrient groups match any the food belongs to.
   const filteredFoods = FOOD_DATABASE.filter((food) => {
-    if (selectedCategory !== 'all' && food.category !== selectedCategory) {
+    if (selectedCategory !== 'all' && !food.categories.includes(selectedCategory as FoodItem['category'])) {
       return false;
     }
     if (healthFocus && !food.healthFocus.includes(healthFocus)) {
@@ -159,20 +208,14 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
     if (weightGoal && !food.weightGoal.includes(weightGoal)) {
       return false;
     }
-    if (bloodType && !food.bloodTypes.includes(bloodType)) {
+    if (!fitsNeeds(food)) {
       return false;
     }
-    if (nutrientFocus === 'high-protein' && !food.nutritionHighlights.some((h) => h.toLowerCase().includes('protein'))) {
-      return false;
-    }
-    if (nutrientFocus === 'high-fiber' && !food.nutritionHighlights.some((h) => h.toLowerCase().includes('fiber'))) {
-      return false;
-    }
-    if (nutrientFocus === 'iron' && !food.nutritionHighlights.some((h) => h.toLowerCase().includes('iron'))) {
+    if (nutrientFocus !== 'all' && !food.nutrientTags.includes(nutrientFocus as NutrientTag)) {
       return false;
     }
     return true;
-  });
+  }).sort((a, b) => (sortBy === 'cost' ? costPerServing(a) - costPerServing(b) : 0));
 
   // Render real food photography or stylized visual representation
   const renderFoodGraphic = (food: FoodItem) => {
@@ -268,6 +311,12 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
               {t('Wholesome ingredients that offer the highest nutritional return per currency unit.')}
             </p>
             <PriceNote currency={currency} />
+            <p className="flex gap-1.5 text-[11px] text-[#7b8370] max-w-xl leading-relaxed">
+              <Info className="w-3.5 h-3.5 shrink-0 mt-px" />
+              <span>
+                {t('Nutrition values are approximate, for the serving shown on each card, from standard food composition tables (USDA FoodData Central). Varieties and brands differ, so the product label is the best guide. Awaiting review by a registered dietitian.')}
+              </span>
+            </p>
           </div>
 
           {/* Filter Bar */}
@@ -302,9 +351,26 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
                 className="bg-transparent focus:outline-none cursor-pointer font-semibold"
               >
                 <option value="all">{t('Nutrient Focus: Any')}</option>
-                <option value="high-protein">{t('High Protein')}</option>
-                <option value="high-fiber">{t('High Fiber')}</option>
-                <option value="iron">{t('Iron & Blood Health')}</option>
+                {NUTRIENT_OPTIONS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {t(o.label)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Budget: sort by cost per serving */}
+            <div className="flex items-center gap-1.5 bg-white border border-[#e9dfc8] px-3 py-1.5 rounded-lg text-xs font-medium text-[#2f4026]">
+              <ArrowDownUp className="w-3.5 h-3.5 text-[#4e6b3e]" />
+              <label htmlFor="sort-select" className="sr-only">{t('Sort')}</label>
+              <select
+                id="sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'suggested' | 'cost')}
+                className="bg-transparent focus:outline-none cursor-pointer font-semibold"
+              >
+                <option value="suggested">{t('Suggested order')}</option>
+                <option value="cost">{t('Lowest cost per serving')}</option>
               </select>
             </div>
           </div>
@@ -326,6 +392,10 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
               </button>
             )}
           </div>
+
+          <p className="text-xs text-[#5a6b4f] leading-relaxed">
+            {t('Explore foods that contain nutrients relevant to different nutritional needs. These filters are intended for general food education and do not diagnose, treat or manage medical conditions.')}
+          </p>
 
           <FilterGroup
             legend={t('Health concern')}
@@ -353,18 +423,38 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
             onSelect={(id) => setWeightGoal(id as WeightGoal | null)}
           />
 
-          <FilterGroup
-            legend={t('Blood type')}
-            t={t}
-            columns="grid-cols-4"
-            options={BLOOD_TYPE_OPTIONS.map((o) => ({
-              id: o.id,
-              label: o.label,
-              count: FOOD_DATABASE.filter((f) => f.bloodTypes.includes(o.id)).length,
-            }))}
-            selected={bloodType}
-            onSelect={(id) => setBloodType(id as BloodType | null)}
-          />
+          <fieldset>
+            <legend className="text-[11px] font-bold uppercase tracking-wider text-[#7b8370] pb-2">
+              {t('Dietary needs and allergies')}
+            </legend>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              {DIETARY_NEED_OPTIONS.map((o) => {
+                const on = dietaryNeeds.has(o.id);
+                const count = FOOD_DATABASE.filter((f) => !o.excludes(f)).length;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => toggleNeed(o.id)}
+                    aria-pressed={on}
+                    className={`px-3 py-3 rounded-xl text-xs font-semibold text-center transition-colors cursor-pointer border ${
+                      on
+                        ? 'bg-[#4e6b3e] border-[#4e6b3e] text-white'
+                        : 'bg-[#fdfaf3] border-[#ece2cc] text-[#2f4026] hover:bg-[#eef3e3] hover:border-[#d4dfc6]'
+                    }`}
+                  >
+                    <span className="flex items-center justify-center gap-1 leading-snug">
+                      {on && <Check className="w-3 h-3" />}
+                      {t(o.label)}
+                    </span>
+                    <span className={`block text-[10px] font-medium mt-0.5 ${on ? 'text-white/70' : 'text-[#7b8370]'}`}>
+                      {count} {t('foods')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
           {(activeHealthOption || activeWeightOption) && (
             <div className="space-y-2">
@@ -387,12 +477,28 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
             </div>
           )}
 
-          {bloodType && (
+          {dietaryNeeds.size > 0 && (
             <p className="text-xs text-[#5a6b4f] leading-relaxed bg-[#f2e9d6] border border-[#e9dfc8] rounded-lg p-3">
-              <span className="font-semibold text-[#2f4026]">{t('About blood type eating:')} </span>
-              {t('These groupings follow the popular blood type diet. Controlled studies have not found that blood group changes how your body responds to a diet, so treat this as a preference filter rather than a medical one — the health concern and weight goal filters rest on firmer evidence.')}
+              {t('Always read the label: products can contain, or be cross-contaminated with, allergens. Oats and some curry powders are left out of gluten-free unless the pack says gluten-free. These filters do not replace medical advice.')}
             </p>
           )}
+
+          {healthFocus && (
+            <p className="text-[11px] text-[#7b8370] leading-relaxed">
+              {t('These groupings are general and still awaiting review by a registered dietitian. They do not treat, prevent or reverse any condition.')}
+            </p>
+          )}
+
+          <details className="text-xs text-[#5a6b4f] bg-[#fdfaf3] border border-[#e9dfc8] rounded-lg">
+            <summary className="px-3 py-2 font-semibold text-[#2f4026] cursor-pointer">{t('What these nutrients do')}</summary>
+            <ul className="px-3 pb-3 space-y-1 leading-relaxed">
+              {NUTRIENT_FUNCTIONS.map(([name, role]) => (
+                <li key={name}>
+                  <span className="font-semibold text-[#2f4026]">{t(name)}:</span> {t(role)}
+                </li>
+              ))}
+            </ul>
+          </details>
 
           <p className="text-[10px] text-[#7b8370] leading-relaxed">
             {t('General nutrition guidance only — not medical advice. Check with a clinician before changing your diet, especially if you take medication.')}
@@ -438,17 +544,55 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
                       <div className="text-[11px] text-[#7b8370]">
                         {t(food.packSize)}
                       </div>
+                      <div className="text-[11px] font-semibold text-[#4e6b3e]">
+                        {formatPrice(costPerServing(food), currency)} {t('per serving')}
+                      </div>
                     </div>
                     <span className="text-[11px] font-semibold text-[#4e6b3e] bg-[#eef3e3] px-2 py-0.5 rounded">
                       {t(food.badge)}
                     </span>
                   </div>
 
-                  {/* Nutrition micro-metrics */}
-                  <div className="bg-[#fdfaf3] p-2.5 rounded-lg text-[11px] text-[#3e5531] flex items-center justify-between">
-                    <span>{t('Protein')}: <strong>{t(food.keyNutrients.protein)}</strong></span>
-                    <span>{t('Fiber')}: <strong>{t(food.keyNutrients.fiber)}</strong></span>
-                    <span><strong>{t(food.keyNutrients.micronutrient)}</strong></span>
+                  {/* Nutrition per serving, with its basis */}
+                  <div className="bg-[#fdfaf3] p-2.5 rounded-lg text-[11px] text-[#3e5531] space-y-2">
+                    <p className="text-[10px] text-[#7b8370]">
+                      <span className="font-bold uppercase tracking-wider">{t('Per serving')}:</span>{' '}
+                      {t(food.keyNutrients.serving)}
+                    </p>
+                    <div className="grid grid-cols-4 gap-1 text-center">
+                      {[
+                        [t('Energy'), `${food.keyNutrients.caloriesPerServing} kcal`, `${Math.round((food.keyNutrients.caloriesPerServing * 4.184) / 5) * 5} kJ`],
+                        [t('Protein'), food.keyNutrients.protein],
+                        [t('Carbs'), food.keyNutrients.carbs],
+                        [t('Fiber'), t(food.keyNutrients.fiber)],
+                      ].map(([label, value, sub]) => (
+                        <div key={label} className="bg-white rounded-md border border-[#ece2cc] px-1 py-1.5">
+                          <div className="text-[9px] uppercase tracking-wide text-[#7b8370]">{label}</div>
+                          <div className="font-bold text-[#2f4026] tabular-nums">{value}</div>
+                          {sub && <div className="text-[9px] text-[#7b8370] tabular-nums">{sub}</div>}
+                        </div>
+                      ))}
+                    </div>
+                    <p>
+                      <strong>{t(food.keyNutrients.micronutrient)}</strong>
+                    </p>
+                  </div>
+
+                  {/* What the nutrients do: brief, the guide has the full story */}
+                  <div className="text-[11px] text-[#3e5531] leading-relaxed space-y-1">
+                    <p>
+                      <span className="font-bold text-[#2f4026]">{t('What it does for you')}:</span>{' '}
+                      {t(food.nutrientRoles)}
+                    </p>
+                    {food.guideId && onOpenGuide && (
+                      <button
+                        onClick={() => onOpenGuide(food.guideId!)}
+                        className="inline-flex items-center gap-1 font-semibold text-[#4e6b3e] hover:text-[#2f4026] underline underline-offset-2 cursor-pointer py-1"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        {t('Learn more in the Natural Food Provision Guide')}
+                      </button>
+                    )}
                   </div>
 
                   {/* Action row matching screenshot: "+ Save food idea" / "Added" */}
@@ -523,6 +667,15 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
                           </ul>
                         </div>
 
+                        {food.foodSafety && (
+                          <p className="flex gap-1.5 text-[11px] text-[#8a4b20] bg-[#fdf4ec] border border-[#efd8c3] rounded-md p-2 leading-relaxed">
+                            <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-px" />
+                            <span>
+                              <span className="font-bold">{t('Food safety')}:</span> {t(food.foodSafety)}
+                            </span>
+                          </p>
+                        )}
+
                         <div className="space-y-1.5">
                           <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#7b8370]">
                             {t('Directions')}
@@ -590,7 +743,7 @@ export const IngredientShelf: React.FC<IngredientShelfProps> = ({
                 ? ` — currently ${[
                     activeHealthOption ? t(activeHealthOption.label) : null,
                     activeWeightOption ? t(activeWeightOption.label) : null,
-                    bloodType ? `${t('Blood type')} ${bloodType}` : null,
+                    ...DIETARY_NEED_OPTIONS.filter((o) => dietaryNeeds.has(o.id)).map((o) => t(o.label)),
                   ]
                     .filter(Boolean)
                     .join(', ')}`

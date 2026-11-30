@@ -241,7 +241,7 @@ export const PostCard: React.FC<PostCardProps> = ({
       {/* Attachment band, in the slot a link preview occupies on a social post */}
       <div className="bg-[#f3eee1] border-y border-[#e4dac2] px-3.5 py-2.5">
         <div className="text-[10px] font-bold uppercase tracking-wider text-[#8a9a7c] font-numeric tabular-nums">
-          {formatPrice(post.costPerServingZar, currency)} {t('per serving')} · {t('Serves')}{' '}
+          ≈ {formatPrice(post.costPerServingZar, currency)} {t('per serving')} · {t('Serves')}{' '}
           {post.servings}
           {post.cookTime && ` · ${post.cookTime}`}
         </div>

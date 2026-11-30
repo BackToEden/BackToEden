@@ -21,6 +21,15 @@ import { useT } from '../i18n/useTranslation';
 import { PostComposer } from './PostComposer';
 import { Avatar, PostCard } from './PostCard';
 
+/** Basic community guidelines (final prototype review). */
+const COMMUNITY_GUIDELINES = [
+  'Be kind and respectful. Everyone is learning, and every household budget is different.',
+  'Share your own recipes and photos, or give credit to where they came from.',
+  'Do not post medical advice or claims that a food cures, treats or prevents a disease.',
+  'No advertising, spam, hateful or offensive content.',
+  'Use Report on any post that breaks these guidelines. Moderators review every report and can remove content.',
+];
+
 interface CommunityFeedProps {
   user: UserProfile;
   currency: CurrencyCode;
@@ -357,6 +366,22 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
           <p className="text-sm text-[#4e6b3e]">
             {t('Share a recipe that worked for your household, and see what others cook on a budget.')}
           </p>
+        </div>
+
+        {/* Welcome (client wording, final prototype review) */}
+        <div className="rounded-2xl bg-white border border-[#e9dfc8] p-4 sm:p-5 space-y-1.5">
+          <p className="font-bold text-[#2f4026]">{t('Welcome to the Community Kitchen!')}</p>
+          <p className="text-sm text-[#4e6b3e] leading-relaxed">
+            {t("Share affordable meals, practical recipes and ideas that work in your household. You don't need expensive ingredients or professional food photographs. Share what you cook, discover what others are making and learn together.")}
+          </p>
+          <details className="pt-1">
+            <summary className="text-sm font-semibold text-[#2f4026] cursor-pointer">{t('Community guidelines')}</summary>
+            <ul className="list-disc pl-5 pt-2 space-y-1 text-xs text-[#5a6b4f] leading-relaxed">
+              {COMMUNITY_GUIDELINES.map((line) => (
+                <li key={line}>{t(line)}</li>
+              ))}
+            </ul>
+          </details>
         </div>
 
         {notice && (

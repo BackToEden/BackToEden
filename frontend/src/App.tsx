@@ -37,7 +37,7 @@ import { AccountPage } from './components/AccountPage';
 
 const INITIAL_SHOPPING_ITEMS: ShoppingItem[] = [
   { id: 'item-1', name: 'Dried Sugar Beans (1kg)', category: 'Proteins', priceZar: 28, quantity: 1, checked: false, note: 'High plant protein & iron' },
-  { id: 'item-2', name: 'Maize Meal / Pap (2.5kg)', category: 'Staples', priceZar: 34, quantity: 1, checked: false, note: 'Household staple' },
+  { id: 'mabele-meal', name: '100% Whole-Grain Mabele (Sorghum) Meal (1kg bag)', category: 'Staple', priceZar: 32, quantity: 1, checked: false, note: 'Whole grain' },
   { id: 'item-3', name: 'Fresh Seasonal Spinach / Morogo', category: 'Produce', priceZar: 16, quantity: 2, checked: false, note: 'Rich in Vitamin A & Iron' },
   { id: 'item-4', name: 'Brown Lentils (500g)', category: 'Proteins', priceZar: 19.5, quantity: 1, checked: false, note: 'Quick cooking no-soak pulse' },
   { id: 'item-5', name: 'Crisp Green Cabbage (Whole head)', category: 'Produce', priceZar: 15, quantity: 1, checked: false, note: 'High volume vitamin C' },
@@ -112,6 +112,9 @@ export default function App() {
     window.addEventListener(AUTH_EXPIRED_EVENT, expire);
     return () => window.removeEventListener(AUTH_EXPIRED_EVENT, expire);
   }, []);
+
+  // A guide card to open when arriving from the Ingredient Shelf's "learn more".
+  const [guideFoodId, setGuideFoodId] = useState<string | null>(null);
 
   // Sidebar visibility & active section
   // The community feed is the landing view: signing in should drop you
@@ -357,7 +360,8 @@ export default function App() {
       note: `For ${recipeTitle}`,
     }));
 
-    const updated = [...shoppingItems];
+    // Copy each item so the previous list in state is never changed in place.
+    const updated = shoppingItems.map((it) => ({ ...it }));
     for (const newItem of newItems) {
       const existing = updated.find(
         (it) => it.name.toLowerCase() === newItem.name.toLowerCase()
@@ -495,6 +499,8 @@ export default function App() {
           {/* Natural Food Provision Guide: food cards, meal finder, swaps, labels */}
           {activeSection === 'provision' && (
           <ProvisionGuide
+            openFoodId={guideFoodId}
+            onOpenedFood={() => setGuideFoodId(null)}
             groceryNames={new Set(shoppingItems.map((i) => i.name.toLowerCase()))}
             onAddToGroceryList={(name, category) =>
               handleAddItem({ name, category, priceZar: 0, quantity: 1, checked: false, note: 'Natural Food Provision Guide' })
@@ -522,6 +528,10 @@ export default function App() {
             onAddToShoppingList={handleAddFoodFromShelf}
             savedItemIds={savedItemIds}
             currentBudgetZar={budgetZar}
+            onOpenGuide={(guideId) => {
+              setGuideFoodId(guideId);
+              handleNavigate('provision');
+            }}
           />
           )}
 

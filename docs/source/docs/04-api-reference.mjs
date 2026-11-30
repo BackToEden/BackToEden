@@ -211,7 +211,7 @@ FastingSession = { "id", "scheduleId", "targetHours", "startedAt",
 ${ep('POST', '/api/fasting/start', 'M', 'Starts a fast. startedAt may be in the past (when the person last ate).', {
   body: '{ "scheduleId": "16-8", "targetHours": 16, "startedAt": 1763500000000 }   // startedAt optional',
   resp: '{ "session": FastingSession }',
-  rules: 'targetHours is clamped to 4 to 48 (quarter hours). startedAt is clamped to the last 48 hours and never in the future. Only one fast can run at a time.',
+  rules: 'targetHours is clamped to 4 to 16 (quarter hours). startedAt is clamped to the last 48 hours and never in the future. Only one fast can run at a time.',
   errors: '409 a fast is already running.',
 })}
 ${ep('POST', '/api/fasting/stop', 'M', 'Ends the running fast and records it.', { body: '{ "note": "Felt good" }   // optional', resp: '{ "session": FastingSession }', errors: '404 no fast running.' })}

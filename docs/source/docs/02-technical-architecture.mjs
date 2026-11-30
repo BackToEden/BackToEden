@@ -117,7 +117,7 @@ ${table(['Folder', 'Contents'], [
   ['<code>backend/src/cli</code>', '<code>set-password</code>: sets a moderator password or resets anyone\'s. <code>set-premium</code>: gives or removes complimentary Premium.'],
   ['<code>backend/test</code>', 'Automated tests (34 tests in 6 files, with a stand-in for PayFast), including a check that <code>schema.sql</code> is current.'],
   ['<code>frontend/src/components</code>', 'Web screens: budget bar, ingredient shelf, Natural Food Provision Guide, recipes, leftover assistant, grocery list, community feed and composer, fasting, account and Premium card, moderation, sign-in.'],
-  ['<code>frontend/src/data</code>', 'Built-in content: foods, recipes, fasting schedules and stages, price notes.'],
+  ['<code>frontend/src/data</code>', 'Built-in content: foods, recipes, fasting schedules and education, price notes.'],
   ['<code>frontend/src/i18n</code>', 'Web translation provider and language switcher.'],
   ['<code>mobile/</code>', 'Expo app: <code>App.tsx</code>, screens (including the Food Guide), API client, secure session storage, translation provider.'],
   ['<code>shared/</code>', 'Code used by both web and phone: data types, the eleven-language dictionaries and the Natural Food Provision Guide content (<code>shared/provision/guide.ts</code>).'],
@@ -199,7 +199,7 @@ ${note('<p><strong>Residual risks:</strong> email addresses are not verified; gr
 <ul>
 <li><strong>Web:</strong> <code>t('English text')</code> returns the translation. The dictionary for the chosen language is downloaded when it is picked (about 40 KB compressed). If a string is missing and a Gemini key is set, the web app asks <code>/api/translate</code> and caches the answer on the server (translations.db) and in the browser.</li>
 <li><strong>Phone:</strong> the same dictionaries, loaded on demand. Placeholders such as <code>{count}</code> are filled after translation. No machine translation on the phone.</li>
-<li><strong>Coverage check:</strong> <code>node scripts/i18n-missing.mjs</code> scans the web and phone code for translatable text and lists what each language is missing. At the time of writing every language covers 1,350 of 1,612 strings; the 262 missing are the Natural Food Provision Guide's longer nutrition paragraphs and cooking steps, held back until a dietitian has reviewed them. Data-file properties that must not be translated (Scripture quotations, local food names, photo credits) are skipped by the check.</li>
+<li><strong>Coverage check:</strong> <code>node scripts/i18n-missing.mjs</code> scans the web and phone code for translatable text and lists what each language is missing. At the time of writing every language covers all 1,754 strings, including the longer nutrition paragraphs and cooking steps of the guide. Run the check again after any content change, such as edits from the dietitian review. Data-file properties that must not be translated (Scripture quotations, local food names, photo credits) are skipped by the check.</li>
 <li><strong>Guide content:</strong> the guide is static content compiled into both apps. It has no API endpoint and stores nothing on the server; ticked foods in the meal finder live only in the page while it is open.</li>
 </ul>`,
     },
