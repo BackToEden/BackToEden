@@ -4,7 +4,7 @@ const context = blocks(
   [
     { id: 'web', x: 20, y: 20, w: 200, h: 70, title: 'Web app', sub: 'React 19 + Vite\nany browser', kind: 'client' },
     { id: 'phone', x: 250, y: 20, w: 200, h: 70, title: 'Phone app', sub: 'Expo SDK 58 / React Native\nAndroid and iOS', kind: 'client' },
-    { id: 'edge', x: 120, y: 140, w: 230, h: 56, title: 'HTTPS front door', sub: 'host proxy or Cloudflare tunnel' },
+    { id: 'edge', x: 120, y: 140, w: 230, h: 56, title: 'HTTPS front door', sub: 'Caddy on Afrihost, or a tunnel' },
     { id: 'api', x: 120, y: 250, w: 230, h: 76, title: 'Back To Eden server', sub: 'NestJS 11 on Node 24\nAPI + serves the web app', kind: 'core' },
     { id: 'data', x: 20, y: 380, w: 200, h: 80, title: 'Data volume', sub: '5 SQLite databases\nuploaded photos\nnightly backups', kind: 'store' },
     { id: 'gem', x: 520, y: 260, w: 190, h: 56, title: 'Google Gemini', sub: 'optional: AI recipes, translation', kind: 'ext' },
@@ -75,7 +75,7 @@ export default {
       html: `
 <p>Back To Eden is three applications sharing one server:</p>
 <ul>
-<li><strong>Web app</strong>: a single-page React application, the full product.</li>
+<li><strong>Web app</strong>: a single-page React application, the full product. It is a progressive web app (PWA): people can install it on a phone's home screen from the browser, and it opens without a connection.</li>
 <li><strong>Phone app</strong>: an Expo (React Native) app with the feed, fasting timer and account.</li>
 <li><strong>Server</strong>: a NestJS application that provides the JSON API, stores data in SQLite files and, in production, also serves the built web app. One process, one address, one data folder.</li>
 </ul>
@@ -94,10 +94,12 @@ ${table(['Layer', 'Technology', 'Version', 'Notes'], [
   ['Web framework', 'React', '19', 'Single-page app.'],
   ['Web build', 'Vite', '8', 'Code-splitting: each language is a separate download.'],
   ['Web styling', 'Tailwind CSS', '4', 'Utility classes.'],
+  ['Installable web app (PWA)', 'vite-plugin-pwa: web app manifest and Workbox service worker', '2.0 / Workbox 7', 'Home-screen install, offline start, update notice. See section 8.1.'],
   ['Web libraries', 'lucide-react (icons), motion (animation), qrcode (sync QR codes)', '', ''],
   ['Phone app', 'Expo, React Native, React', 'SDK 58, 0.88, 19.3', 'expo-secure-store holds the session token.'],
   ['Language', 'TypeScript', '5.7 (server, web), 6.0 (phone)', 'Shared types in <code>shared/types.ts</code>.'],
   ['Packaging', 'Docker (node:24-slim)', '', 'One image for the whole product.'],
+  ['HTTPS front door (Afrihost)', 'Caddy', '2.10', 'Reverse proxy; gets and renews Let\'s Encrypt certificates itself.'],
   ['Tests', 'node:test', 'bundled with Node', 'End-to-end API tests against a real server.'],
 ], { widths: ['17%', '30%', '17%', '36%'] })}`,
     },
@@ -119,10 +121,12 @@ ${table(['Folder', 'Contents'], [
   ['<code>frontend/src/components</code>', 'Web screens: budget bar, ingredient shelf, Natural Food Provision Guide, recipes, leftover assistant, grocery list, community feed and composer, fasting, account and Premium card, moderation, sign-in.'],
   ['<code>frontend/src/data</code>', 'Built-in content: foods, recipes, fasting schedules and education, price notes.'],
   ['<code>frontend/src/i18n</code>', 'Web translation provider and language switcher.'],
+  ['<code>frontend/src/pwa.ts</code>, <code>components/PwaPrompts.tsx</code>', 'Installable app: service worker registration, the Install app button and the "new version" notice. Settings in <code>frontend/vite.config.ts</code>; icons in <code>frontend/public/icons/</code>.'],
   ['<code>mobile/</code>', 'Expo app: <code>App.tsx</code>, screens (including the Food Guide), API client, secure session storage, translation provider.'],
   ['<code>shared/</code>', 'Code used by both web and phone: data types, the eleven-language dictionaries and the Natural Food Provision Guide content (<code>shared/provision/guide.ts</code>).'],
   ['<code>frontend/public/images/provision/</code>', 'Photographs for the guide\'s food cards (Wikimedia Commons; credits in <code>CREDITS.md</code>). The phone app loads them from the server.'],
   ['<code>scripts/</code>', 'Demo data seeding, translation coverage check.'],
+  ['<code>deploy/afrihost/</code>', 'Production hosting on an Afrihost cloud server: Docker Compose with Caddy for HTTPS, server set-up, nightly backup and update scripts, and a step-by-step guide.'],
   ['<code>docs/</code>', 'This documentation set and its source.'],
 ], { widths: ['30%', '70%'] })}`,
     },
@@ -188,6 +192,7 @@ ${table(['Threat', 'Control'], [
   ['Privilege escalation', 'Admin rights come only from the server\'s ADMIN_EMAILS setting and are checked on every moderation call.'],
   ['Forged or replayed payments', 'Signature, merchant, amount and a server-to-server VALID check with PayFast before a payment counts; each PayFast payment id is counted once; the passphrase never leaves the server.'],
   ['Runaway AI cost', 'Daily cap on paid model calls (AI_DAILY_LIMIT, default 500); translation only for known languages.'],
+  ['Personal data left on a phone', 'The service worker stores only the app\'s own files (page, scripts, icons, language files, food photos). API responses (accounts, posts, budgets, fasts) are never cached, so signing out leaves no member data in the offline cache.'],
   ['Behind a proxy', 'TRUST_PROXY makes rate limits use the visitor\'s real address rather than the proxy\'s.'],
 ], { widths: ['26%', '74%'] })}
 ${note('<p><strong>Residual risks:</strong> email addresses are not verified; grocery lists are protected only by knowing the code; rate-limit counters are kept in memory and reset when the server restarts. None of these expose account or health data.</p>', 'warn')}`,
@@ -199,7 +204,7 @@ ${note('<p><strong>Residual risks:</strong> email addresses are not verified; gr
 <ul>
 <li><strong>Web:</strong> <code>t('English text')</code> returns the translation. The dictionary for the chosen language is downloaded when it is picked (about 40 KB compressed). If a string is missing and a Gemini key is set, the web app asks <code>/api/translate</code> and caches the answer on the server (translations.db) and in the browser.</li>
 <li><strong>Phone:</strong> the same dictionaries, loaded on demand. Placeholders such as <code>{count}</code> are filled after translation. No machine translation on the phone.</li>
-<li><strong>Coverage check:</strong> <code>node scripts/i18n-missing.mjs</code> scans the web and phone code for translatable text and lists what each language is missing. At the time of writing every language covers all 1,754 strings, including the longer nutrition paragraphs and cooking steps of the guide. Run the check again after any content change, such as edits from the dietitian review. Data-file properties that must not be translated (Scripture quotations, local food names, photo credits) are skipped by the check.</li>
+<li><strong>Coverage check:</strong> <code>node scripts/i18n-missing.mjs</code> scans the web and phone code for translatable text and lists what each language is missing. At the time of writing every language covers all 1,761 strings, including the longer nutrition paragraphs and cooking steps of the guide. Run the check again after any content change, such as edits from the dietitian review. Data-file properties that must not be translated (Scripture quotations, local food names, photo credits) are skipped by the check.</li>
 <li><strong>Guide content:</strong> the guide is static content compiled into both apps. It has no API endpoint and stores nothing on the server; ticked foods in the meal finder live only in the page while it is open.</li>
 </ul>`,
     },
@@ -209,8 +214,25 @@ ${note('<p><strong>Residual risks:</strong> email addresses are not verified; gr
 ${figure(deploy, 'Figure 8.1 Production deployment: one container and one data volume.')}
 <p>The root <code>Dockerfile</code> builds in three stages: the web app (Vite build), the API (TypeScript compile), then a slim runtime image containing only the compiled server, production dependencies and the built web app. The container runs as the unprivileged <code>node</code> user and reports its health through <code>GET /api/health</code>.</p>
 <p>Everything that must survive a redeploy lives in <code>/app/data</code>, which must be a persistent volume. Hosting options and step-by-step instructions are in the Administration and Operations Guide (BTE-DOC-05).</p>
-<h3>8.1 Current state</h3>
-${note('<p>At the time of writing the app runs in Docker on a development PC and is reached through a temporary Cloudflare quick tunnel, whose address changes whenever it restarts. This is suitable for demonstrations only. Production hosting is an open item.</p>', 'warn')}`,
+<h3>8.1 Installable web app (PWA)</h3>
+<p>The web build is a progressive web app, made by <code>vite-plugin-pwa</code> during <code>npm run build</code>:</p>
+${table(['Part', 'What it does'], [
+  ['Manifest (<code>manifest.webmanifest</code>)', 'Name, colours, start page and icons (192 and 512 px, plus "maskable" versions for Android). The installed app opens full screen, without the browser\'s address bar.'],
+  ['Service worker (<code>sw.js</code>)', 'Precaches the app shell (page, main script, styles, icons; about 1 MB) on the first visit. Language files, food photos, community photos and fonts are cached the first time they are used. <code>/api</code> is never cached. Page loads fall back to the cached app, so it opens offline; features that need the server then say "You are offline" (in the chosen language) instead of the browser\'s own error.'],
+  ['Updates', 'When a new release is deployed, the service worker downloads it in the background and the app shows "A new version of Back To Eden is ready" with <strong>Refresh</strong>. Installed apps check every hour. Old caches are removed automatically.'],
+  ['Install button', 'In the menu. On Android, Chrome, Edge and Samsung Internet it opens the browser\'s install dialog; on iPhone and iPad it explains Share, then Add to Home Screen (Safari has no install dialog). Hidden once installed.'],
+  ['Server headers', 'The server sends <code>sw.js</code>, <code>registerSW.js</code> and the manifest with <code>Cache-Control: no-cache</code>, so browsers always see the newest service worker. Fingerprinted files under <code>/assets</code> stay cached for a year.'],
+], { widths: ['26%', '74%'] })}
+<p>Browsers only allow a service worker on HTTPS (or <code>localhost</code>), so installation needs the production HTTPS address. The Expo phone app is separate and unaffected.</p>
+<h3>8.2 Production hosting: Afrihost cloud server</h3>
+<p>The chosen production host is an Afrihost cloud server (self-managed virtual server, Ubuntu 24.04). Afrihost's shared cPanel hosting cannot run the app, which needs a long-running Node.js process and persistent disk. The kit in <code>deploy/afrihost/</code> runs two containers with Docker Compose:</p>
+<ul>
+<li><strong>app</strong>: the image described above, reachable only on Docker's private network, with the <code>eden-data</code> volume at <code>/app/data</code>.</li>
+<li><strong>caddy</strong>: listens on ports 80 and 443, redirects HTTP to HTTPS, obtains and renews the Let's Encrypt certificate for the domain, compresses responses and forwards everything to the app. Uploads up to 15 MB are allowed through.</li>
+</ul>
+<p>The server firewall allows only SSH, HTTP and HTTPS. A nightly job copies the newest database snapshot and the photos off the data volume. The operator should also copy them off the server. Steps are in BTE-DOC-05, section 5, and <code>deploy/afrihost/README.md</code>.</p>
+<h3>8.3 Current state</h3>
+${note('<p>At the time of writing the app runs in Docker on a development PC and is reached through a temporary Cloudflare quick tunnel, whose address changes whenever it restarts. This is suitable for demonstrations only. The Afrihost kit is ready and has been tested locally; it is waiting for the client to buy the cloud server and a domain name.</p>', 'warn')}`,
     },
     {
       title: 'Limits and scaling path',

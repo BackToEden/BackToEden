@@ -2108,4 +2108,13 @@ export const zu: Record<string, string> = {
   "more than 600 mg (0.6 g)": "ngaphezu kuka-600 mg (0.6 g)",
   "120 mg (0.12 g) or less": "120 mg (0.12 g) noma ngaphansi",
   "Source: UK Food Standards Agency and Department of Health, Guide to creating a front of pack nutrition label (2016). A guide, not a rule; awaiting confirmation by a registered dietitian.": "Umthombo: UK Food Standards Agency ne-Department of Health, Guide to creating a front of pack nutrition label (2016). Umhlahlandlela, hhayi umthetho; usalinde ukuqinisekiswa ngudokotela wezokudla obhalisiwe.",
+
+  // Installable app (PWA)
+  "Install app": "Faka uhlelo lokusebenza",
+  "Add Back To Eden to your Home Screen": "Engeza i-Back To Eden esikrinini sakho sasekhaya",
+  "In Safari, tap Share": "Ku-Safari, thepha u-Share",
+  "then Add to Home Screen.": "bese uthepha u-Add to Home Screen.",
+  "A new version of Back To Eden is ready.": "Inguqulo entsha ye-Back To Eden isilungile.",
+  "Later": "Kamuva",
+  "You are offline. This needs an internet connection, so try again when you are connected.": "Awuxhunyiwe ku-inthanethi. Lokhu kudinga uxhumano lwe-inthanethi, ngakho zama futhi uma usuxhunyiwe.",
 };

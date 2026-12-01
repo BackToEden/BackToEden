@@ -14,11 +14,11 @@ export default {
     {
       title: 'Summary',
       html: `
-<p>Back To Eden is <strong>feature-complete for a pilot</strong>: the web app, server and phone app work end to end, with real accounts, moderation, privacy controls, a paid Premium membership through PayFast, the Natural Food Provision Guide and all eleven languages. It currently runs on a development PC for demonstrations.</p>
+<p>Back To Eden is <strong>feature-complete for a pilot</strong>: the web app, server and phone app work end to end, with real accounts, moderation, privacy controls, a paid Premium membership through PayFast, the Natural Food Provision Guide and all eleven languages. The web app can be installed on phones as a progressive web app. It currently runs on a development PC for demonstrations. Production hosting on an Afrihost cloud server is prepared and tested.</p>
 <p>Four things stand between the product and real users, and all of them need the client:</p>
 <ol>
 <li>Complete the privacy policy details and register the Information Officer.</li>
-<li>Choose and pay for production hosting with a permanent address.</li>
+<li>Buy the Afrihost cloud server and a domain name; the team then sets it up with the ready-made kit (BTE-DOC-05, section 5.5).</li>
 <li>Remove the demonstration data.</li>
 <li>Run the acceptance tests and sign off.</li>
 </ol>
@@ -42,11 +42,12 @@ ${table(['Area', 'Status', 'Notes'], [
   ['Fasting Journey: timer, history, education, safety', done, 'Final review: only 12:12, 14:10 and 16:8; no streaks or rewards; safety shown before the timer. Schedules await professional review.'],
   ['Privacy: consent, policy versions, data download, account deletion', done, 'Policy placeholders to complete.'],
   ['Premium membership (PayFast subscription)', part, 'Built and tested against a stand-in for PayFast: buy, confirm, cancel, complimentary Premium, free daily limit. Needs the client\'s PayFast account to switch on.'],
-  ['Eleven languages, web', done, 'All 1,754 strings in each language, including the guide paragraphs; needs native-speaker review, and re-translation of anything the dietitian changes.'],
+  ['Installable web app (PWA)', done, 'Install from the browser (Android button; iPhone Share, then Add to Home Screen), full-screen icon, opens offline with built-in content, update notice. Needs HTTPS, so it works on the production address. Tested in a browser; still to try on real phones (UAT-34 to 37).'],
+  ['Eleven languages, web', done, 'All 1,761 strings in each language, including the guide paragraphs; needs native-speaker review, and re-translation of anything the dietitian changes.'],
   ['Phone app: feed, Food Guide, fasting, account, languages', part, 'Builds and type-checks; not yet tested on a physical phone or published.'],
   ['Automated tests', done, '34 tests, all passing.'],
   ['Docker packaging and nightly backups', done, ''],
-  ['Production hosting', gap, 'Railway trial expired; hosting decision pending.'],
+  ['Production hosting', part, 'Afrihost cloud server chosen. Deployment kit (<code>deploy/afrihost/</code>: Docker Compose, Caddy HTTPS, firewall, nightly off-volume backups, update script, guide) is ready and tested locally. Waiting for the client to buy the server and a domain.'],
   ['Email service (verification, reset)', gap, 'Next release.'],
 ], { widths: ['42%', '14%', '44%'] })}`,
     },
@@ -69,6 +70,8 @@ ${table(['Item', 'What changed'], [
   ['Phone app', 'Upgraded to Expo SDK 58; secure session storage; account deletion; consent flow.'],
   ['Translations', 'Every web and phone string in all ten languages; dictionaries shared by web and phone; downloaded per language.'],
   ['Grocery QR code', 'Replaced a placeholder image with a real, scannable QR code.'],
+  ['Installable web app (1 December 2026)', 'Progressive web app: manifest and app icons, a service worker that stores the app (never personal data) so it opens offline, Install app button with iPhone instructions, "new version" notice, translated into all ten languages.'],
+  ['Afrihost hosting kit (1 December 2026)', 'Everything needed to run the product on an Afrihost cloud server: Caddy for automatic HTTPS, server set-up script (Docker, firewall, security updates, swap), nightly backup and update scripts, and a step-by-step guide (<code>deploy/afrihost/README.md</code>, BTE-DOC-05 section 5.5).'],
   ['Documentation', 'This set of nine documents (BTE-DOC-01 to 09).'],
 ], { widths: ['24%', '76%'] })}`,
     },
@@ -78,12 +81,12 @@ ${table(['Item', 'What changed'], [
 ${table(['#', 'Task', 'Owner', 'Blocks launch?'], [
   ['1', 'Complete privacy policy placeholders', 'Client', 'Yes'],
   ['2', 'Register the Information Officer with the Information Regulator', 'Client', 'Yes'],
-  ['3', 'Choose hosting; set up the server with a persistent volume, HTTPS and a domain name', 'Client and team', 'Yes'],
+  ['3', 'Buy an Afrihost cloud server (self-managed, Ubuntu 24.04, 2 GB RAM or more) and a domain name in the client\'s own account; point the domain at the server; the team runs the set-up (BTE-DOC-05, section 5.5)', 'Client and team', 'Yes'],
   ['4', 'Set ADMIN_EMAILS and moderator passwords on the production server', 'Team', 'Yes'],
   ['5', 'Remove demonstration data', 'Team', 'Yes'],
   ['6', 'Run the user acceptance tests (BTE-DOC-08) and sign off', 'Client', 'Yes'],
   ['7', 'PayFast: test with a sandbox account, then enter the live merchant details (BTE-DOC-05, section 4.4)', 'Client and team', 'Before charging'],
-  ['8', 'Set up off-site backup copies', 'Team', 'Recommended'],
+  ['8', 'Set up off-site backup copies: the nightly copy in <code>/var/backups/backtoeden</code> must also leave the server (Afrihost backup add-on or regular download)', 'Team', 'Recommended'],
   ['9', 'Native-speaker review of translations', 'Client', 'Recommended'],
   ['10', 'Confirm prices against current shop prices; set the review date', 'Client', 'Recommended'],
   ['11', 'Test the phone app on Android and iPhone devices', 'Team', 'For the phone launch'],
@@ -95,6 +98,7 @@ ${table(['#', 'Task', 'Owner', 'Blocks launch?'], [
   ['16', 'Replace stand-in guide photographs with the client\'s own, if wanted', 'Client', 'Recommended'],
   ['18', 'Approve the simplified Food Guide layout; then apply it to the Ingredient Shelf cards and the phone app', 'Client and team', 'Recommended'],
   ['19', 'A health professional reviews the fasting schedules (12:12, 14:10, 16:8) and safety text', 'Client', 'Yes, for fasting'],
+  ['20', 'Install the web app on an Android phone and an iPhone and run UAT-34 to UAT-38', 'Client and team', 'Recommended'],
 ], { widths: ['5%', '59%', '18%', '18%'] })}`,
     },
     {
@@ -103,7 +107,7 @@ ${table(['#', 'Task', 'Owner', 'Blocks launch?'], [
 ${table(['Release', 'Scope', 'Relative size'], [
   ['Pilot launch', 'Checklist items 1 to 8; web app only; English plus reviewed languages.', 'Small'],
   ['1.1', 'Email service: verification at sign-up and password reset by email. Post editing. Phone app published to stores.', 'Medium'],
-  ['1.2', 'Budget planner and grocery list in the phone app; offline support for the list in shops without signal.', 'Medium'],
+  ['1.2', 'Budget planner and grocery list in the phone app; the grocery list kept on the device for shops without signal (the installed web app already opens offline).', 'Medium'],
   ['1.3', 'Price review tooling for the content owner (edit prices without a developer).', 'Medium'],
   ['Scale', 'Move to PostgreSQL and object storage for photos when usage needs more than one server (BTE-DOC-02, section 9).', 'Large'],
 ], { widths: ['16%', '64%', '20%'] })}`,
@@ -120,6 +124,7 @@ ${table(['Item', 'Location'], [
   ['Web app', '<code>frontend/</code>'],
   ['Phone app', '<code>mobile/</code>'],
   ['Shared types and translations', '<code>shared/</code>'],
+  ['Production hosting kit (Afrihost)', '<code>deploy/afrihost/</code>; guide in its <code>README.md</code>'],
   ['Developer guide', '<code>README.md</code> (setup, commands, configuration, deployment)'],
   ['Documentation (PDF) and its source', '<code>docs/</code>; rebuild with <code>node docs/source/build.mjs</code>'],
   ['Archived legacy code', '<code>D:\\BackToEden\\_archive\\</code> (not used by the product; kept for reference)'],
@@ -127,7 +132,7 @@ ${table(['Item', 'Location'], [
 ${note('<p><strong>Version control:</strong> the code is on GitHub. The repository is currently <strong>public</strong>; it contains no secrets, but the client may prefer to make it private or transfer it to their own organisation.</p>')}
 <h3>6.2 Accounts and secrets</h3>
 <ul>
-<li>No third-party accounts are required to run the product. Optional: hosting provider, PayFast merchant account (for Premium), Google AI Studio (Gemini key), Apple and Google developer accounts.</li>
+<li>No third-party accounts are required to run the product. Needed for launch: an Afrihost account with the cloud server and the domain, in the client\'s name. Optional: PayFast merchant account (for Premium), Google AI Studio (Gemini key), Apple and Google developer accounts.</li>
 <li>Secrets (moderator passwords, Gemini key, PayFast merchant key and passphrase) are never stored in the source code. They are set on the server (BTE-DOC-05). Hand them over in person or through a password manager, never by chat or email.</li>
 <li>Demonstration accounts all use <code>@example.com</code>; their shared password is in <code>scripts/seed-demo.mjs</code>.</li>
 </ul>

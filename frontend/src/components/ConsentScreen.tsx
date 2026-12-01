@@ -5,6 +5,7 @@ import { Logo } from './Logo';
 import { PrivacyPolicy } from './PrivacyPolicy';
 import { acceptPrivacyPolicy } from '../utils/auth';
 import { useT } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 
 /**
  * Shown to a signed-in account that has not accepted the current privacy
@@ -29,7 +30,7 @@ export const ConsentScreen: React.FC<{
       await acceptPrivacyPolicy(user);
       onAccepted();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
+      setError(errorMessage(err, t('Something went wrong. Please try again.'), t));
     } finally {
       setBusy(false);
     }

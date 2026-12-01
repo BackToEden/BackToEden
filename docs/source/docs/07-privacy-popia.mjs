@@ -44,6 +44,7 @@ ${table(['Information', 'Category', 'Purpose', 'Where', 'Who sees it'], [
   ['Grocery lists', 'Not linked to a person', 'Shopping', 'sync.db', 'Anyone with the code'],
   ['Foods ticked in the Food Guide\'s meal finder', 'Not personal information as kept', 'Suggesting meals', 'Only in the open page; never sent or stored', 'Nobody'],
   ['Session token, language, list copy', 'Personal (on the device)', 'Making the app work', 'The member\'s own browser or phone', 'The member'],
+  ['Offline copy of the app (installed web app)', 'Not personal: only the app\'s own files, language files and photos already viewed. Server responses with account, post, budget or fasting data are never stored in it.', 'Opening quickly and without a connection', 'The member\'s own browser or phone (service worker cache)', 'Nobody else'],
 ], { widths: ['21%', '17%', '22%', '19%', '21%'], cls: 'compact' })}
 <p>The app has no advertising, no tracking cookies and no third-party analytics. It does not collect location, contacts, ID numbers, dates of birth, card or bank details, or device identifiers. Members who buy Premium enter payment details on PayFast's own page; Back To Eden receives only the outcome (amount, status, PayFast's reference and a subscription token).</p>`,
     },
@@ -108,7 +109,8 @@ ${note('<p>Signing every member out is done by deleting the sessions table rows 
       title: 'Operators and cross-border transfer',
       html: `
 ${table(['Operator', 'Receives', 'Location', 'Action'], [
-  ['[HOSTING PROVIDER]', 'All data on the server', '[COUNTRY/REGION]', 'Written operator agreement (s21). If outside South Africa, confirm adequate protection (s72).'],
+  ['Afrihost (proposed host: cloud server) [confirm when bought]', 'All data on the server, and the nightly backups kept on it', 'South Africa [confirm the data centre when ordering]', 'Written operator agreement (s21): accept Afrihost\'s terms and data processing provisions in the client\'s name. Name Afrihost in the privacy policy\'s hosting placeholder.'],
+  ['Let\'s Encrypt (HTTPS certificates)', 'No member data. Only the domain name and the operator\'s certificate email address.', 'United States', 'None for members. Use a role address (for example admin@) as ACME_EMAIL.'],
   ['Google (Gemini API)', 'Only if a key is set: the ingredient names, budget and servings typed into the Leftover Assistant, and interface text to translate. No name, email, recipes from others or fasting history.', 'Outside South Africa', 'Accept Google\'s data processing terms; keep the policy statement accurate.'],
   ['PayFast (DPO Pay)', 'Only for members who buy Premium: their name and email address with each payment, and the card or other payment details they enter on PayFast\'s page.', 'South Africa', 'Accept PayFast\'s merchant terms (which cover their role); name PayFast in the policy (done).'],
   ['Cloudflare (demonstration tunnel only)', 'All traffic passes through it while the tunnel is used', 'Global', 'Do not use the tunnel for real members\' data.'],

@@ -2093,4 +2093,13 @@ export const nso: Record<string, string> = {
   "more than 600 mg (0.6 g)": "go feta 600 mg (0.6 g)",
   "120 mg (0.12 g) or less": "120 mg (0.12 g) goba ka fase",
   "Source: UK Food Standards Agency and Department of Health, Guide to creating a front of pack nutrition label (2016). A guide, not a rule; awaiting confirmation by a registered dietitian.": "Mothopo: UK Food Standards Agency le Department of Health, Guide to creating a front of pack nutrition label (2016). Tlhahlo, e sego molao; e sa letetše go netefatšwa ke ngaka ya phepo ye e ngwadišitšwego.",
+
+  // Installable app (PWA)
+  "Install app": "Tsenya app",
+  "Add Back To Eden to your Home Screen": "Oketša Back To Eden sekirining sa gago sa gae",
+  "In Safari, tap Share": "Go Safari, kgotla Share",
+  "then Add to Home Screen.": "ke moka o kgotle Add to Home Screen.",
+  "A new version of Back To Eden is ready.": "Kgatišo ye mpsha ya Back To Eden e loketše.",
+  "Later": "Moragonyana",
+  "You are offline. This needs an internet connection, so try again when you are connected.": "Ga o a kgokagana le inthanete. Se se nyaka kgokagano ya inthanete, ka gona leka gape ge o kgokagane.",
 };

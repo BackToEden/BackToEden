@@ -111,7 +111,7 @@ docker compose exec app node dist/cli/set-premium.js someone@example.com off   #
 <ul>
 <li>Docker (for production and the easiest local setup), or Node.js 24 for development.</li>
 <li>A persistent volume of at least 1 GB for <code>/app/data</code> (databases, photos and 7 days of backups).</li>
-<li>For a public launch: HTTPS on a permanent address. The hosting platform or a reverse proxy provides it.</li>
+<li>For a public launch: HTTPS on a permanent address (a domain name). It is also required for installing the web app on phones. On Afrihost, Caddy provides it (5.5).</li>
 </ul>
 <h3>5.2 Start with Docker</h3>
 ${code(`docker build -t backtoeden .
@@ -124,20 +124,60 @@ cd .. && node dev.mjs            # API on :3001 and web app on :5173
 node dev.mjs mobile              # Expo for the phone app`)}
 <h3>5.4 Hosting options</h3>
 ${table(['Option', 'Notes'], [
+  ['<strong>Afrihost cloud server (chosen for launch)</strong>', 'Self-managed Ubuntu server with Docker, from about R390 a month. The kit in <code>deploy/afrihost/</code> adds HTTPS, a firewall, nightly off-volume backups and one-command updates. Steps in 5.5. Afrihost\'s shared cPanel hosting cannot run the app.'],
   ['Railway (or similar container platform)', 'Detects the root Dockerfile. Add a volume mounted at <code>/app/data</code>, set the variables, attach a domain. Needs a paid plan once the trial ends. Steps are in the README.'],
-  ['A small VPS', 'Install Docker, copy the project, run the commands in 5.2, and put a reverse proxy (for example Caddy) in front for HTTPS.'],
+  ['Any other VPS', 'The Afrihost kit works on any Ubuntu server with Docker.'],
   ['A PC with a Cloudflare tunnel', 'What is used for demonstrations now. The address changes on every restart and the site is down when the PC is off. Not for production.'],
 ], { widths: ['30%', '70%'] })}
-<h3>5.5 Updating to a new release</h3>
+<h3>5.5 Setting up on Afrihost</h3>
+<p>The full guide, with troubleshooting, is <code>deploy/afrihost/README.md</code>. In short:</p>
+<ol>
+<li><strong>Buy</strong>, in the client's own Afrihost account:
+  <ul>
+  <li>a <strong>cloud server</strong>: self-managed, Ubuntu 24.04 LTS, 1 vCPU, 2 GB RAM or more, at least 20 GB disk;</li>
+  <li>a <strong>domain</strong>, for example <code>backtoeden.co.za</code>.</li>
+  </ul>
+  Afrihost provides the server's IP address and a root password.</li>
+<li><strong>DNS:</strong> add an A record for the domain (and optionally <code>www</code>) pointing at the server's IP. Wait until <code>nslookup your-domain.co.za</code> returns that IP.</li>
+<li><strong>Prepare the server</strong> (once). This installs Docker, turns on the firewall (SSH, 80 and 443 only), turns on automatic security updates, adds swap on small servers and schedules the 02:30 backup:</li>
+</ol>
+${code(`ssh root@<server-ip>
+git clone https://github.com/SHUDUCONNECTIONS/Back-to-Eden.git /opt/backtoeden
+cd /opt/backtoeden
+sudo bash deploy/afrihost/setup-server.sh`)}
+<ol start="4">
+<li><strong>Configure:</strong> copy <code>backend/.env.example</code> to <code>backend/.env</code> and set at least <code>ADMIN_EMAILS</code> and <code>PUBLIC_URL=https://your-domain.co.za</code> (section 3). Copy <code>deploy/afrihost/.env.example</code> to <code>deploy/afrihost/.env</code> and set <code>DOMAIN</code> and <code>ACME_EMAIL</code>, the email for certificate notices.</li>
+<li><strong>Start:</strong></li>
+</ol>
+${code(`cd /opt/backtoeden/deploy/afrihost
+docker compose build        # 3-10 minutes the first time
+docker compose up -d
+docker compose ps           # "healthy" within a minute
+docker compose exec app node dist/cli/set-password.js moderator@example.org "Moderator Name"`)}
+<ol start="6">
+<li><strong>Check</strong> each of these:
+  <ul>
+  <li><code>https://your-domain.co.za/api/health</code> returns <code>{"ok":true}</code>.</li>
+  <li><code>http://</code> redirects to <code>https://</code>.</li>
+  <li>The menu on a phone shows <strong>Install app</strong>.</li>
+  <li>The next morning, <code>/var/backups/backtoeden</code> has a file.</li>
+  </ul></li>
+</ol>
+${note('<p><strong>No domain yet?</strong> For testing, set <code>DOMAIN</code> to the server\'s IP written with dashes plus <code>.sslip.io</code>, for example <code>102-0-0-10.sslip.io</code>. Caddy gets a real certificate for it, and the app can be installed. Switch to the real domain before launch: change <code>DOMAIN</code> and <code>PUBLIC_URL</code>, then run <code>docker compose up -d</code>. Apps installed from the test address must be installed again from the real one.</p>')}
+<p>On Afrihost, run every <code>docker compose</code> command in this guide from <code>/opt/backtoeden/deploy/afrihost</code>.</p>
+<h3>5.6 Updating to a new release</h3>
+<p><strong>On Afrihost:</strong> run <code>sudo /opt/backtoeden/deploy/afrihost/update.sh</code>. It takes a backup, pulls the new code from GitHub, rebuilds, restarts and waits for the health check.</p>
+<p><strong>Elsewhere:</strong></p>
 <ol>
 <li>Take a backup (section 6.2) or confirm today's snapshot exists.</li>
 <li>Build the new image and restart: <code>docker build -t backtoeden .</code> then <code>docker compose up -d --no-build</code>.</li>
 <li>Check <code>/api/health</code> and sign in. Database changes are applied automatically at start-up.</li>
 </ol>
-<h3>5.6 Monitoring</h3>
+<p>People who installed the web app on their phone are told "A new version of Back To Eden is ready" and tap <strong>Refresh</strong>. Nobody needs to reinstall. The phone app (Expo) is updated separately through the app stores.</p>
+<h3>5.7 Monitoring</h3>
 <ul>
 <li><strong>Health:</strong> <code>GET /api/health</code> returns <code>{"ok":true}</code>. Docker marks the container unhealthy after three failed checks.</li>
-<li><strong>Logs:</strong> <code>docker compose logs -f app</code>. Look for "Backup failed", "AI_DAILY_LIMIT reached", "PayFast notification … ignored" and repeated 500 errors.</li>
+<li><strong>Logs:</strong> <code>docker compose logs -f app</code> (on Afrihost, also <code>docker compose logs -f caddy</code> for HTTPS certificate problems). Look for "Backup failed", "AI_DAILY_LIMIT reached", "PayFast notification … ignored" and repeated 500 errors.</li>
 <li><strong>Disk:</strong> watch the size of the data volume; photos are the main growth.</li>
 </ul>`,
     },
@@ -146,6 +186,9 @@ ${table(['Option', 'Notes'], [
       html: `
 <h3>6.1 Automatic backups</h3>
 <p>Once a day the server writes a consistent copy of each database to <code>/app/data/backups/YYYY-MM-DD/</code> and deletes copies older than 7 days. A snapshot is written to a temporary folder and renamed when complete, so a half-written backup is never mistaken for a good one.</p>
+<h3>6.1a Off-volume copies on Afrihost</h3>
+<p><code>deploy/afrihost/backup.sh</code> runs every night at 02:30 (set up by <code>setup-server.sh</code>). It copies the newest snapshot and all community photos to <code>/var/backups/backtoeden/backtoeden-YYYY-MM-DD.tar.gz</code>, keeps 30 days of copies, and logs to <code>/var/log/backtoeden-backup.log</code>. Run it by hand any time with <code>sudo /opt/backtoeden/deploy/afrihost/backup.sh</code>.</p>
+<p>That folder is still on the same server. Copy it somewhere else too: use Afrihost's server backup add-on if the plan has one, or download it regularly with <code>scp -r root@&lt;server-ip&gt;:/var/backups/backtoeden .</code></p>
 ${note('<p>Backups sit on the <strong>same volume</strong> as the live data. They protect against mistakes and corruption, not against losing the volume. For a production launch, also copy the backups folder off the server regularly (for example to cloud storage), and keep the off-site copies for no longer than the privacy policy allows (30 days).</p>', 'warn')}
 <h3>6.2 Taking a copy now</h3>
 ${code(`docker compose cp app:/app/data ./eden-data-copy`)}
@@ -156,6 +199,7 @@ ${code(`docker compose cp app:/app/data ./eden-data-copy`)}
 <li>Delete any <code>-wal</code> and <code>-shm</code> files next to the restored databases.</li>
 <li>Start the server and check the health endpoint and a sign-in.</li>
 </ol>
+<p>On Afrihost, the restore commands for a <code>backtoeden-YYYY-MM-DD.tar.gz</code> file are in <code>deploy/afrihost/README.md</code>, section 7.</p>
 <p>Everything created after the backup is lost, and accounts deleted after it come back. If an account deleted since the backup reappears, delete it again to honour the member's request.</p>`,
     },
     {
@@ -188,6 +232,11 @@ ${table(['Symptom', 'Likely cause', 'What to do'], [
   ['PayFast page says "Generated signature does not match"', 'Wrong passphrase, or the passphrase is not set on the PayFast account.', 'Copy the passphrase from PayFast Settings exactly into PAYFAST_PASSPHRASE; check sandbox details are used with PAYFAST_MODE=sandbox and live with live.'],
   ['Payments go through but Premium never switches on', 'PayFast cannot reach PUBLIC_URL, or the notification failed a check.', 'Open PUBLIC_URL/api/health from outside the network; read the "PayFast notification" lines in the log (section 4.4).'],
   ['Demo link stopped working', 'The Cloudflare quick tunnel restarted or expired.', 'Restart the tunnel and share the new address.'],
+  ['Browser warns the connection is not private (Afrihost)', 'Caddy has no certificate yet: DNS does not point at the server, or ports 80/443 are closed.', 'Check <code>nslookup</code> for the domain, <code>ufw status</code> and <code>docker compose logs caddy</code>. The certificate arrives within a minute once DNS is right.'],
+  ['"502 Bad Gateway" (Afrihost)', 'The app container is starting or has stopped.', '<code>docker compose ps</code>, then <code>docker compose logs --tail=100 app</code>.'],
+  ['<code>docker compose build</code> ends with "killed"', 'The server ran out of memory while building.', 'Check swap with <code>free -m</code> (the set-up script adds 2 GB), or use a server with more RAM.'],
+  ['No "Install app" button', 'Not on HTTPS, already installed, or a browser that cannot install apps (for example Firefox on a computer).', 'Open the https address. On iPhone use Safari: Share, then Add to Home Screen.'],
+  ['Installed app still shows the old version', 'The update notice was dismissed, or the update has not been deployed.', 'Close and reopen the app, or tap Refresh when asked. Check the server is on the new release.'],
   ['"Backup failed" in the logs', 'Disk full or permissions.', 'Free space on the volume; check the container can write to <code>/app/data</code>.'],
 ], { widths: ['28%', '32%', '40%'] })}`,
     },

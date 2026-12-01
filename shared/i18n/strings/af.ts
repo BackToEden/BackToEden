@@ -2109,4 +2109,13 @@ export const af: Record<string, string> = {
   "more than 600 mg (0.6 g)": "meer as 600 mg (0,6 g)",
   "120 mg (0.12 g) or less": "120 mg (0,12 g) of minder",
   "Source: UK Food Standards Agency and Department of Health, Guide to creating a front of pack nutrition label (2016). A guide, not a rule; awaiting confirmation by a registered dietitian.": "Bron: UK Food Standards Agency en Department of Health, Guide to creating a front of pack nutrition label (2016). 'n Riglyn, nie 'n reël nie; wag op bevestiging deur 'n geregistreerde dieetkundige.",
+
+  // Installable app (PWA)
+  "Install app": "Installeer die toep",
+  "Add Back To Eden to your Home Screen": "Voeg Back To Eden by jou tuisskerm",
+  "In Safari, tap Share": "Tik in Safari op Share",
+  "then Add to Home Screen.": "en dan op Add to Home Screen.",
+  "A new version of Back To Eden is ready.": "'n Nuwe weergawe van Back To Eden is gereed.",
+  "Later": "Later",
+  "You are offline. This needs an internet connection, so try again when you are connected.": "Jy is vanlyn. Dit het 'n internetverbinding nodig, so probeer weer wanneer jy gekoppel is.",
 };

@@ -1,0 +1,22 @@
+# Caddy: HTTPS in front of Back To Eden.
+# DOMAIN and ACME_EMAIL come from deploy/afrihost/.env (see docker-compose.yml).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Community photos can be up to 6 MB, sent inside a JSON request.
+	request_body {
+		max_size 15MB
+	}
+
+	reverse_proxy app:3001
+}
+
+# Send www. visitors to the main address (only if DOMAIN has no www.).
+# Uncomment once the www record exists in DNS:
+# www.{$DOMAIN} {
+# 	redir https://{$DOMAIN}{uri} permanent
+# }

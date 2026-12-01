@@ -2,6 +2,7 @@ import React from 'react';
 import { Logo } from './Logo';
 import { useT } from '../i18n/useTranslation';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { InstallAppButton } from './PwaPrompts';
 import { FastingSession } from '../types';
 import { formatDurationShort, useElapsedMs } from '../utils/fasting';
 import {
@@ -319,6 +320,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Sign Out — pinned to the bottom corner of the sidebar */}
         <div className="p-3 border-t border-[#ece2cc] bg-[#f2e9d6]/70">
+          {(!isCollapsedDesktop || isOpenMobile) && <InstallAppButton />}
           {!isCollapsedDesktop || isOpenMobile ? (
             <button
               onClick={onSignOut}

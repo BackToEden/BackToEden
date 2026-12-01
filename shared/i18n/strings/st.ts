@@ -2093,4 +2093,13 @@ export const st: Record<string, string> = {
   "more than 600 mg (0.6 g)": "ho feta 600 mg (0.6 g)",
   "120 mg (0.12 g) or less": "120 mg (0.12 g) kapa ka tlase",
   "Source: UK Food Standards Agency and Department of Health, Guide to creating a front of pack nutrition label (2016). A guide, not a rule; awaiting confirmation by a registered dietitian.": "Mohlodi: UK Food Standards Agency le Department of Health, Guide to creating a front of pack nutrition label (2016). Tataiso, e seng molao; e sa emetse ho netefatswa ke setsebi sa phepo se ngodisitsweng.",
+
+  // Installable app (PWA)
+  "Install app": "Kenya app",
+  "Add Back To Eden to your Home Screen": "Kenya Back To Eden skrineng ya hao ya lehae",
+  "In Safari, tap Share": "Ho Safari, tobetsa Share",
+  "then Add to Home Screen.": "ebe o tobetsa Add to Home Screen.",
+  "A new version of Back To Eden is ready.": "Mofuta o motjha wa Back To Eden o se o loketse.",
+  "Later": "Hamorao",
+  "You are offline. This needs an internet connection, so try again when you are connected.": "Ha o a hokahana le inthanete. Sena se hloka kgokahano ya inthanete, ka hona leka hape ha o se o hokahane.",
 };

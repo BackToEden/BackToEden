@@ -3,6 +3,7 @@ import { Check, Crown, Loader2 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { cancelPremium, fetchPremiumStatus, PremiumStatus, startCheckout } from '../utils/billingApi';
 import { useTranslation } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 
 /** Read once: PayFast sends people back to /?premium=success or /?premium=cancelled. */
 function takeReturnFlag(): string | null {
@@ -31,7 +32,7 @@ export const PremiumCard: React.FC<{ user: UserProfile }> = ({ user }) => {
     try {
       setStatus(await fetchPremiumStatus(user));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
+      setError(errorMessage(err, t('Something went wrong. Please try again.'), t));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -50,7 +51,7 @@ export const PremiumCard: React.FC<{ user: UserProfile }> = ({ user }) => {
     try {
       await startCheckout(user); // leaves the page
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
+      setError(errorMessage(err, t('Something went wrong. Please try again.'), t));
       setBusy(false);
     }
   };
@@ -62,7 +63,7 @@ export const PremiumCard: React.FC<{ user: UserProfile }> = ({ user }) => {
       setStatus(await cancelPremium(user));
       setConfirmCancel(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('Something went wrong. Please try again.'));
+      setError(errorMessage(err, t('Something went wrong. Please try again.'), t));
     } finally {
       setBusy(false);
     }

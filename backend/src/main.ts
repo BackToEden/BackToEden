@@ -91,12 +91,22 @@ async function bootstrap(): Promise<void> {
       express.static(WEB_DIR, {
         index: false,
         setHeaders: (res, file) => {
+          // The service worker and manifest must always be re-checked, or an
+          // installed app could keep running an old version for a long time.
+          const base = path.basename(file);
+          const alwaysCheck =
+            base === 'sw.js' || base === 'registerSW.js' || base === 'manifest.webmanifest';
           res.setHeader(
             'Cache-Control',
-            file.includes(`${path.sep}assets${path.sep}`)
-              ? 'public, max-age=31536000, immutable'
-              : 'public, max-age=3600',
+            alwaysCheck
+              ? 'no-cache'
+              : file.includes(`${path.sep}assets${path.sep}`)
+                ? 'public, max-age=31536000, immutable'
+                : 'public, max-age=3600',
           );
+          if (base === 'manifest.webmanifest') {
+            res.setHeader('Content-Type', 'application/manifest+json');
+          }
         },
       }),
     );

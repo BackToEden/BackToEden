@@ -73,6 +73,11 @@ const uat = [
   ['UAT-18', 'FR-PRIV-03', 'Delete the account (password + DELETE).', 'Signed out; signing in again fails; your recipes are gone from the feed.'],
   ['UAT-19', 'Phone app', 'Install the phone app build, sign in, like a recipe, start and end a fast, change language.', 'All work; language is remembered after closing the app.'],
   ['UAT-20', 'FR-PRIV-04', 'In the phone app, delete an account.', 'Account deleted; app returns to sign-in.'],
+  ['UAT-34', 'FR-PWA-01/02', 'On an Android phone open the HTTPS address in Chrome, sign in, open the menu and tap Install app, then Install.', 'The Back To Eden icon appears on the home screen; it opens full screen without the address bar.'],
+  ['UAT-35', 'FR-PWA-01', 'On an iPhone open the address in Safari, open the menu and tap Install app; follow the steps (Share, Add to Home Screen).', 'The steps are shown; the icon appears on the home screen and opens full screen.'],
+  ['UAT-36', 'FR-PWA-03/04', 'Open the installed app once while online. Switch on flight mode and open it again; visit the Food Guide, Ingredient Shelf, recipes and Budget Planner, then the Community Kitchen.', 'The app opens; the four built-in parts work; the Community Kitchen says "You are offline" and shows no other member\'s data.'],
+  ['UAT-37', 'FR-PWA-05', 'With the app open, have the team deploy a new release. Wait up to an hour, or close and reopen the app.', '"A new version of Back To Eden is ready" appears; Refresh loads the new version. Later hides the message.'],
+  ['UAT-38', 'BTE-DOC-05 5.5', 'On the Afrihost server, after set-up: open http:// and https:// addresses, /api/health, and check /var/backups/backtoeden the next morning.', 'http redirects to https with a valid padlock; health answers {"ok":true}; a backup file exists.'],
   ['UAT-21', 'NFR compatibility', 'Repeat UAT-01, 09 and 14 on an Android phone browser and an iPhone (Safari).', 'Works and is readable at phone width.'],
 ];
 
@@ -92,6 +97,8 @@ ${table(['Level', 'What', 'How', 'When'], [
   ['Build checks', 'The web app and the phone app bundle successfully', '<code>npm run build</code> (web); <code>expo export</code> (phone); <code>docker build</code>', 'Before each release'],
   ['Translation coverage', 'Every interface and content string has a translation in all ten languages', '<code>node scripts/i18n-missing.mjs</code>', 'When text changes'],
   ['Browser test of the Food Guide', 'Real browser and built web app: the foundation banner on the sign-in screen and every page, opening the guide, food cards and card dialog, category filters, meal finder, adding a missing ingredient to the grocery list, swaps, label tips, foundation panel, isiZulu at phone width', 'Script driving headless Edge, with screenshots checked by eye', 'When the guide changes'],
+  ['Browser test of the installable app', 'Real browser and production build: manifest and icons, installability (the browser\'s own check), service worker registration and control, offline start signed out and signed in, the four built-in parts offline, the Install app button (Android) and the iPhone steps', 'Script driving headless Edge over the DevTools protocol, with screenshots checked by eye', 'When the app shell or caching changes'],
+  ['Deployment kit test', 'The Afrihost Docker Compose set-up: Caddy in front of the app with HTTPS, http to https redirect, headers through the proxy, the backup script', 'Run on the development PC with a local certificate (<code>DOMAIN=localhost</code>); scripts checked with ShellCheck; Caddyfile checked with <code>caddy validate</code>', 'When <code>deploy/</code> changes'],
   ['Browser test of Premium', 'Real browser, real server and built web app, with a stand-in PayFast: free card, free limit, pay, return, Premium on, cancel, isiZulu at phone width', 'Script driving headless Edge, with screenshots checked by eye', 'When payment screens change'],
   ['End-to-end seeding', 'The full flow through the real API: register, post with photo, approve, react, comment, report, fast, grocery list', '<code>node scripts/seed-demo.mjs</code> against a running server', 'Before demonstrations'],
   ['User acceptance tests', 'The product from a person\'s point of view, on real devices', 'Scripted scenarios in section 4, run by the client', 'Before sign-off'],
@@ -101,7 +108,7 @@ ${table(['Level', 'What', 'How', 'When'], [
       title: 'Test environment',
       html: `
 ${table(['Item', 'Value'], [
-  ['Date of the results below', '27 November 2026'],
+  ['Date of the results below', '1 December 2026 (Premium and Food Guide browser tests: 27 November 2026)'],
   ['Server', 'Node.js 24.21, NestJS 11, compiled from <code>backend/src</code>'],
   ['Data', 'A new temporary data folder per test file; never the real data'],
   ['Moderator', 'A test-only address set through the same <code>set-password</code> command used in production'],
@@ -113,16 +120,18 @@ ${table(['Item', 'Value'], [
     {
       title: 'Automated test results',
       html: `
-${note(`<p><strong>Result: 34 of 34 tests passed</strong>, 0 failed, in about 5 seconds plus the build (run on 27 November 2026).</p>`)}
+${note(`<p><strong>Result: 34 of 34 tests passed</strong>, 0 failed, in about 6 seconds plus the build (run on 1 December 2026, after the installable-app changes).</p>`)}
 ${table(['#', 'File', 'Test', 'Covers', 'Result'], auto.map(([f, t, r], i) => [String(i + 1), f, t, r, pass]), { widths: ['5%', '12%', '50%', '21%', '12%'], cls: 'compact' })}
 <h3>3.1 Other checks on the same date</h3>
 ${table(['Check', 'Result'], [
   ['TypeScript: phone app', `${pass} no errors`],
   ['TypeScript: web app', `${pass} no errors`],
-  ['Web production build', `${pass} main bundle about 142 KB compressed; each language a separate file of about 40 KB`],
+  ['Web production build', `${pass} main bundle about 176 KB compressed; each language a separate file of about 88 KB compressed. The service worker precaches 13 files (about 1 MB).`],
+  ['Installable app (PWA) in a real browser', `${pass} the browser's installability check reports no errors, and the manifest has none. The service worker activates and controls the page after one reload. Offline, the app opens signed out (sign-in page) and signed in; the Food Guide, Ingredient Shelf, recipes and Budget Planner all work. The server sends <code>sw.js</code> and the manifest with <code>no-cache</code>. The Install app button and the iPhone steps show correctly.`],
+  ['Afrihost deployment kit, run locally', `${pass} Caddy serves HTTPS and redirects http to https (308). The health check, the service worker headers and HSTS all pass through the proxy. <code>backup.sh</code> produced an archive with all five databases and the photos folder. ShellCheck reports no warnings. <code>caddy validate</code> and <code>docker compose config</code> pass. Not yet run on an Afrihost server (UAT-38).`],
   ['Phone app bundle (Android, expo export)', `${pass} 630 modules, includes the shared dictionaries`],
   ['Docker image build and start', `${pass} health check answers; the web app is served`],
-  ['Translation coverage', `${pass} 1,754 of 1,754 strings in each of the 10 languages, including the guide's nutrition paragraphs, cooking steps and shelf nutrition texts. Checked with <code>node scripts/i18n-missing.mjs</code>; native-speaker review still to do.`],
+  ['Translation coverage', `${pass} 1,761 of 1,761 strings in each of the 10 languages, including the guide's nutrition paragraphs, cooking steps and shelf nutrition texts. Checked with <code>node scripts/i18n-missing.mjs</code>; native-speaker review still to do.`],
   ['Natural Food Provision Guide in a real browser', `${pass} 50 cards with photos and credits (none broken), the foundation slideshow (next, previous, wrap-around, autoplay, constant height), card dialog, all four parts, meal finder (4 meals ready and 7 one ingredient away for the test selection), missing ingredient added to the grocery list and shown as added, isiZulu at phone width; no browser errors.`],
   ['Premium in a real browser (stand-in PayFast)', `${pass} signature accepted, payment confirmed, Premium on, free limit lifted, cancellation sent; no browser errors. Found and fixed: dates in languages without browser month names now show as 2026/12/23.`],
   ['Checkout against PayFast\'s real sandbox', '<span class="tag open">Not possible yet</span> PayFast\'s shared test merchant (10000100) rejected every signature, including PayFast\'s own published example. Needs the client\'s own sandbox account (UAT-22). This test did find one real bug, now fixed: brackets in the item name were not encoded the way PayFast expects.'],
@@ -162,6 +171,7 @@ ${table(['#', 'Issue', 'Impact', 'Recommendation'], [
   ['7', 'Fixed 27 November 2026: on a phone-width screen the floating menu button covered the label above the page title; the foundation banner now gives it room. A phone-width check of every page (360 and 390 px) found no sideways scrolling; the grocery list, which was 3 px too wide, was fixed and its buttons enlarged for fingers.', 'Resolved', 'None.'],
   ['8', 'The Natural Food Provision Guide\'s nutrition content has not yet been reviewed by a registered dietitian; its longer paragraphs are English-only until then.', 'Content accuracy; partly untranslated', 'Dietitian review (UAT-30), then translation and native-speaker review.'],
   ['10', 'Shelf serving sizes and nutrient values were recalculated on 27 November 2026 from standard composition tables so that each serving matches its recipe (for example dried beans: 16 servings of 60 g, matching 250 g for four). They still need dietitian review, and the rewritten nutrition text is English-only until then.', 'Content accuracy; partly untranslated', 'Dietitian review, then translation.'],
+  ['11', 'Fixed 1 December 2026: offline, screens that need the server showed the browser\'s own "Failed to fetch". They now say "You are offline. This needs an internet connection, so try again when you are connected." in the chosen language.', 'Resolved', 'None.'],
   ['9', 'Some guide photographs are stand-ins from Wikimedia Commons rather than South African photos (one whole-chicken photo shows a foreign shop label).', 'Cosmetic', 'Replace with the client\'s own photos (BTE-DOC-05, Content maintenance).'],
 ], { widths: ['5%', '40%', '25%', '30%'], cls: 'compact' })}`,
     },

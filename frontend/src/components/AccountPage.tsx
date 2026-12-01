@@ -5,6 +5,7 @@ import { PrivacyPolicy } from './PrivacyPolicy';
 import { PremiumCard } from './PremiumCard';
 import { deleteAccount, downloadMyData } from '../utils/auth';
 import { useT } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 
 /**
  * Account & privacy: who you are signed in as, the privacy policy, and the two
@@ -32,7 +33,7 @@ export const AccountPage: React.FC<{
     try {
       await downloadMyData(user);
     } catch (err) {
-      setDownloadError(err instanceof Error ? err.message : t('Could not download your data.'));
+      setDownloadError(errorMessage(err, t('Could not download your data.'), t));
     } finally {
       setDownloading(false);
     }
@@ -46,7 +47,7 @@ export const AccountPage: React.FC<{
       await deleteAccount(user, password);
       onDeleted();
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : t('Could not delete the account.'));
+      setDeleteError(errorMessage(err, t('Could not delete the account.'), t));
       setDeleting(false);
     }
   };

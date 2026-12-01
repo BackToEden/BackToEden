@@ -5,6 +5,7 @@ import { formatPrice } from '../utils/currency';
 import { createPost } from '../utils/communityApi';
 import { formatBytes, prepareImage, PreparedImage } from '../utils/image';
 import { useT } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 
 interface IngredientRow {
   name: string;
@@ -58,7 +59,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     try {
       setPhoto(await prepareImage(file));
     } catch (err: any) {
-      setError(err?.message || t('That image could not be used.'));
+      setError(errorMessage(err, t('That image could not be used.'), t));
     } finally {
       setIsPreparingPhoto(false);
     }
@@ -92,7 +93,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       });
       onPosted();
     } catch (err: any) {
-      setError(err?.message || t('Could not share that recipe.'));
+      setError(errorMessage(err, t('Could not share that recipe.'), t));
     } finally {
       setIsSaving(false);
     }

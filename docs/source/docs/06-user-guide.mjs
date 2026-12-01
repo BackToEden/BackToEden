@@ -37,7 +37,30 @@ ${shot('02-sign-up.jpg', 'Figure 1.2 Creating an account.', '42%')}
 <p>Tap <strong>Forgot Password?</strong>. Reset by email is coming soon; for now the screen tells you how to contact the Back To Eden team, who will reset it for you after checking it is really you.</p>
 <p><strong>Our foundation.</strong> The green band at the top of every page (and under the header in the phone app) shows the Scripture Back To Eden is built on: Genesis 1:29, Genesis 9:3 and 1 Corinthians 10:23. It is a slideshow: the verses slide past on their own, and you can use the arrows, tap the dots or swipe to move between them. Tap "Our foundation" to read all three in the Natural Food Provision Guide.</p>
 <h3>1.4 Finding your way around</h3>
-<p>The menu on the left (the ☰ button on a phone) has every part of the app: Community Kitchen, Natural Food Provision Guide, Fasting Journey, Budget Planner, Ingredient Shelf, Nutritious Recipes, Leftover Assistant, Grocery List and Account &amp; Privacy. A number next to Grocery List shows how many items are on your list; a timer next to Fasting Journey shows a fast in progress.</p>`,
+<p>The menu on the left (the ☰ button on a phone) has every part of the app: Community Kitchen, Natural Food Provision Guide, Fasting Journey, Budget Planner, Ingredient Shelf, Nutritious Recipes, Leftover Assistant, Grocery List and Account &amp; Privacy. A number next to Grocery List shows how many items are on your list; a timer next to Fasting Journey shows a fast in progress.</p>
+<h3>1.5 Install the app on your phone</h3>
+<p>You can add Back To Eden to your phone's home screen. It then opens with its own icon, full screen, like any other app. Nothing is downloaded from an app store, it takes very little space, and it updates itself.</p>
+<p><strong>Android</strong> (Chrome, Edge or Samsung Internet):</p>
+${steps([
+  'Open the Back To Eden website and sign in.',
+  'Tap ☰ to open the menu, then tap <strong>Install app</strong> at the bottom.',
+  'Tap <strong>Install</strong> in the box your phone shows. The Back To Eden icon appears on your home screen.',
+])}
+${shot('22-install-app.jpg', 'Figure 1.3 Install app, at the bottom of the menu.', '34%')}
+<p><strong>iPhone and iPad</strong> (Safari):</p>
+${steps([
+  'Open the Back To Eden website in <strong>Safari</strong>.',
+  'Tap the <strong>Share</strong> button (a square with an arrow pointing up).',
+  'Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.',
+])}
+${shot('23-install-iphone.jpg', 'Figure 1.4 On an iPhone, Install app shows these steps.', '34%')}
+<p><strong>On a computer</strong> (Chrome or Edge), use <strong>Install app</strong> in the menu, or the install icon at the right of the address bar.</p>
+<ul>
+<li><strong>Updates:</strong> when there is a new version, a message says "A new version of Back To Eden is ready". Tap <strong>Refresh</strong>. You never need to reinstall.</li>
+<li><strong>Without internet:</strong> the app still opens, and its built-in parts still work: the Natural Food Provision Guide, Ingredient Shelf, recipes and budget planner. Food photos you have already seen are shown. Anything that needs the server, such as the Community Kitchen, signing in or saving a fast, waits until you are connected again.</li>
+<li><strong>Removing it:</strong> press and hold the icon and choose Remove or Uninstall, as for any other app. Your account is not affected.</li>
+<li>The <strong>Install app</strong> button disappears once the app is installed. If you do not see it, check that the address starts with <strong>https://</strong>.</li>
+</ul>`,
     },
     {
       title: 'Planning your food budget',
@@ -193,6 +216,7 @@ ${shot('16-premium-cancel.png', 'Figure 9.4 Cancelling asks you to confirm and s
     {
       title: 'The phone app',
       html: `
+<p>There are two ways to have Back To Eden on your phone. You can <strong>install the website</strong> (section 1.5), which gives you every feature. Or you can use the separate <strong>Back To Eden phone app</strong> described here.</p>
 <p>The Back To Eden phone app (Android and iPhone) has the parts you use on the go, and the Natural Food Provision Guide to read wherever you are. Planning tools stay on the website, where they are easier to use on a bigger screen.</p>
 ${table(['Tab', 'What you can do'], [
   ['Feed', 'Read the Community Kitchen, like a recipe, mark "Cooked this", open the full recipe. Pull down to refresh.'],
@@ -219,6 +243,8 @@ ${table(['Question', 'Answer'], [
   ['The app says "Could not reach the server".', 'Check your internet connection and try again. If it keeps happening, tell the support team the address shown at the bottom of the phone app.'],
   ['I paid for Premium but it has not switched on.', 'Wait a minute and open Account &amp; Privacy again. If it still is not on, contact the team with the date you paid; PayFast\'s email receipt has a reference starting BTE-.'],
   ['Can I buy Premium in the phone app?', 'No. Buy it on the website; it then shows in the phone app too.'],
+  ['Do I need the app store to install Back To Eden?', 'No. Open the website on your phone and use Install app in the menu (on iPhone: Share, then Add to Home Screen). See section 1.5.'],
+  ['Does it work without internet?', 'Partly. The installed app opens without internet, and the Food Guide, Ingredient Shelf, recipes and budget planner work. The Community Kitchen, signing in and the fasting timer need a connection.'],
   ['How do I contact the team?', '[CONTACT EMAIL - to be completed by the client]'],
 ], { widths: ['36%', '64%'] })}`,
     },

@@ -17,6 +17,7 @@ import * as admin from '../utils/adminApi';
 import { PostComposer } from './PostComposer';
 import { formatPrice } from '../utils/currency';
 import { useT } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 
 interface AdminPageProps {
   user: UserProfile;
@@ -70,7 +71,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ user, currency, onOverview
       onOverviewChange(overview);
       setError(null);
     } catch (err: any) {
-      setError(err?.message || t('Could not load the moderation queue.'));
+      setError(errorMessage(err, t('Could not load the moderation queue.'), t));
     } finally {
       setIsLoading(false);
     }
@@ -103,7 +104,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ user, currency, onOverview
       // guessing at them locally.
       admin.fetchOverview(user).then(onOverviewChange);
     } catch (err: any) {
-      setError(err?.message || t('That did not work. Please try again.'));
+      setError(errorMessage(err, t('That did not work. Please try again.'), t));
     } finally {
       setBusyId(null);
     }

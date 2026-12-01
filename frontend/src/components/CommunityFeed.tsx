@@ -18,6 +18,7 @@ import {
   toggleReaction,
 } from '../utils/communityApi';
 import { useT } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 import { PostComposer } from './PostComposer';
 import { Avatar, PostCard } from './PostCard';
 
@@ -73,7 +74,7 @@ const CommentThread: React.FC<{
       onCountChange(post.id, list.length);
       setDraft('');
     } catch (err: any) {
-      setError(err?.message || t('Could not post that comment.'));
+      setError(errorMessage(err, t('Could not post that comment.'), t));
     } finally {
       setIsSending(false);
     }
@@ -86,7 +87,7 @@ const CommentThread: React.FC<{
       setComments(list);
       onCountChange(post.id, list.length);
     } catch (err: any) {
-      setError(err?.message || t('Could not delete that comment.'));
+      setError(errorMessage(err, t('Could not delete that comment.'), t));
     }
   };
 
@@ -208,7 +209,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       setHasMore(page.hasMore);
       setTotal(page.total);
     } catch (err: any) {
-      setError(err?.message || t('Could not load the community feed.'));
+      setError(errorMessage(err, t('Could not load the community feed.'), t));
     } finally {
       setIsLoading(false);
     }
@@ -231,7 +232,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       setHasMore(page.hasMore);
       setTotal(page.total);
     } catch (err: any) {
-      setError(err?.message || t('Could not load more posts.'));
+      setError(errorMessage(err, t('Could not load more posts.'), t));
       setHasMore(false);
     } finally {
       setIsLoadingMore(false);
@@ -294,7 +295,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       await deletePost(user, postId);
       setPosts((all) => all.filter((p) => p.id !== postId));
     } catch (err: any) {
-      setError(err?.message || t('Could not delete that post.'));
+      setError(errorMessage(err, t('Could not delete that post.'), t));
     }
   };
 
@@ -308,7 +309,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       setNotice(t('Thanks — this has been sent for review.'));
       setTimeout(() => setNotice(''), 4000);
     } catch (err: any) {
-      setError(err?.message || t('Could not send that report.'));
+      setError(errorMessage(err, t('Could not send that report.'), t));
     }
   };
 

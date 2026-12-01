@@ -22,10 +22,19 @@ export default {
 <p>Back To Eden helps South African households eat well on a small budget. A person sets a weekly food budget, sees which affordable local foods give the most nourishment for the money, follows costed recipes, builds a shopping list that syncs to their phone in the shop, shares recipes with a moderated community, and can track intermittent fasting with safety guidance. The Natural Food Provision Guide teaches people to recognise natural, minimally processed foods and what they provide, under the message "Know what you eat before you eat it". Members can pay for a monthly Premium membership through PayFast. The interface is available in all eleven written official languages of South Africa.</p>
 <h3>1.3 Delivery channels</h3>
 ${table(['Channel', 'What it offers'], [
-  ['Web app (any modern browser, desktop or phone)', 'The full product: budget planner, ingredient shelf, Natural Food Provision Guide, recipes, leftover assistant, grocery list, Community Kitchen, Fasting Journey, Premium membership, account and privacy, moderation.'],
+  ['Web app (any modern browser, desktop or phone)', 'The full product: budget planner, ingredient shelf, Natural Food Provision Guide, recipes, leftover assistant, grocery list, Community Kitchen, Fasting Journey, Premium membership, account and privacy, moderation. It can be installed on a phone\'s home screen as a progressive web app (section 1.5).'],
   ['Phone app (Android and iOS, built with Expo)', 'The Community Kitchen feed, the Natural Food Provision Guide, the Fasting Journey timer and the account (sign-in, language, Premium status, account deletion). Planning features and buying Premium stay on the web.'],
 ], { widths: ['32%', '68%'] })}
-<h3>1.4 Definitions</h3>
+<h3>1.4 Installable web app (progressive web app)</h3>
+${table(['ID', 'Requirement'], [
+  ['FR-PWA-01', 'The web app can be installed from the browser, without an app store: on Android, Chrome, Edge and Samsung Internet through an <strong>Install app</strong> button at the bottom of the menu; on iPhone and iPad through Safari\'s Share, then Add to Home Screen, which the same button explains. The button is hidden once the app is installed, and when the browser cannot install it.'],
+  ['FR-PWA-02', 'An installed app opens full screen with the Back To Eden name, icon and colours.'],
+  ['FR-PWA-03', 'The app opens without a connection. Built-in content (the Natural Food Provision Guide, Ingredient Shelf, recipes and budget planner) works offline, as do food photos already viewed. Features that need the server say "You are offline. This needs an internet connection, so try again when you are connected." in the chosen language.'],
+  ['FR-PWA-04', 'Personal data from the server (accounts, posts, budgets, fasts) is never stored in the offline cache.'],
+  ['FR-PWA-05', 'When a new release is deployed, the app shows "A new version of Back To Eden is ready" with <strong>Refresh</strong> and <strong>Later</strong>. Nothing changes until the person taps Refresh, so nothing they are typing is lost. Nobody needs to reinstall.'],
+  ['FR-PWA-06', 'Installation needs the site to be served over HTTPS.'],
+], { widths: ['16%', '84%'] })}
+<h3>1.5 Definitions</h3>
 ${table(['Term', 'Meaning'], [
   ['Guest', 'Someone using the web app without signing in.'],
   ['Member', 'Someone signed in with an account.'],
@@ -288,11 +297,12 @@ ${note('<p>The translations were drafted without native speakers. They must be r
 ${table(['Area', 'Requirement as built'], [
   ['Security', 'Payments are taken on PayFast\'s page and every payment notification is verified with PayFast before it counts. Passwords hashed with scrypt; session tokens are random and only their hash is stored; every API route requires a session unless marked public; security headers (no framing, no MIME sniffing, strict referrer policy); cross-origin calls refused unless the operator allows an origin; rate limits on sign-in, sign-up, posting, comments, reactions and reports. See BTE-DOC-02.'],
   ['Privacy', 'POPIA consent at sign-up, versioned policy, data download, full account deletion including files, 7-day backup retention. See BTE-DOC-07.'],
-  ['Performance', 'The web app\'s main download is about 142 KB compressed; each language adds about 40 KB only when chosen. The feed loads in pages (8 posts on the phone, 20 on the web by default).'],
+  ['Performance', 'The web app\'s main download is about 176 KB compressed; each language adds about 40 KB only when chosen. The feed loads in pages (8 posts on the phone, 20 on the web by default).'],
   ['Availability and recovery', 'Runs as a single container. Data is backed up nightly with a consistent SQLite snapshot and kept for 7 days. A health check endpoint reports whether the server is up.'],
   ['Scalability', 'One server instance with SQLite files. Suits a pilot or a community-sized launch. Growth beyond one server needs a shared database (see BTE-DOC-02, section on limits).'],
   ['Compatibility', 'Current versions of Chrome, Edge, Firefox and Safari, on desktop and phone. Phone app: Android and iOS through Expo SDK 58.'],
-  ['Low bandwidth', 'Language files load on demand; images are only those people upload; the feed pages rather than loading everything.'],
+  ['Low bandwidth', 'Language files load on demand; images are only those people upload; the feed pages rather than loading everything. Once installed, the app\'s own files (about 1 MB) are stored on the phone and only downloaded again when a new version is released.'],
+  ['Offline use', 'Installable progressive web app; it opens and shows built-in content without a connection (section 1.4).'],
   ['Honesty of information', 'The Natural Food Provision Guide makes no cure or prevention claims and says it awaits a dietitian\'s review; prices are labelled as estimates; the fasting timer says it only measures time; shelf health groupings are qualified and say they do not treat or prevent conditions; the AI fallback is used rather than an error.'],
 ], { widths: ['22%', '78%'] })}`,
     },
@@ -303,7 +313,7 @@ ${table(['Area', 'Requirement as built'], [
 ${table(['#', 'Item', 'Status', 'Owner'], [
   ['1', 'Privacy policy details: organisation name, contact email, Information Officer, hosting provider and country. The policy contains placeholders in square brackets.', '<span class="tag gap">Required before launch</span>', 'Client'],
   ['2', 'Register the Information Officer with the Information Regulator (POPIA).', '<span class="tag gap">Required before launch</span>', 'Client'],
-  ['3', 'Production hosting with a permanent web address and HTTPS. The app currently runs from a development PC through a temporary tunnel.', '<span class="tag gap">Required before launch</span>', 'Client and team'],
+  ['3', 'Production hosting with a permanent web address and HTTPS. The host chosen is an Afrihost cloud server; the deployment kit (<code>deploy/afrihost/</code>, BTE-DOC-05 section 5.5) is ready and tested. The client is to buy the cloud server and a domain name. Until then the app runs from a development PC through a temporary tunnel.', '<span class="tag gap">Required before launch</span>', 'Client and team'],
   ['4', 'Native-speaker review of the ten translations.', '<span class="tag open">Recommended</span>', 'Client'],
   ['5', 'Remove the demonstration accounts and posts (all use @example.com addresses).', '<span class="tag gap">Required before launch</span>', 'Team'],
   ['6', 'Email verification and password reset by email (needs an email-sending service).', '<span class="tag open">Next release</span>', 'Team'],

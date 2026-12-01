@@ -9,6 +9,7 @@ import { UserProfile } from '../types';
 import { Logo } from './Logo';
 import { FoundationBanner } from './FoundationBanner';
 import { useT } from '../i18n/useTranslation';
+import { isNetworkError, offlineMessage } from '../utils/networkError';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { register, signIn, signOut } from '../utils/auth';
 import { PrivacyPolicy } from './PrivacyPolicy';
@@ -76,7 +77,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin', onSu
     try {
       await action();
     } catch (err) {
-      setErrorMsg(t(err instanceof Error ? err.message : 'Something went wrong. Please try again.'));
+      setErrorMsg(
+        isNetworkError(err)
+          ? offlineMessage(t)
+          : t(err instanceof Error ? err.message : 'Something went wrong. Please try again.'),
+      );
     } finally {
       setBusy(false);
     }

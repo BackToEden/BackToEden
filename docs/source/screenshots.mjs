@@ -7,6 +7,8 @@
  * Needs the app running with demo data (scripts/seed-demo.mjs). Drives
  * headless Edge/Chrome over the DevTools protocol: signs in as the demo
  * account, clicks through the side menu and saves PNGs to docs/source/img/.
+ *
+ *   SHOTS=install node docs/source/screenshots.mjs   only the "Install the app" shots
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -111,7 +113,43 @@ const login = await (await fetch(`${BASE}/api/auth/login`, {
 if (!login.token) throw new Error('Demo sign-in failed. Run scripts/seed-demo.mjs first.');
 const stored = JSON.stringify({ name: login.user.name, email: login.user.email, isGuest: false, token: login.token });
 
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+
+/** Opens the phone menu (the button whose label mentions "menu"). */
+async function openPhoneMenu() {
+  await js(`[...document.querySelectorAll('button')].find((b) => b.offsetParent !== null && /menu/i.test(b.getAttribute('aria-label') || ''))?.click(); true`);
+  await sleep(1200);
+}
+
+/** User Guide section 1.5: installing the web app on a phone. */
+async function installShots() {
+  await size(390, 844, true);
+  await go(BASE);
+  await js(`localStorage.setItem('back_to_eden_user', ${JSON.stringify(stored)}); localStorage.setItem('nourish_locale', 'en'); true`);
+  await go(BASE);
+  // Android/Chrome: headless browsers never offer to install, so simulate the
+  // browser's offer; the button and menu are exactly what a phone shows.
+  await js(`(() => { const e = new Event('beforeinstallprompt'); e.prompt = async () => {}; e.userChoice = Promise.resolve({ outcome: 'dismissed' }); window.dispatchEvent(e); return true; })()`);
+  await openPhoneMenu();
+  await shot('22-install-app');
+  // iPhone: Safari has no install dialog, so the button explains the two taps.
+  await send('Emulation.setUserAgentOverride', { userAgent: IPHONE_UA });
+  // Safari never offers an install prompt; stop Edge's own offer so the page behaves like an iPhone.
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.addEventListener('beforeinstallprompt', (e) => e.stopImmediatePropagation(), true);`,
+  });
+  await go(BASE);
+  await openPhoneMenu();
+  await click('Install app', { within: 'aside button' });
+  await shot('23-install-iphone');
+  await send('Emulation.setUserAgentOverride', { userAgent: '' });
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+}
+
 try {
+  if (process.env.SHOTS === 'install') {
+    await installShots();
+  } else {
   await size(1280, 820);
 
   // Guest: sign-in page first.
@@ -183,6 +221,9 @@ try {
   await size(390, 844, true);
   await go(BASE);
   await shot('13-phone-web');
+
+  await installShots();
+  }
 } finally {
   ws.close();
   browser.kill();

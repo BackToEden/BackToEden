@@ -1,0 +1,68 @@
+# Back To Eden on an Afrihost cloud server (or any Linux server with Docker).
+#
+# Two containers:
+#   app    the Back To Eden image (API + web app), built from the repo root.
+#          Not published to the internet directly; only Caddy can reach it.
+#   caddy  the web server in front. It answers on ports 80 and 443, gets a free
+#          HTTPS certificate from Let's Encrypt for DOMAIN and renews it itself.
+#          HTTPS is required: browsers only install the app (PWA) from https.
+#
+# Run from this folder (deploy/afrihost):
+#   cp .env.example .env                 then set DOMAIN and ACME_EMAIL
+#   docker compose build
+#   docker compose up -d
+#
+# Full steps: README.md in this folder, or BTE-DOC-05 section 5.
+
+# Its own project name, so it never shares containers or the data volume with
+# the development docker-compose.yml at the repo root.
+name: backtoeden-server
+
+services:
+  app:
+    build:
+      context: ../..
+    image: backtoeden
+    env_file:
+      - path: ../../backend/.env
+        required: true
+    environment:
+      # Caddy sits in front on Docker's private network; trust it for the
+      # visitor's real address (used by sign-in rate limits).
+      TRUST_PROXY: "uniquelocal"
+    volumes:
+      - eden-data:/app/data
+    expose:
+      - "3001"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/afrihost/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in deploy/afrihost/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  # Databases, community photos and the nightly snapshots. Never delete this
+  # volume on a live server: "docker compose down -v" erases every account.
+  eden-data:
+  # Caddy's HTTPS certificates. Keeping them avoids asking Let's Encrypt again.
+  caddy-data:
+  caddy-config:

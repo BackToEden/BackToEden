@@ -41,6 +41,7 @@ import {
 import * as api from '../utils/fastingApi';
 import { FastingEducation } from './FastingEducation';
 import { useT } from '../i18n/useTranslation';
+import { errorMessage } from '../utils/networkError';
 
 interface FastingJourneyProps {
   user: UserProfile;
@@ -178,7 +179,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
       }
       setError(null);
     } catch (err: any) {
-      setError(err?.message || t('Could not load your fasting history.'));
+      setError(errorMessage(err, t('Could not load your fasting history.'), t));
     } finally {
       setIsLoading(false);
     }
@@ -222,7 +223,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
       onActiveFastChange(session);
       setLastMealHoursAgo(0);
     } catch (err: any) {
-      setError(err?.message || t('Could not start the fast.'));
+      setError(errorMessage(err, t('Could not start the fast.'), t));
       // A 409 means a fast is already running somewhere - another tab, another
       // device. Reloading shows it instead of leaving a stale empty panel.
       loadState();
@@ -240,7 +241,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
       setJustFinished(finished);
       await loadState();
     } catch (err: any) {
-      setError(err?.message || t('Could not end the fast.'));
+      setError(errorMessage(err, t('Could not end the fast.'), t));
     } finally {
       setIsBusy(false);
     }
@@ -254,7 +255,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
       onActiveFastChange(null);
       await loadState();
     } catch (err: any) {
-      setError(err?.message || t('Could not discard the fast.'));
+      setError(errorMessage(err, t('Could not discard the fast.'), t));
     } finally {
       setIsBusy(false);
     }
@@ -267,7 +268,7 @@ export const FastingJourney: React.FC<FastingJourneyProps> = ({
       await api.deleteFastingSession(user, sessionId);
       await loadState();
     } catch (err: any) {
-      setError(err?.message || t('Could not delete that record.'));
+      setError(errorMessage(err, t('Could not delete that record.'), t));
       await loadState();
     }
   };

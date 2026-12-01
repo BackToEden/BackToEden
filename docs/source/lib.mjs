@@ -3,8 +3,8 @@
 
 export const META = {
   product: 'Back To Eden',
-  version: '1.2',
-  date: '27 November 2026',
+  version: '1.3',
+  date: '1 December 2026',
   client: '[CLIENT NAME]',
   preparedBy: '[DEVELOPMENT TEAM NAME]',
 };
@@ -283,6 +283,7 @@ export function control(extraRows = []) {
       ['1.0', '19 November 2026', META.preparedBy, 'First issue for client review.'],
       ['1.1', '23 November 2026', META.preparedBy, 'Premium membership paid through PayFast added.'],
       ['1.2', '27 November 2026', META.preparedBy, 'Natural Food Provision Guide added: educational food cards, meal finder, processed-food swaps and label reading (web and phone).'],
+      ['1.3', '1 December 2026', META.preparedBy, 'Final prototype review changes; installable web app (progressive web app); production hosting on an Afrihost cloud server (deployment kit and guide).'],
       ...extraRows,
     ],
     { widths: ['14%', '20%', '26%', '40%'] },
