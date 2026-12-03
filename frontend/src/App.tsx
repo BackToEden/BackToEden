@@ -31,7 +31,8 @@ import { Menu, ShoppingCart } from 'lucide-react';
 import { useT } from './i18n/useTranslation';
 import { fetchFastingState } from './utils/fastingApi';
 import { fetchOverview } from './utils/adminApi';
-import { AUTH_EXPIRED_EVENT, STORAGE_KEY, fetchMe, signOut, storedUser } from './utils/auth';
+import { fetchList, saveList } from './utils/syncApi';
+import { AUTH_EXPIRED_EVENT, STORAGE_KEY, fetchMe, signOut, storedUser, watchSession } from './utils/auth';
 import { ConsentScreen } from './components/ConsentScreen';
 import { AccountPage } from './components/AccountPage';
 
@@ -111,6 +112,18 @@ export default function App() {
     };
     window.addEventListener(AUTH_EXPIRED_EVENT, expire);
     return () => window.removeEventListener(AUTH_EXPIRED_EVENT, expire);
+  }, []);
+
+  // Supabase refreshes the sign-in by itself; keep the saved copy in step,
+  // and follow a sign-out that happened in another tab.
+  useEffect(() => {
+    return watchSession(
+      () => window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT)),
+      (token) => {
+        const user = storedUser();
+        if (user && !user.isGuest) updateUser({ ...user, token });
+      },
+    );
   }, []);
 
   // A guide card to open when arriving from the Ingredient Shelf's "learn more".
@@ -210,18 +223,14 @@ export default function App() {
       try {
         setIsSyncing(true);
         isUpdatingRef.current = true;
-        const res = await fetch(`/api/sync/${syncCode}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            items: itemsToPush,
-            budget: currentBudget,
-            currency: currentCurr,
-            householdSize,
-          }),
+        const res = await saveList<{ lastUpdated: number }>(syncCode, {
+          items: itemsToPush,
+          budget: currentBudget,
+          currency: currentCurr,
+          householdSize,
         });
-        if (res.ok) {
-          const data = await res.json();
+        if (res.status === 200 && res.data) {
+          const data = res.data;
           setLastSyncTime(data.lastUpdated);
           localStorage.setItem(`nourish_items_${syncCode}`, JSON.stringify(itemsToPush));
           localStorage.setItem('nourish_sync_code', syncCode);
@@ -244,9 +253,9 @@ export default function App() {
     if (isUpdatingRef.current) return;
     try {
       setIsSyncing(true);
-      const res = await fetch(`/api/sync/${syncCode}`);
-      if (res.ok) {
-        const data = await res.json();
+      const res = await fetchList<{ items?: ShoppingItem[]; budget?: number; lastUpdated?: number }>(syncCode);
+      if (res.status === 200 && res.data) {
+        const data = res.data;
         if (data.items && Array.isArray(data.items)) {
           setShoppingItems(data.items);
           localStorage.setItem(`nourish_items_${syncCode}`, JSON.stringify(data.items));
@@ -265,14 +274,16 @@ export default function App() {
     }
   }, [syncCode, pushSyncToServer, shoppingItems, budgetZar, currency]);
 
-  // Initial load sync & polling loop every 3.5 seconds for live multi-device updates.
+  // Initial load sync & polling loop every 10 seconds for live multi-device updates,
+  // only while the app is on screen: each check is an Edge Function call, and
+  // Supabase counts (and, past the free allowance, charges for) every one.
   // Held back until the user is through the sign-in gate so the auth page stays idle.
   useEffect(() => {
     if (!currentUser) return;
     fetchSyncFromServer();
     const interval = setInterval(() => {
-      fetchSyncFromServer();
-    }, 3500);
+      if (document.visibilityState === 'visible') fetchSyncFromServer();
+    }, 10000);
     return () => clearInterval(interval);
   }, [currentUser, fetchSyncFromServer]);
 

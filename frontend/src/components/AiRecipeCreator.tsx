@@ -3,7 +3,7 @@ import { CurrencyCode, RecipeIngredient } from '../types';
 import { formatPrice } from '../utils/currency';
 import { Lightbulb, ChefHat, Check, Plus, Loader2, ArrowRight, Crown } from 'lucide-react';
 import { useT } from '../i18n/useTranslation';
-import { authHeaders, storedUser } from '../utils/auth';
+import { callFunction } from '../lib/supabase';
 import { PriceNote } from './PriceNote';
 
 interface AiRecipeCreatorProps {
@@ -91,15 +91,11 @@ export const AiRecipeCreator: React.FC<AiRecipeCreatorProps> = ({
     setNeedsPremium(false);
 
     try {
-      const res = await fetch('/api/ai/recipe-suggest', {
-        method: 'POST',
-        headers: authHeaders(storedUser()),
-        body: JSON.stringify({
-          availableIngredients: selectedPantry,
-          budget: microBudget,
-          targetServings,
-          currency,
-        }),
+      const res = await callFunction('recipe-suggest', {
+        availableIngredients: selectedPantry,
+        budget: microBudget,
+        targetServings,
+        currency,
       });
 
       const data = await res.json().catch(() => ({}));

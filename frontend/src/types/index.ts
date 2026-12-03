@@ -192,7 +192,7 @@ export interface CommunityPost {
   totalCostZar: number;
   costPerServingZar: number;
   createdAt: number;
-  /** Public path such as /uploads/img_xxx.jpg, or null when no photo was added. */
+  /** Public address of the photo (Supabase Storage), or null when no photo was added. */
   imageUrl: string | null;
   ingredients: CommunityPostIngredient[];
   steps: string[];

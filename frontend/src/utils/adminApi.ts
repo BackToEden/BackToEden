@@ -1,89 +1,96 @@
+import { supabase } from '../lib/supabase';
 import { AdminOverview, CommunityPost, ModerationReport, UserProfile } from '../types';
-import { authHeaders, parseResponse } from './auth';
+import { deleteComment, deletePost, FEED_COLUMNS, hydratePosts } from './communityApi';
 
 /**
- * Client for the moderation endpoints.
+ * Moderation on Supabase.
  *
- * Whether someone is an admin is decided by the server from ADMIN_EMAILS, never
- * by this file - a client that could set its own flag would be worthless. What
- * `fetchOverview` returns is the server's answer, and the UI only uses it to
- * decide what to show. Every moderation route is checked again server-side.
+ * Whether someone is a moderator is decided by the database (profiles.is_admin,
+ * set only by the operator in the Supabase dashboard), never by this file. What
+ * `fetchOverview` returns is the database's answer, and the UI only uses it to
+ * decide what to show. Every moderation action is checked again by the row
+ * level security in supabase/migrations/: a non-moderator's attempt changes
+ * nothing.
  */
-
-function headers(user: UserProfile): HeadersInit {
-  return authHeaders(user);
-}
-
-const parse = parseResponse;
 
 const NOT_ADMIN: AdminOverview = { isAdmin: false, pendingCount: 0, reportCount: 0 };
 
+function fail(message: string): never {
+  throw new Error(message);
+}
+
 /** Safe for anyone to call: it only describes the caller. */
-export async function fetchOverview(user: UserProfile): Promise<AdminOverview> {
+export async function fetchOverview(_user: UserProfile): Promise<AdminOverview> {
   try {
-    const res = await fetch('/api/community/me', { headers: headers(user) });
-    const data = await parse<AdminOverview>(res);
-    return {
-      isAdmin: Boolean(data.isAdmin),
-      pendingCount: data.pendingCount || 0,
-      reportCount: data.reportCount || 0,
-    };
+    const { data, error } = await supabase.rpc('community_overview');
+    if (error || !data) return NOT_ADMIN;
+    const o = data as AdminOverview;
+    return { isAdmin: Boolean(o.isAdmin), pendingCount: o.pendingCount || 0, reportCount: o.reportCount || 0 };
   } catch {
     // A failed check must not grant anything, so fall back to "not an admin".
     return NOT_ADMIN;
   }
 }
 
-export async function fetchPending(user: UserProfile): Promise<CommunityPost[]> {
-  const res = await fetch('/api/community/admin/pending', { headers: headers(user) });
-  const data = await parse<{ posts: CommunityPost[] }>(res);
-  return data.posts || [];
+export async function fetchPending(_user: UserProfile): Promise<CommunityPost[]> {
+  const { data: session } = await supabase.auth.getSession();
+  const { data, error } = await supabase
+    .from('feed_posts')
+    .select(FEED_COLUMNS)
+    .eq('status', 'pending')
+    .is('removed_at', null)
+    .order('created_at', { ascending: true })
+    .limit(50);
+  if (error) fail('Could not load the moderation queue.');
+  return hydratePosts((data || []) as Parameters<typeof hydratePosts>[0], session.session?.user.id ?? null);
 }
 
-export async function approvePost(user: UserProfile, postId: string): Promise<void> {
-  const res = await fetch(`/api/community/admin/posts/${postId}/approve`, {
-    method: 'POST',
-    headers: headers(user),
-  });
-  await parse(res);
+async function setStatus(postId: string, status: 'approved' | 'rejected'): Promise<void> {
+  const { data, error } = await supabase.from('posts').update({ status }).eq('id', postId).select('id');
+  if (error || !data || data.length === 0) fail('That did not work. Please try again.');
 }
 
-export async function rejectPost(user: UserProfile, postId: string): Promise<void> {
-  const res = await fetch(`/api/community/admin/posts/${postId}/reject`, {
-    method: 'POST',
-    headers: headers(user),
-  });
-  await parse(res);
+export function approvePost(_user: UserProfile, postId: string): Promise<void> {
+  return setStatus(postId, 'approved');
 }
 
-/** Removes a post whoever wrote it. */
-export async function removePost(user: UserProfile, postId: string): Promise<void> {
-  const res = await fetch(`/api/community/admin/posts/${postId}`, {
-    method: 'DELETE',
-    headers: headers(user),
-  });
-  await parse(res);
+export function rejectPost(_user: UserProfile, postId: string): Promise<void> {
+  return setStatus(postId, 'rejected');
 }
 
-export async function fetchReports(user: UserProfile): Promise<ModerationReport[]> {
-  const res = await fetch('/api/community/admin/reports', { headers: headers(user) });
-  const data = await parse<{ reports: ModerationReport[] }>(res);
-  return data.reports || [];
+/** Removes a post whoever wrote it, with its photo. */
+export function removePost(user: UserProfile, postId: string): Promise<void> {
+  return deletePost(user, postId);
+}
+
+export async function fetchReports(_user: UserProfile): Promise<ModerationReport[]> {
+  const { data, error } = await supabase
+    .from('open_reports')
+    .select('id, target_type, target_id, reason, created_at, target_summary, target_author')
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) fail('Could not load the moderation queue.');
+  return (data || []).map((r) => ({
+    id: r.id,
+    targetType: r.target_type,
+    targetId: r.target_id,
+    reason: r.reason,
+    createdAt: Date.parse(r.created_at),
+    targetSummary: r.target_summary ?? null,
+    targetAuthor: r.target_author ?? null,
+  }));
 }
 
 /** Dismisses a report and leaves the reported content alone. */
-export async function resolveReport(user: UserProfile, reportId: string): Promise<void> {
-  const res = await fetch(`/api/community/admin/reports/${reportId}/resolve`, {
-    method: 'POST',
-    headers: headers(user),
-  });
-  await parse(res);
+export async function resolveReport(_user: UserProfile, reportId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('reports')
+    .update({ resolved_at: new Date().toISOString() })
+    .eq('id', reportId)
+    .select('id');
+  if (error || !data || data.length === 0) fail('That did not work. Please try again.');
 }
 
-export async function removeComment(user: UserProfile, commentId: string): Promise<void> {
-  const res = await fetch(`/api/community/admin/comments/${commentId}`, {
-    method: 'DELETE',
-    headers: headers(user),
-  });
-  await parse(res);
+export function removeComment(user: UserProfile, commentId: string): Promise<void> {
+  return deleteComment(user, commentId);
 }

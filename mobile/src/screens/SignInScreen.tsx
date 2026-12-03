@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import type { UserProfile } from '../../../shared/types';
 import { acceptPrivacyPolicy, register, signIn } from '../lib/api';
-import { API_BASE_URL } from '../lib/config';
+import { WEB_URL } from '../lib/config';
 import { colors, radius, spacing } from '../lib/theme';
 import { useT } from '../i18n/I18nContext';
 import { errorText } from '../lib/errorText';
@@ -90,7 +90,7 @@ export function SignInScreen({
   );
   const policyNote = (
     <Text style={styles.policyNote}>
-      {t('Read the full policy on the web app: {address} → Account & Privacy.', { address: API_BASE_URL.replace(':3001', '') })}
+      {t('Read the full policy on the web app: {address} → Account & Privacy.', { address: WEB_URL })}
     </Text>
   );
 

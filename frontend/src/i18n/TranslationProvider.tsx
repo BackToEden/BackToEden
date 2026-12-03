@@ -18,6 +18,7 @@ import React, {
 import { DEFAULT_LOCALE, Locale, isLocale, localeMeta } from './locales';
 import { TranslationContext, TranslationContextValue } from './TranslationContext';
 import { STATIC_STRING_LOADERS } from './strings';
+import { callFunction } from '../lib/supabase';
 
 const STORAGE_KEY_LOCALE = 'nourish_locale';
 const storageKeyCache = (locale: Locale) => `nourish_i18n_${locale}`;
@@ -137,16 +138,8 @@ export const TranslationProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     setIsTranslating(true);
     try {
-      const res = await fetch('/api/translate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          locale,
-          languageName: localeMeta(locale).englishName,
-          nativeName: localeMeta(locale).nativeName,
-          strings: batch,
-        }),
-      });
+      // Language names are decided by the function itself, not sent from here.
+      const res = await callFunction('translate', { locale, strings: batch });
 
       const data = await res.json();
 

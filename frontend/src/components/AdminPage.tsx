@@ -152,7 +152,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ user, currency, onOverview
           <AlertCircle className="w-4 h-4 text-[#b4642e] shrink-0 mt-0.5" />
           <p className="text-[11px] leading-relaxed text-[#7a4e32]">
             {t(
-              'You are signed in as a moderator because your account email is listed in ADMIN_EMAILS on the server. Every approval, rejection and removal is checked again on the server.',
+              'Every approval, rejection and removal is checked again on the server.',
             )}
           </p>
         </div>

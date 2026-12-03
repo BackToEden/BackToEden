@@ -147,7 +147,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin', onSu
 
   /**
    * Moderators sign in with an ordinary account; the server decides whether
-   * that account may moderate (ADMIN_EMAILS). Checked here only so a wrong
+   * that account may moderate (profiles.is_admin, set in the Supabase dashboard). Checked here only so a wrong
    * address gets a clear message instead of a missing Admin button.
    */
   const handleAdminSignIn = (e: React.FormEvent) => {
@@ -166,7 +166,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin', onSu
       const { profile, isAdmin } = await signIn(adminEmail.trim(), adminPassword);
       if (!isAdmin) {
         await signOut(profile);
-        setErrorMsg(t('That account is not a moderator. Ask an admin to add it to ADMIN_EMAILS.'));
+        setErrorMsg(t('That account is not a moderator.'));
         return;
       }
       setSuccessMsg(t('Signed in as moderator.'));
@@ -435,7 +435,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin', onSu
               <ShieldCheck className="w-4 h-4 text-[#4e6b3e] shrink-0 mt-0.5" />
               <p className="text-[11px] leading-relaxed text-[#3e5531]">
                 {t(
-                  'Moderators approve posts from members. Only addresses listed in ADMIN_EMAILS on the server can sign in here.',
+                  'Moderators approve posts from members.',
                 )}
               </p>
             </div>

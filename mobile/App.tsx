@@ -10,7 +10,7 @@ import { AccountScreen } from './src/screens/AccountScreen';
 import { ProvisionScreen } from './src/screens/ProvisionScreen';
 import { fetchMe, setOnSessionExpired, signOut } from './src/lib/api';
 import { clearSession, loadSession, saveSession } from './src/lib/session';
-import { API_BASE_URL } from './src/lib/config';
+import { SUPABASE_URL } from './src/lib/supabase';
 import { colors, radius, spacing } from './src/lib/theme';
 import { I18nProvider } from './src/i18n/I18nProvider';
 import { useT } from './src/i18n/I18nContext';
@@ -163,9 +163,9 @@ function Main() {
           </View>
         )}
 
-        {/* Which backend this build is talking to. Invaluable on a real device,
-            where a wrong API address is the single most common failure. */}
-        <Text style={styles.apiNote}>{API_BASE_URL}</Text>
+        {/* Which backend (Supabase project) this build is talking to: support
+            staff may ask for it. */}
+        <Text style={styles.apiNote}>{SUPABASE_URL.replace(/^https?:\/\//, '')}</Text>
       </SafeAreaView>
     </SafeAreaProvider>
   );

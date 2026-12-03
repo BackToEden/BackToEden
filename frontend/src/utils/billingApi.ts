@@ -1,7 +1,13 @@
+import { callFunction } from '../lib/supabase';
 import { UserProfile } from '../types';
-import { authHeaders, parseResponse } from './auth';
 
-/** Premium membership, from GET /api/billing/status. */
+/**
+ * Premium membership, through the `billing` Edge Function
+ * (supabase/functions/billing). PayFast's merchant details and passphrase stay
+ * in Supabase's secrets; this file only ever sees a signed form to post.
+ */
+
+/** Premium membership status for the signed-in member. */
 export interface PremiumStatus {
   premium: boolean;
   /** none: never had it, or it ran out. granted: given free by the team. */
@@ -10,23 +16,40 @@ export interface PremiumStatus {
   renews: boolean;
   priceZar: number;
   freeRecipesPerDay: number;
-  /** False until PayFast is set up on the server. */
+  /** False until PayFast is set up (Supabase secrets). */
   available: boolean;
   /** Test payments only. */
   sandbox: boolean;
 }
 
-export async function fetchPremiumStatus(user: UserProfile): Promise<PremiumStatus> {
-  return parseResponse<PremiumStatus>(await fetch('/api/billing/status', { headers: authHeaders(user) }));
+async function billing<T>(action: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await callFunction('billing', { action });
+  } catch {
+    throw new Error('Could not reach the server. Please check your connection.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      res.status === 401
+        ? 'Create a free account or sign in to do that.'
+        : (data as { message?: string })?.message || 'Something went wrong. Please try again.',
+    );
+  }
+  return data as T;
+}
+
+export function fetchPremiumStatus(_user: UserProfile): Promise<PremiumStatus> {
+  return billing<PremiumStatus>('status');
 }
 
 /**
  * Sends the member to PayFast to pay. The server signs the form; the browser
  * posts it, so the member lands on PayFast's own payment page.
  */
-export async function startCheckout(user: UserProfile): Promise<void> {
-  const res = await fetch('/api/billing/checkout', { method: 'POST', headers: authHeaders(user) });
-  const { action, fields } = await parseResponse<{ action: string; fields: Record<string, string> }>(res);
+export async function startCheckout(_user: UserProfile): Promise<void> {
+  const { action, fields } = await billing<{ action: string; fields: Record<string, string> }>('checkout');
   const form = document.createElement('form');
   form.method = 'POST';
   form.action = action;
@@ -42,8 +65,6 @@ export async function startCheckout(user: UserProfile): Promise<void> {
   form.submit();
 }
 
-export async function cancelPremium(user: UserProfile): Promise<PremiumStatus> {
-  return parseResponse<PremiumStatus>(
-    await fetch('/api/billing/cancel', { method: 'POST', headers: authHeaders(user) }),
-  );
+export function cancelPremium(_user: UserProfile): Promise<PremiumStatus> {
+  return billing<PremiumStatus>('cancel');
 }

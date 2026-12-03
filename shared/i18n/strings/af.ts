@@ -235,8 +235,7 @@ export const af: Record<string, string> = {
   'Continue': 'Gaan voort',
   'Please enter your email address': 'Voer asseblief jou e-posadres in',
   'Password should be at least 8 characters': 'Wagwoord moet minstens 8 karakters lank wees',
-  'That account is not a moderator. Ask an admin to add it to ADMIN_EMAILS.': 'Daardie rekening is nie \'n moderator nie. Vra \'n admin om dit by ADMIN_EMAILS te voeg.',
-
+  "That account is not a moderator.": "Daardie rekening is nie 'n moderator nie.",
   // Sidebar (added November 2026; please review).
   'Close menu': 'Sluit kieslys',
   'Expand sidebar': 'Vou sybalk oop',
@@ -258,7 +257,7 @@ export const af: Record<string, string> = {
   'Community Kitchen admin': 'Gemeenskapskombuis-admin',
   'Posts from members wait here until you approve them. Your own posts go straight to the feed.': 'Plasings van lede wag hier totdat jy hulle goedkeur. Jou eie plasings gaan direk na die voer.',
   'Refresh': 'Verfris',
-  'You are signed in as a moderator because your account email is listed in ADMIN_EMAILS on the server. Every approval, rejection and removal is checked again on the server.': 'Jy is as moderator aangemeld omdat jou rekening se e-posadres in ADMIN_EMAILS op die bediener gelys is. Elke goedkeuring, afkeuring en verwydering word weer op die bediener nagegaan.',
+  "Every approval, rejection and removal is checked again on the server.": "Elke goedkeuring, afkeuring en verwydering word weer op die bediener nagegaan.",
   'Nothing waiting': 'Niks wag nie',
   'New posts from members will appear here for review.': 'Nuwe plasings van lede sal hier vir hersiening verskyn.',
   'steps': 'stappe',
@@ -324,7 +323,7 @@ export const af: Record<string, string> = {
   'Already have an account?': 'Het jy reeds \'n rekening?',
   'Return to Sign In': 'Terug na aanmelding',
   'Back to Sign In': 'Terug na aanmelding',
-  'Moderators approve posts from members. Only addresses listed in ADMIN_EMAILS on the server can sign in here.': 'Moderators keur plasings van lede goed. Slegs adresse wat in ADMIN_EMAILS op die bediener gelys is, kan hier aanmeld.',
+  "Moderators approve posts from members.": "Moderators keur plasings van lede goed.",
   'Moderator email': 'Moderator-e-pos',
   'you@example.com': 'you@example.com',
   'Enter your password': 'Voer jou wagwoord in',

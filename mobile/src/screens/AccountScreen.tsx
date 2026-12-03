@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { UserProfile } from '../../../shared/types';
 import { deleteAccount, fetchPremiumStatus } from '../lib/api';
-import { API_BASE_URL } from '../lib/config';
+import { WEB_URL } from '../lib/config';
 import { colors, radius, spacing } from '../lib/theme';
 import { useT } from '../i18n/I18nContext';
 import { errorText } from '../lib/errorText';
@@ -61,7 +61,7 @@ export function AccountScreen({
       ],
     );
 
-  const webAddress = API_BASE_URL.replace(/:3001$/, '');
+  const webAddress = WEB_URL;
 
   return (
     <ScrollView contentContainerStyle={styles.root} keyboardShouldPersistTaps="handled">

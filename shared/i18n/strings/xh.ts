@@ -229,8 +229,7 @@ export const xh: Record<string, string> = {
   'Continue': 'Qhubeka',
   'Please enter your email address': 'Nceda ufake idilesi yakho ye-imeyile',
   'Password should be at least 8 characters': 'Igama lokugqithisa kufuneka libe neempawu ezisi-8 ubuncinane',
-  'That account is not a moderator. Ask an admin to add it to ADMIN_EMAILS.': 'Loo akhawunti ayingoyomlawuli. Cela umlawuli ayongeze kwi-ADMIN_EMAILS.',
-
+  "That account is not a moderator.": "Loo akhawunti ayingoyomlawuli.",
   // Sidebar (added November 2026; please review).
   'Close menu': 'Vala imenyu',
   'Expand sidebar': 'Yandisa ibha esecaleni',
@@ -252,7 +251,7 @@ export const xh: Record<string, string> = {
   'Community Kitchen admin': 'Ulawulo lweKhitshi Loluntu',
   'Posts from members wait here until you approve them. Your own posts go straight to the feed.': 'Okuthunyelwe ngamalungu kulinda apha de ukuvume. Okuthunyelwe kwakho kuya ngqo kwisondlo.',
   'Refresh': 'Hlaziya',
-  'You are signed in as a moderator because your account email is listed in ADMIN_EMAILS on the server. Every approval, rejection and removal is checked again on the server.': 'Ungene njengomlawuli kuba i-imeyile yeakhawunti yakho ikuluhlu lwe-ADMIN_EMAILS kwiseva. Konke ukuvuma, ukwala nokususa kuyajongwa kwakhona kwiseva.',
+  "Every approval, rejection and removal is checked again on the server.": "Konke ukuvuma, ukwala nokususa kuyajongwa kwakhona kwiseva.",
   'Nothing waiting': 'Akukho nto ilindileyo',
   'New posts from members will appear here for review.': 'Okutsha okuthunyelwe ngamalungu kuya kuvela apha ukuze kuphononongwe.',
   'steps': 'amanyathelo',
@@ -318,7 +317,7 @@ export const xh: Record<string, string> = {
   'Already have an account?': 'Sele unayo iakhawunti?',
   'Return to Sign In': 'Buyela Ekungeneni',
   'Back to Sign In': 'Buyela Ekungeneni',
-  'Moderators approve posts from members. Only addresses listed in ADMIN_EMAILS on the server can sign in here.': 'Abalawuli bavuma okuthunyelwe ngamalungu. Zidilesi ezikuluhlu lwe-ADMIN_EMAILS kwiseva kuphela ezinokungena apha.',
+  "Moderators approve posts from members.": "Abalawuli bavuma okuthunyelwe ngamalungu.",
   'Moderator email': 'I-imeyile yomlawuli',
   'you@example.com': 'you@example.com',
   'Enter your password': 'Faka igama lakho lokugqithisa',

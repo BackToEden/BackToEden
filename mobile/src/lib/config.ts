@@ -1,25 +1,20 @@
 import { Platform, NativeModules } from 'react-native';
 
 /**
- * Where the NestJS backend lives.
+ * Where the Back To Eden WEBSITE lives. The phone app's data comes from
+ * Supabase (src/lib/supabase.ts); the website is still where the Food Guide's
+ * photographs are served from (/images/...) and where people read the full
+ * privacy policy and buy Premium.
  *
- * This is the one piece of configuration that trips people up, so it tries to
- * work it out rather than defaulting to something that will fail silently:
- *
- *   1. EXPO_PUBLIC_API_URL wins if you set it. Use this for a deployed API.
- *   2. Otherwise, on a device or simulator, we read the host that Metro itself
- *      is being served from. Expo already knows your machine's LAN address,
- *      because the app had to download the bundle from it, so reusing that host
- *      lands on the same machine the backend is running on.
+ *   1. EXPO_PUBLIC_WEB_URL wins if you set it: the live address, e.g.
+ *      https://backtoedenza.co.za, for store builds.
+ *   2. Otherwise, on a device or simulator, the host Metro is served from,
+ *      with the web dev server's port (5173): the same machine runs both.
  *   3. Android emulators reach the host machine at 10.0.2.2, never localhost.
  *   4. Plain localhost as a last resort, which is correct for web.
- *
- * `localhost` on a physical phone means the phone itself, which is why a
- * hardcoded localhost is the usual reason "it works on web but not on my
- * phone".
  */
 
-const DEFAULT_PORT = 3001;
+const DEV_WEB_PORT = 5173;
 
 function hostFromMetro(): string | null {
   // scriptURL looks like http://192.168.0.12:8081/index.bundle?...
@@ -29,32 +24,21 @@ function hostFromMetro(): string | null {
   return match ? match[1] : null;
 }
 
-function resolveBaseUrl(): string {
-  const fromEnv = process.env.EXPO_PUBLIC_API_URL;
+function resolveWebUrl(): string {
+  const fromEnv = process.env.EXPO_PUBLIC_WEB_URL;
   if (fromEnv) return fromEnv.replace(/\/+$/, '');
-
-  if (Platform.OS === 'web') {
-    return `http://localhost:${DEFAULT_PORT}`;
-  }
-
+  if (Platform.OS === 'web') return `http://localhost:${DEV_WEB_PORT}`;
   const host = hostFromMetro();
-  if (host && host !== 'localhost' && host !== '127.0.0.1') {
-    return `http://${host}:${DEFAULT_PORT}`;
-  }
-
-  if (Platform.OS === 'android') {
-    // The emulator's alias for the host machine.
-    return `http://10.0.2.2:${DEFAULT_PORT}`;
-  }
-
-  return `http://localhost:${DEFAULT_PORT}`;
+  if (host && host !== 'localhost' && host !== '127.0.0.1') return `http://${host}:${DEV_WEB_PORT}`;
+  if (Platform.OS === 'android') return `http://10.0.2.2:${DEV_WEB_PORT}`;
+  return `http://localhost:${DEV_WEB_PORT}`;
 }
 
-export const API_BASE_URL = resolveBaseUrl();
+export const WEB_URL = resolveWebUrl();
 
-/** Turns a /uploads/... path from the API into something Image can load. */
+/** Turns a site path such as /images/... into something Image can load. Full URLs pass through. */
 export function absoluteUrl(path: string | null): string | null {
   if (!path) return null;
   if (/^https?:\/\//.test(path)) return path;
-  return `${API_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
+  return `${WEB_URL}${path.startsWith('/') ? '' : '/'}${path}`;
 }
